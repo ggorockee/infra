@@ -17,7 +17,7 @@ intervals:
   fast: 600
 
 googleAds:
-  # 키 budgets.json: {"캠페인 이름": 하루 예산(원)}. 설정 방법은 claudedocs/app-metrics-monitoring.md
+  # 키 budgets.json: {"캠페인 이름": 하루 예산(원)}. 설정 방법은 claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md
   budgetSecret: app-metrics-ads-budget
 
 admob:

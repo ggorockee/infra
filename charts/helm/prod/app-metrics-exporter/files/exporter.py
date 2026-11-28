@@ -2,7 +2,7 @@
 
 표준 라이브러리만 사용한다(이미지 빌드 없이 ConfigMap으로 마운트).
 인증은 GKE Workload Identity 메타데이터 토큰이며 키 파일을 쓰지 않는다.
-설명 문서: claudedocs/app-metrics-monitoring.md
+설명 문서: claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md
 """
 
 import json

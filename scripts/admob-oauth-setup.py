@@ -4,7 +4,7 @@
 사용: python3 scripts/admob-oauth-setup.py .secrets/<OAuth 데스크톱 클라이언트>.json
 - 브라우저에서 AdMob 계정으로 로그인해 읽기 권한(admob.readonly)을 허용한다.
 - 토큰은 화면과 파일에 남기지 않고 Secret monitoring/app-metrics-admob-oauth에만 저장한다.
-- 설명: claudedocs/app-metrics-monitoring.md
+- 설명: claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md
 """
 
 import base64

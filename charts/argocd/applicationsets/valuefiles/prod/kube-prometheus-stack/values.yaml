@@ -1,7 +1,7 @@
 # kube-prometheus-stack prod override
 # - 차트: charts/helm/prod/kube-prometheus-stack (93.2.2, values.yaml은 upstream 원본 유지)
 # - 적용: argocd_yaml/prod-applicationsets-prom-grafana.yaml 의 multi-source ($values)
-# - 설계: claudedocs/monitoring-grafana-prometheus-design.md
+# - 설계: claudedocs/3-모니터링/3.1-모니터링-설계-Grafana-Prometheus.md
 
 #########################################################################
 # [커스텀] Secret Manager 동기화 (templates/custom-externalsecrets.yaml)
@@ -203,7 +203,7 @@ prometheus:
   # 추가 수집 대상 (앱 차트를 건드리지 않고 여기서 일괄 관리)
   # - blackbox(외부 접속 검사), postgres-exporter는 각 차트의 ServiceMonitor 사용
   # - cert-manager는 charts/helm/prod/cert-manager/values.yaml 의 servicemonitor 사용
-  # - 오점너(ojeomneo-server, ojeomneo-redis)는 2026-11-15 서비스 중지로 제거 (claudedocs/ojeomneo-shutdown.md)
+  # - 오점너(ojeomneo-server, ojeomneo-redis)는 2026-11-15 서비스 중지로 제거 (claudedocs/9-중지된-서비스/9.1-오점너-서비스-중지.md)
   ###################################################################
   additionalServiceMonitors:
     # Istio 컨트롤 플레인 (설정 배포 오류, xDS 푸시)
@@ -438,7 +438,7 @@ additionalPrometheusRulesMap:
               summary: "⚠️ 키워드 알림 처리 실패: {{ $labels.scraper }} / {{ $labels.keyword }}"
               description: "수집 후 서버 API(/v1/internal/process-campaign-alerts) 호출에 실패해 사용자 키워드 알림이 생성되지 않았을 수 있습니다."
           # 리뷰노트 상세(여행 카테고리 이용 요일) 수집 — reviewnote-detail, 로그인 세션 쿠키 필요 (약 15일마다 갱신)
-          # 갱신 절차: reviewmaps 레포 claudedocs/reviewnote-travel-selenium.md "세션 갱신"
+          # 갱신 절차: reviewmaps 레포 claudedocs/2-수집기/2.1-리뷰노트-여행-상세-수집.md "세션 갱신"
           - alert: ReviewnoteSessionExpiringSoon
             expr: |
               (reviewmaps_scraper_detail_session_expiry_timestamp_seconds{job="reviewmaps_scraper"} - time()) < 3 * 86400
@@ -498,7 +498,7 @@ additionalPrometheusRulesMap:
               severity: warning
             annotations:
               summary: "⚠️ 리뷰노트 상세 대상이 {{ $value }}건뿐 — 여행 목록이 일부만 수집됐을 수 있음"
-              description: "여행 모집 중 공고는 보통 약 400건입니다 (2026-11-28). 목록 API 응답 형식·categoryId 변경, 쪽 제한을 확인하세요 (reviewmaps 레포 claudedocs/reviewnote-travel-selenium.md)."
+              description: "여행 모집 중 공고는 보통 약 400건입니다 (2026-11-28). 목록 API 응답 형식·categoryId 변경, 쪽 제한을 확인하세요 (reviewmaps 레포 claudedocs/2-수집기/2.1-리뷰노트-여행-상세-수집.md)."
           - alert: ReviewnoteDetailIncomplete
             expr: reviewmaps_scraper_last_run_detail{job="reviewmaps_scraper", type="missing"} > 20
             for: 5m
@@ -1038,7 +1038,7 @@ additionalPrometheusRulesMap:
               severity: error
             annotations:
               summary: "❌ 광고 예산 기준이 없음 — 비용 초과 알림이 울리지 않음"
-              description: "Secret monitoring/app-metrics-ads-budget 의 budgets.json 이 없거나 읽지 못합니다. 설정 방법: infra claudedocs/app-metrics-monitoring.md"
+              description: "Secret monitoring/app-metrics-ads-budget 의 budgets.json 이 없거나 읽지 못합니다. 설정 방법: infra claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md"
           - alert: AdsCostZeroWithBudget
             expr: |
               (sum(app_ads_cost_krw{window="yesterday", campaign="전체"}) == 0)
@@ -1480,7 +1480,7 @@ additionalPrometheusRulesMap:
               description: "읽기의 10% 이상이 디스크에서 일어납니다. 인덱스 누락이나 메모리(db-g1-small, shared_buffers 256MB) 부족 신호입니다. 정상: 99% 이상."
       # Cloud SQL 인스턴스 자원 (Cloud Monitoring → prometheus-stackdriver-exporter, 2분 간격·수 분 지연)
       # 인스턴스: prod-woohalabs-cloudsql (db-g1-small, 메모리 1.7GB, 디스크 20GB 자동 확장)
-      # 문서: claudedocs/cloudsql-monitoring.md
+      # 문서: claudedocs/3-모니터링/3.2-Cloud-SQL-자원-모니터링.md
       - name: database.cloudsql
         rules:
           - alert: CloudSQLCPUHigh
