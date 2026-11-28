@@ -560,6 +560,15 @@ additionalPrometheusRulesMap:
             annotations:
               summary: "ℹ️ 리뷰맵 관리자: 허용 목록 밖 Google 계정의 로그인 시도"
               description: "Google 로그인은 됐지만 ADMIN_EMAILS(GSM prod-reviewmaps-api-credentials)에 없는 계정입니다. 새 관리자라면 GSM에 추가 → ExternalSecret 갱신 → kubectl -n reviewmaps rollout restart deploy/reviewmaps-server. 모르는 계정이면 무시해도 들어올 수 없습니다."
+          - alert: ReviewmapsStayOverrideNotApplied
+            # 관리자 요일 수정은 저장 즉시 반영하고, 수집 뒤에는 go-scraper 가 다시 덮어쓴다
+            expr: max(reviewmaps_stay_overrides_not_applied) > 0
+            for: 1h
+            labels:
+              severity: warning
+            annotations:
+              summary: "⚠️ 리뷰맵 관리자 요일 수정 {{ $value | humanize }}건이 앱에 반영되지 않음"
+              description: "관리자가 숨기거나 고친 이용 요일이 수집 뒤 덮어써지지 않았습니다. 앱에 옛 요일이 보일 수 있습니다. go-scraper 로그의 '관리자 요일 수정 반영 실패'를 확인하고, 급하면 관리자 화면에서 해당 공고를 다시 저장하세요. 정상: 0건."
           - alert: ReviewmapsCategoryUnmappedBacklog
             # 6일 전 데이터가 있어야(지표 수집 7일 경과) 울림: 최근 7일 내내 50개 이상
             expr: |
