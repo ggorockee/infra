@@ -3971,7 +3971,7 @@
     {
       "type": "timeseries",
       "title": "📅 날짜별 클릭당 비용 (CPC, 하루치)",
-      "description": "[무엇] 날마다 (그날 하루 비용 ÷ 그날 클릭 수)입니다.\n\n[보는 법] 점이 위로 갈수록 클릭 하나가 비싸진 것입니다. 클릭이 없는 날은 점이 없습니다. 클릭이 적은 날은 크게 튑니다(옆 그래프로 클릭 수 확인).\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 날마다 (그날 하루 비용 ÷ 그날 클릭 수)입니다.\n\n[보는 법] 점 하나가 하루입니다. 점이 위로 갈수록 클릭 하나가 비싸진 것입니다. 클릭이 없는 날은 점이 없습니다(빈 날을 선으로 잇지 않음). 클릭이 적은 날은 크게 튑니다(옆 그래프로 클릭 수 확인).\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4034,10 +4034,10 @@
           "min": 0,
           "noValue": "값 없음 (수집 확인)",
           "custom": {
-            "drawStyle": "line",
+            "drawStyle": "points",
             "lineWidth": 2,
             "fillOpacity": 0,
-            "pointSize": 8,
+            "pointSize": 9,
             "showPoints": "always",
             "spanNulls": false,
             "barAlignment": 0,
