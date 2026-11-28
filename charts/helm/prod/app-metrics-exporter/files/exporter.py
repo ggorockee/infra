@@ -13,7 +13,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 TOKEN_URL = (
@@ -53,6 +53,28 @@ HELP = {
     "app_ads_new_users": "첫 유입이 유료 광고(Paid/Google Ads)인 신규 사용자 수",
     "app_ads_cost_krw": "Google Ads 비용 (원, 부가세 별도, GA4 연동). window: today(집계 중)·yesterday·mtd(이번 달)·last_month",
     "app_ads_daily_budget_krw": "캠페인 하루 예산 (원). Git 밖 Secret 에 사람이 적은 값, 비용 이상 알림의 기준",
+    "app_ads_daily_total_krw": "계정 광고비: date 그날 하루에 쓴 금액 (원, 누적 아님)",
+    "app_ads_daily_campaign_krw": "캠페인 광고비: date 그날 하루에 쓴 금액 (원)",
+    "app_ads_daily_mtd_krw": "계정 광고비 누적: 그 달 1일부터 date 까지 합산 (원)",
+    "app_ads_daily_avg7_krw": "date 까지 최근 7일의 하루 평균 광고비 (원, 끝난 날만)",
+    "app_ads_daily_change_krw": "전날 대비 하루 광고비 증감액 (원, 끝난 날만)",
+    "app_ads_daily_change_ratio": "전날 대비 하루 광고비 등락률 (전날이 1,000원 이상일 때만)",
+    "app_ads_daily_clicks": "계정 광고 클릭 수 (그날 하루)",
+    "app_ads_daily_impressions": "계정 광고 노출 수 (그날 하루)",
+    "app_ads_daily_cpc_krw": "클릭당 비용 (원, 그날 하루, 클릭이 있을 때만)",
+    "app_ads_pace_krw": "날짜(dom)별 누적 광고비 비교: 이번 달·지난달·지금 예산대로 쓸 때",
+    "app_ads_summary_krw": "계정 광고비 요약 (원). item 이 항목, period 가 실제 날짜",
+    "app_ads_summary_change_krw": "기간 비교 증감액 (원). period 가 비교한 날짜",
+    "app_ads_summary_ratio": "기간 비교 등락률(비교 대상 1,000원 이상일 때만)과 월 상한 사용률",
+    "app_ads_campaign_krw": "캠페인별 광고비와 하루 예산 (원). item 이 기간",
+    "app_ads_campaign_usage_ratio": "캠페인 광고비 ÷ 하루 예산",
+    "app_ads_campaign_clicks": "캠페인 광고 클릭 수",
+    "app_ads_campaign_impressions": "캠페인 광고 노출 수",
+    "app_ads_campaign_cpc_krw": "캠페인 클릭당 비용 (원)",
+    "app_ads_campaign_cpm_krw": "캠페인 노출 1,000회당 비용 (원)",
+    "app_ads_campaign_ctr_ratio": "캠페인 클릭률 (클릭 ÷ 노출)",
+    "app_ads_verdict": "광고비 판정 (0 정상, 1 확인, 2 주의, 3 즉시 조치, 4 자료 확인). 비용 기준이며 성과는 보지 않음",
+    "app_ads_report_ok": "광고비 보고서 지표 계산 성공 여부",
     "app_remote_config_version": "Remote Config 템플릿 버전 번호",
     "app_remote_config_updated_timestamp_seconds": "Remote Config 마지막 변경 시각",
     "app_remote_config_value": "Remote Config 값 (참/거짓은 1/0, 숫자는 그대로)",
@@ -211,6 +233,21 @@ def own_campaign(app_name, campaign):
     return campaign.startswith(app_name)
 
 
+# 광고비 보고서: 비교 대상(이전 값)이 이보다 작으면 등락률이 크게 튀어 판단을 흐리므로 내지 않는다
+ADS_COMPARE_MIN_WON = 1000
+ADS_STALE_SECONDS = 3600
+# 판정 기준은 Ads* 알림 기준과 같아야 한다 (kube-prometheus-stack override)
+ADS_WARN_RATIO, ADS_CRITICAL_RATIO, ADS_MONTH_DAYS, ADS_VAT = 1.5, 2.2, 30.4, 1.1
+ADS_ACCOUNT = "계정 전체"
+ADS_VERDICT_ACTIONS = {
+    0: "그대로 두기",
+    1: "Google Ads에서 게재 상태·예산·입찰 확인",
+    2: "예산 낮추기 또는 일시중지 검토, 내일 다시 확인",
+    3: "지금 Google Ads에서 일시중지 검토",
+    4: "Google Ads 화면에서 직접 확인",
+}
+
+
 def ads_cost_periods(today):
     """원화 광고비를 합칠 기간: 이름 → (첫날, 끝날)."""
     first = today.replace(day=1)
@@ -223,8 +260,11 @@ def ads_cost_periods(today):
     }
 
 
-def ads_cost_samples(name, rows, today):
-    """GA4 [date, 캠페인] × 광고비(원) 행 → 기간별·캠페인별 합계와 최근 28일 일별 값.
+def ads_cost_samples(name, rows, today, first=None):
+    """GA4 [date, 캠페인] × [광고비(원), 클릭, 노출] 행 → 기간별·캠페인별 합계와 최근 28일 일별 값.
+
+    이름이 _ 로 시작하는 표본은 계정 전체 보고서(ads_report_samples)의 재료이며 노출하지 않는다.
+    first 는 행을 조회한 첫날이다.
 
     캠페인별 값은 보이는 캠페인 전부(계정 합계는 대시보드에서 캠페인 중복을 제거해 더함),
     "전체"와 일별 값은 이 앱의 캠페인만 합친다. 광고비가 없으면 GA4는 행을 주지 않으므로 0으로 채운다.
@@ -249,18 +289,31 @@ def ads_cost_samples(name, rows, today):
         day = today - timedelta(days=back)
         labels = {"app": name, "date": day.isoformat(), "metric": "ads_cost_krw", "series": name}
         out.append(("app_daily", labels, sum(cost for d, cost in own if d == day)))
+    first = first or ads_report_start(today)
+    out.append(("_ads_range", {"app": name, "today": today.isoformat(), "first": first.isoformat()}, 1))
+    for (day, campaign), vals in rows:
+        if campaign != "(not set)":
+            values = (list(vals) + [0.0, 0.0])[:3]
+            labels = {"app": name, "date": daily_label(day), "campaign": campaign}
+            out.append(("_ads_day", labels, tuple(values)))
     return out
+
+
+def ads_report_start(today):
+    """보고서 조회 첫날: 지난달 1일 (지난달 전체 비교와 최근 28일을 모두 덮음)."""
+    return min(ads_cost_periods(today)["last_month"][0], today - timedelta(days=ADS_DAILY_DAYS - 1))
 
 
 def collect_ads_cost(app):
     """원화 광고비. 다른 GA4 지표와 따로, 더 자주 모은다 (비용 이상을 빨리 알아야 함)."""
     today = datetime.now(KST).date()
-    start = min(ads_cost_periods(today)["last_month"][0], today - timedelta(days=ADS_DAILY_DAYS - 1))
+    start = ads_report_start(today)
     rows = ga4_report(
-        app["ga4Property"], ["date", ADS_CAMPAIGN_DIMENSION], ["advertiserAdCost"],
+        app["ga4Property"], ["date", ADS_CAMPAIGN_DIMENSION],
+        ["advertiserAdCost", "advertiserAdClicks", "advertiserAdImpressions"],
         (start.isoformat(), today.isoformat()), currency="KRW",
     )
-    return ads_cost_samples(app["name"], rows, today)
+    return ads_cost_samples(app["name"], rows, today, start)
 
 
 def budget_samples(text):
@@ -282,6 +335,203 @@ def collect_ads_budget(account):
         return []  # Secret 이 없으면 지표를 내지 않음 → AdsBudgetNotConfigured 알림
     with open(path, encoding="utf-8") as file:
         return budget_samples(file.read())
+
+
+def ads_day_text(day):
+    return f"{day:%m-%d} 하루"
+
+
+def ads_range_text(start, end):
+    """합산 기간은 하루뿐이어도 "합산"으로 적어 하루치와 구분한다."""
+    return f"{start:%m-%d}~{end:%m-%d} 합산 ({(end - start).days + 1}일)"
+
+
+def ads_verdict(today_cost, yesterday_cost, budget, stale, has_budgets):
+    """캠페인 하나의 (단계, 이유). 비용만 본다."""
+    if stale:
+        return 4, "광고비 수집이 실패했거나 1시간 넘게 멈춤"
+    if not has_budgets:
+        return 4, "예산 기준이 없어 판정할 수 없음"
+    if budget is None:
+        if today_cost > 0 or yesterday_cost > 0:
+            return 3, "예산 목록에 없는 캠페인에서 비용 발생"
+        return 0, "최근 이틀 비용 없음"
+    today_ratio, yesterday_ratio = today_cost / budget, yesterday_cost / budget
+    if today_ratio > ADS_CRITICAL_RATIO:
+        return 3, f"오늘 하루 예산의 {today_ratio:.0%} 사용"
+    if today_ratio > ADS_WARN_RATIO:
+        return 2, f"오늘 하루 예산의 {today_ratio:.0%} 사용"
+    if yesterday_ratio > ADS_WARN_RATIO:
+        return 2, f"어제 하루 예산의 {yesterday_ratio:.0%} 사용"
+    if today_cost == 0 and yesterday_cost == 0:
+        return 1, "어제·오늘 비용 0 (광고가 나가지 않음)"
+    return 0, f"예산 범위 안 (어제 {yesterday_ratio:.0%})"
+
+
+def ads_report_samples(hidden, budgets, stale):
+    """계정 전체 광고비 보고서 지표.
+
+    hidden: ads_cost_samples 의 _ads_range·_ads_day 표본(앱마다). 같은 Google Ads 계정을 여러 GA4
+    속성이 보여주므로 (날짜, 캠페인)은 가장 큰 값 하나만 센다. budgets: {캠페인: 하루 예산(원)}.
+    등락률·평균은 끝난 날만 비교한다 (오늘은 집계 중이라 낮게 보임).
+    """
+    ranges = [labels for name, labels, _ in hidden if name == "_ads_range"]
+    if not ranges:
+        return []
+    latest = max(ranges, key=lambda labels: labels["today"])
+    today, first = date.fromisoformat(latest["today"]), date.fromisoformat(latest["first"])
+    cells = {}
+    for name, labels, values in hidden:
+        if name == "_ads_day":
+            key = (date.fromisoformat(labels["date"]), labels["campaign"])
+            old = cells.get(key, (0.0, 0.0, 0.0))
+            cells[key] = tuple(max(a, b) for a, b in zip(old, values))
+    campaigns = sorted({c for (_, c), v in cells.items() if v[0] > 0} | set(budgets))
+
+    def total(start, end, index=0, campaign=None):
+        return sum(
+            v[index] for (day, c), v in cells.items()
+            if start <= day <= end and (campaign is None or c == campaign)
+        )
+
+    out = []
+    one = timedelta(days=1)
+    month_first = today.replace(day=1)
+    month_end = (month_first + timedelta(days=32)).replace(day=1) - one
+    last_month_end = month_first - one
+    last_month_first = last_month_end.replace(day=1)
+    yesterday = today - one
+    budget_sum = sum(budgets.values())
+
+    # 날짜별: 하루치와 누적
+    day = first
+    while day <= today:
+        labels = {"date": day.isoformat(), "day": f"{day:%m-%d}"}
+        cost, clicks = total(day, day), total(day, day, 1)
+        out += [
+            ("app_ads_daily_total_krw", labels, cost),
+            ("app_ads_daily_mtd_krw", labels, total(day.replace(day=1), day)),
+            ("app_ads_daily_clicks", labels, clicks),
+            ("app_ads_daily_impressions", labels, total(day, day, 2)),
+        ]
+        out += [("app_ads_daily_campaign_krw", {**labels, "campaign": c}, total(day, day, 0, c))
+                for c in campaigns]
+        if clicks > 0:
+            out.append(("app_ads_daily_cpc_krw", labels, cost / clicks))
+        if first < day < today:
+            before = total(day - one, day - one)
+            out.append(("app_ads_daily_change_krw", labels, cost - before))
+            if before >= ADS_COMPARE_MIN_WON:
+                out.append(("app_ads_daily_change_ratio", labels, (cost - before) / before))
+        if day < today and (day - first).days >= 6:
+            out.append(("app_ads_daily_avg7_krw", labels, total(day - 6 * one, day) / 7))
+        day += one
+
+    # 날짜(일)별 누적 곡선: 이번 달·지난달·지금 예산대로
+    for series, start, end in (("이번 달 누적", month_first, today), ("지난달 누적", last_month_first, last_month_end)):
+        for offset in range((end - start).days + 1):
+            day = start + timedelta(days=offset)
+            out.append(("app_ads_pace_krw", {"dom": f"{day.day:02d}", "series": series}, total(start, day)))
+    if budgets:
+        for number in range(1, month_end.day + 1):
+            labels = {"dom": f"{number:02d}", "series": "지금 예산대로 쓰면"}
+            out.append(("app_ads_pace_krw", labels, budget_sum * number))
+
+    # 요약
+    def summary(item, value, period):
+        out.append(("app_ads_summary_krw", {"item": item, "period": period}, value))
+
+    last7 = (today - 7 * one, yesterday)
+    prev7 = (today - 14 * one, today - 8 * one)
+    mtd = total(month_first, today)
+    average = total(*last7) / 7
+    summary("today", total(today, today), ads_day_text(today))
+    summary("yesterday", total(yesterday, yesterday), ads_day_text(yesterday))
+    summary("day_before", total(today - 2 * one, today - 2 * one), ads_day_text(today - 2 * one))
+    summary("avg7", average, f"{last7[0]:%m-%d}~{last7[1]:%m-%d} 하루 평균")
+    summary("last7", total(*last7), ads_range_text(*last7))
+    summary("prev7", total(*prev7), ads_range_text(*prev7))
+    summary("mtd", mtd, ads_range_text(month_first, today))
+    summary("billing", mtd * ADS_VAT, ads_range_text(month_first, today))
+    summary("last_month", total(last_month_first, last_month_end), ads_range_text(last_month_first, last_month_end))
+    done = total(month_first, yesterday) if today > month_first else 0
+    remaining = (month_end - today).days + 1
+    end_text = f"{month_end:%m-%d} 월말까지 합산"
+    summary("forecast_pace", max(mtd, done + average * remaining), end_text)
+    if budgets:
+        summary("forecast_budget", max(mtd, done + budget_sum * remaining), end_text)
+        summary("monthly_cap", ADS_MONTH_DAYS * budget_sum, "월 상한 (하루 예산 합 × 30.4)")
+        summary("budget_total", budget_sum, "지금 하루 예산 합")
+        out.append(("app_ads_summary_ratio", {"item": "month_cap_usage", "period": ads_range_text(month_first, today)},
+                    mtd / (ADS_MONTH_DAYS * budget_sum)))
+
+    # 기간 비교
+    comparisons = [
+        ("yesterday_vs_day_before", (yesterday, yesterday), (today - 2 * one, today - 2 * one)),
+        ("last7_vs_prev7", last7, prev7),
+    ]
+    if today > month_first:
+        same_end = min(last_month_first + timedelta(days=yesterday.day - 1), last_month_end)
+        comparisons.append(("mtd_vs_last_month", (month_first, yesterday), (last_month_first, same_end)))
+        summary("mtd_complete", done, ads_range_text(month_first, yesterday))
+        summary("last_month_same", total(last_month_first, same_end), ads_range_text(last_month_first, same_end))
+
+    def span(start, end):
+        return f"{start:%m-%d}" if start == end else f"{start:%m-%d}~{end:%m-%d}"
+
+    for item, now_range, base_range in comparisons:
+        current, base = total(*now_range), total(*base_range)
+        labels = {"item": item, "period": f"{span(*now_range)} vs {span(*base_range)}"}
+        out.append(("app_ads_summary_change_krw", labels, current - base))
+        if base >= ADS_COMPARE_MIN_WON:
+            out.append(("app_ads_summary_ratio", labels, (current - base) / base))
+
+    # 캠페인별
+    windows = {
+        "today": (today, today),
+        "yesterday": (yesterday, yesterday),
+        "last7": last7,
+        "prev7": prev7,
+        "mtd": (month_first, today),
+        "last_month": (last_month_first, last_month_end),
+    }
+    for campaign in campaigns:
+        budget = budgets.get(campaign)
+        for item, (start, end) in windows.items():
+            labels = {"campaign": campaign, "item": item}
+            cost = total(start, end, 0, campaign)
+            clicks, shown = total(start, end, 1, campaign), total(start, end, 2, campaign)
+            out += [
+                ("app_ads_campaign_krw", labels, cost),
+                ("app_ads_campaign_clicks", labels, clicks),
+                ("app_ads_campaign_impressions", labels, shown),
+            ]
+            if clicks > 0:
+                out.append(("app_ads_campaign_cpc_krw", labels, cost / clicks))
+            if shown > 0:
+                out.append(("app_ads_campaign_cpm_krw", labels, cost / shown * 1000))
+                out.append(("app_ads_campaign_ctr_ratio", labels, clicks / shown))
+            if budget and item in ("today", "yesterday"):
+                out.append(("app_ads_campaign_usage_ratio", labels, cost / budget))
+        if budget:
+            out.append(("app_ads_campaign_krw", {"campaign": campaign, "item": "budget"}, budget))
+        level, reason = ads_verdict(
+            total(today, today, 0, campaign), total(yesterday, yesterday, 0, campaign),
+            budget, stale, bool(budgets),
+        )
+        out.append(("app_ads_verdict",
+                    {"campaign": campaign, "reason": reason, "action": ADS_VERDICT_ACTIONS[level]}, level))
+
+    if stale:
+        level, reason = 4, "광고비 수집이 실패했거나 1시간 넘게 멈춤"
+    elif not budgets:
+        level, reason = 4, "예산 기준이 없어 판정할 수 없음"
+    else:
+        used = mtd / (ADS_MONTH_DAYS * budget_sum)
+        level, reason = (3, f"이번 달 누적이 월 상한의 {used:.0%}") if used > 1 else (0, f"이번 달 누적은 월 상한의 {used:.0%}")
+    out.append(("app_ads_verdict",
+                {"campaign": ADS_ACCOUNT, "reason": reason, "action": ADS_VERDICT_ACTIONS[level]}, level))
+    return out
 
 
 PAID_SOURCES = ("google / cpc", "google / paid")
@@ -714,7 +964,21 @@ class Collector:
                 out.append(("app_metrics_collect_ok", {"source": source, "app": app}, value))
             for (source, app), value in self.last.items():
                 out.append(("app_metrics_last_success_timestamp_seconds", {"source": source, "app": app}, value))
-        return render(out)
+            stale = any(
+                not ok or time.time() - self.last.get(key, 0) > ADS_STALE_SECONDS
+                for key, ok in self.ok.items() if key[0] == "ads_cost"
+            )
+        public = [sample for sample in out if not sample[0].startswith("_")]
+        hidden = [sample for sample in out if sample[0].startswith("_")]
+        if hidden:
+            budgets = {l["campaign"]: v for n, l, v in public if n == "app_ads_daily_budget_krw"}
+            try:
+                public += ads_report_samples(hidden, budgets, stale)
+                public.append(("app_ads_report_ok", {}, 1))
+            except Exception as error:  # 보고서 계산 실패가 원래 지표(비용 알림)를 막지 않게 한다
+                print(f"ads_report: {type(error).__name__} {error}", flush=True)
+                public.append(("app_ads_report_ok", {}, 0))
+        return render(public)
 
 
 def loop(collector, apps, jobs, interval):

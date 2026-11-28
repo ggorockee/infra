@@ -476,6 +476,7 @@ kube-prometheus-stack 차트에 직접 추가한 파일 (upstream 업그레이�
 | ReviewMaps CronJob & DB 적재 (Home) | `reviewmaps-cronjob` | CronJob 성공/실패, Cloud SQL campaign 적재 건수 |
 | ReviewMaps 수집 서버 | `reviewmaps-scraper` | 지금 수집 중인 Job·키워드·진행률, go-scraper 키워드별 마지막 실행 결과 (Pushgateway) |
 | ReviewMaps HTTP Metrics | `reviewmaps-http-metrics` | Go API 서버 요청 수, P95, 5xx, 관리자 로그인·변경·세션·최근 변경 표(ReviewMaps-DB), 카테고리 매핑(미매핑 원본, 출처별 카테고리 없는 캠페인 비율) |
+| 💰 광고비 관리 | `ads-cost` | 광고비 판정(캠페인별 조치), 📅 하루치·Σ 누적, 추이·등락·월말 예상, 캠페인별, 단가(CPC·CPM·CTR), 알림. 문서 `claudedocs/app-metrics-monitoring.md` |
 | 앱·광고·스토어 현황 | `app-ads-overview` | 세 앱의 사용자·신규, 비정상 종료, AdMob 광고 단위별 수입·eCPM, 앱 오프닝 표시율, Google Ads 비용·유입, 신규 사용자 1일·7일 잔존율(광고/그 외), 스토어 공개·버전·Remote Config 값, app-ads.txt |
 | 라익찍스 (like-zzix) | `like-zzix` | API 서버 상태, 촬영 퍼널(프리셋 선택 → Perfect Match → 저장), 앱 버전 분포·업데이트 반응, 저장 실패·카메라 사용 불가 비율, 관리자 콘솔·DB 연결·프리셋 갱신 |
 
@@ -490,6 +491,7 @@ kube-prometheus-stack 차트에 직접 추가한 파일 (upstream 업그레이�
 | 글자 크기 | 이름+값 stat 패널은 `options.text` titleSize 22 / valueSize 40 고정 (자동이면 긴 이름 때문에 작아짐) |
 | 시간 표기 | 진행 중 경과 시간은 `dthms`(00:02:07), 긴 경과(시간 단위)는 `s` |
 | 색상 | stat 배경은 `background_solid` (그라데이션은 글자 대비가 약함) |
+| 금액 표기 (2026-11-29 개발자 요구, 아주 중요) | **하루치와 누적(합산)을 제목·색·날짜로 반드시 구분**: 📅 파랑 = 하루치, Σ 보라 = 누적, 숫자 이름에 실제 날짜. 판단용 화면은 구역마다 읽는 법을 화면에 적고 ⓘ에 상세 설명. 값이 없을 때 0으로 보이게 하지 말 것 |
 | 빈 값 | `noValue`에 상황 문구 ("실행 중인 Job 없음" 등), 실행 중인데 값이 없을 수 있는 쿼리는 `or (0 * ...)`로 0 보장 |
 | 검증 | 머지 후 실제 화면 캡처로 확인 (Playwright, 관리자 비밀번호는 브라우저에 입력하지 않고 로컬 프록시가 인증 헤더 주입) |
 
@@ -544,6 +546,7 @@ kube-prometheus-stack 차트에 직접 추가한 파일 (upstream 업그레이�
 | AdsCostUnbudgetedCampaign / AdsCostOverMonthlyLimit | 예산 목록에 없는 캠페인에서 비용 / 이번 달이 (예산 합 × 30.4) 초과 | CRITICAL |
 | AdsCostOverDailyLimitYesterday | 어제 광고비가 예산의 2.2배 초과 (뒤늦게 집계) | ERROR |
 | AdsCostCollectFailing / AdsBudgetNotConfigured | 광고비 수집 1시간 중단·실패 / 예산 기준 없음 (비용 감시 멈춤) | ERROR |
+| AdsReportBroken | 광고비 관리 대시보드의 계산 지표 30분 실패 (비용 알림은 별도 동작) | ERROR |
 | AdsCostOverBudget / AdsCostZeroWithBudget | 하루 예산의 1.5배 초과 / 예산이 있는데 36시간 비용 0 (수집 또는 게재 확인) | WARN |
 | AdsCostIncurred | 어제 Google Ads 광고비 발생 (하루 한 번) | INFO |
 | AppRemoteConfigChanged / AppRemoteConfigLatestBehind | Remote Config 변경 / latest가 스토어보다 하루 넘게 낮음 | INFO |
@@ -620,7 +623,7 @@ kube-prometheus-stack 차트에 직접 추가한 파일 (upstream 업그레이�
 |------|------|
 | 계정 | AdMob(pub-8516861197467665), Google Ads, Firebase(`reviewmap-c03f1`, `yen-back`, `like-zzix`) 모두 `woohalabs@gmail.com` |
 | GA4 | 측정은 어제까지 값만 사용. AdMob 콘솔과 수입이 거의 같음. 라익찍스는 GA4 미연결 → 연결하기로 결정(2026-11-27, 다음 버전) |
-| Google Ads | 리뷰맵-안드로이드·리뷰맵-iOS·돌려받엔-iOS 운영 (2026-11-28 돌려받엔 재개, 리뷰맵-iOS 위치는 서울로 남아 있어 확인 필요). 광고비는 비용이 발생하는 항목(하루 예산의 2배까지 쓰일 수 있음)이므로 대시보드 "광고비 · 청구" 행과 Ads* 알림으로 감시. **예산을 바꾸거나 캠페인을 새로 만들면 Secret `monitoring/app-metrics-ads-budget`도 갱신**(방법 `claudedocs/app-metrics-monitoring.md`). 광고비 지표는 `firstUserGoogleAdsCampaignName` 기준 — session 기준은 앱 캠페인에서 0으로 나옴(11-28 수정). 예산 변경은 개발자가 금액을 정한 뒤에만. 예산이 너무 작으면 "운영 가능"이어도 거의 게재되지 않음(2026-11 확인) → 노출·비용이 0이면 예산부터 의심. 전환 액션: 리뷰맵 Android 설치·iOS first_open, 돌려받엔 iOS first_open(GA4 가져오기) |
+| Google Ads | 리뷰맵-안드로이드·리뷰맵-iOS·돌려받엔-iOS 운영 (2026-11-28 돌려받엔 재개, 리뷰맵-iOS 위치는 서울로 남아 있어 확인 필요). 광고비는 비용이 발생하는 항목(하루 예산의 2배까지 쓰일 수 있음)이므로 대시보드 `ads-cost`(광고비 관리)와 Ads* 알림으로 감시. GA4는 설치를 광고에 연결하지 못해(2026-11-29) 설치당 비용은 Google Ads 화면에서 확인. **예산을 바꾸거나 캠페인을 새로 만들면 Secret `monitoring/app-metrics-ads-budget`도 갱신**(방법 `claudedocs/app-metrics-monitoring.md`). 광고비 지표는 `firstUserGoogleAdsCampaignName` 기준 — session 기준은 앱 캠페인에서 0으로 나옴(11-28 수정). 예산 변경은 개발자가 금액을 정한 뒤에만. 예산이 너무 작으면 "운영 가능"이어도 거의 게재되지 않음(2026-11 확인) → 노출·비용이 0이면 예산부터 의심. 전환 액션: 리뷰맵 Android 설치·iOS first_open, 돌려받엔 iOS first_open(GA4 가져오기) |
 | AdMob API | 사람 계정 토큰이 Secret `monitoring/app-metrics-admob-oauth`에 있음(GSM·Git 아님, 비용 0 조건). 만료 시 `python3 scripts/admob-oauth-setup.py` 재실행. OAuth 프로젝트는 결제가 꺼진 `yen-back` |
 | AdMob 앱 승인 | 스토어 공개 전 앱은 "검토 필요·광고 게재 제한"이 정상 |
 | AdMob IDFA 설명 메시지 | 리뷰맵 iOS에 게시(2026-11-27). UMP가 ATT 시스템 창 전에 설명 화면을 띄우므로 앱 업데이트 불필요(2.2.0+는 UMP를 ATT보다 먼저 실행). 표시 수·ATT 동의 비율은 AdMob 개인 정보 보호 및 메시지 > IDFA 설명 |

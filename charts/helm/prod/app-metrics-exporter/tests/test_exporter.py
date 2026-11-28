@@ -62,6 +62,123 @@ class AdsCostKrwTest(unittest.TestCase):
         self.assertEqual(p["yesterday"][0], date(2026, 12, 31))
 
 
+class AdsReportTest(unittest.TestCase):
+    # 금액은 계산 확인용으로 지어낸 값 (공개 저장소에 실제 금액을 두지 않음)
+    BUDGETS = {"리뷰맵-안드로이드": 1000, "돌려받엔-iOS": 600}
+    ROWS = [
+        (["20261128", "리뷰맵-안드로이드"], [2122.0, 20.0, 200.0]),
+        (["20261127", "리뷰맵-안드로이드"], [40.0, 1.0, 10.0]),
+        (["20261120", "리뷰맵-안드로이드"], [1100.0, 4.0, 100.0]),
+        (["20261128", "(not set)"], [99.0, 0.0, 0.0]),
+        (["20261001", "리뷰맵-안드로이드"], [7.0, 1.0, 13.0]),
+    ]
+
+    def report(self, rows=None, today=date(2026, 11, 29), budgets=None, stale=False, apps=("리뷰맵", "돌려받엔")):
+        hidden = [
+            s for app in apps
+            for s in exporter.ads_cost_samples(app, self.ROWS if rows is None else rows, today)
+            if s[0].startswith("_")
+        ]
+        out = exporter.ads_report_samples(hidden, self.BUDGETS if budgets is None else budgets, stale)
+
+        def get(name, **labels):
+            found = [(l, v) for n, l, v in out if n == name and all(l.get(k) == w for k, w in labels.items())]
+            self.assertLessEqual(len(found), 1, (name, labels, found))
+            return found[0] if found else (None, None)
+
+        return out, get
+
+    def test_day_and_cumulative_are_separate_and_deduplicated(self):
+        _, get = self.report()  # 두 GA4 속성이 같은 캠페인을 보여줘도 한 번만 센다
+        self.assertEqual(get("app_ads_daily_total_krw", date="2026-11-28")[1], 2122)
+        self.assertEqual(get("app_ads_daily_mtd_krw", date="2026-11-28")[1], 3262)
+        self.assertEqual(get("app_ads_daily_total_krw", date="2026-11-29")[1], 0)
+        self.assertEqual(get("app_ads_daily_mtd_krw", date="2026-11-29")[1], 3262)
+        self.assertEqual(get("app_ads_daily_mtd_krw", date="2026-10-31")[1], 7)  # 달마다 1일부터 다시
+        self.assertEqual(get("app_ads_daily_clicks", date="2026-11-28")[1], 20)
+        self.assertAlmostEqual(get("app_ads_daily_cpc_krw", date="2026-11-28")[1], 2122 / 20)
+
+    def test_summary_values_carry_real_dates(self):
+        _, get = self.report()
+        labels, value = get("app_ads_summary_krw", item="yesterday")
+        self.assertEqual((labels["period"], value), ("11-28 하루", 2122))
+        labels, value = get("app_ads_summary_krw", item="mtd")
+        self.assertEqual((labels["period"], value), ("11-01~11-29 합산 (29일)", 3262))
+        self.assertEqual(get("app_ads_summary_krw", item="last7")[1], 2162)
+        self.assertEqual(get("app_ads_summary_krw", item="prev7")[1], 1100)
+        labels, value = get("app_ads_summary_krw", item="last_month_same")
+        self.assertEqual((labels["period"], value), ("10-01~10-28 합산 (28일)", 7))
+        self.assertEqual(get("app_ads_summary_krw", item="forecast_budget")[1], 3262 + 1600 * 2)
+        self.assertAlmostEqual(get("app_ads_summary_krw", item="forecast_pace")[1], 3262 + 2162 / 7 * 2)
+
+    def test_change_rate_only_when_base_is_large_enough(self):
+        _, get = self.report()
+        self.assertEqual(get("app_ads_summary_change_krw", item="yesterday_vs_day_before")[1], 2082)
+        self.assertIsNone(get("app_ads_summary_ratio", item="yesterday_vs_day_before")[1])  # 그제 비용이 1,000원 미만
+        self.assertAlmostEqual(get("app_ads_summary_ratio", item="last7_vs_prev7")[1], (2162 - 1100) / 1100)
+        self.assertIsNone(get("app_ads_summary_ratio", item="mtd_vs_last_month")[1])
+        self.assertIsNone(get("app_ads_daily_change_ratio", date="2026-11-28")[1])
+        self.assertEqual(get("app_ads_daily_change_krw", date="2026-11-28")[1], 2082)
+        # 오늘은 집계 중이라 비교·평균에 넣지 않음
+        self.assertIsNone(get("app_ads_daily_change_krw", date="2026-11-29")[1])
+        self.assertIsNone(get("app_ads_daily_avg7_krw", date="2026-11-29")[1])
+
+    def test_pace_curves_for_month_comparison(self):
+        _, get = self.report()
+        self.assertEqual(get("app_ads_pace_krw", dom="28", series="이번 달 누적")[1], 3262)
+        self.assertIsNone(get("app_ads_pace_krw", dom="30", series="이번 달 누적")[1])  # 아직 오지 않은 날
+        self.assertEqual(get("app_ads_pace_krw", dom="31", series="지난달 누적")[1], 7)
+        self.assertEqual(get("app_ads_pace_krw", dom="30", series="지금 예산대로 쓰면")[1], 48000)
+
+    def test_first_day_of_month_and_shorter_last_month(self):
+        _, get = self.report(rows=[], today=date(2027, 1, 1))
+        self.assertIsNone(get("app_ads_summary_krw", item="mtd_complete")[1])
+        self.assertEqual(get("app_ads_summary_krw", item="mtd")[0]["period"], "01-01~01-01 합산 (1일)")
+        _, get = self.report(rows=[], today=date(2027, 3, 31))
+        self.assertEqual(get("app_ads_summary_krw", item="last_month_same")[0]["period"], "02-01~02-28 합산 (28일)")
+
+    def test_campaign_values_and_unit_costs(self):
+        _, get = self.report()
+        campaign = "리뷰맵-안드로이드"
+        self.assertEqual(get("app_ads_campaign_krw", campaign=campaign, item="yesterday")[1], 2122)
+        self.assertAlmostEqual(get("app_ads_campaign_usage_ratio", campaign=campaign, item="yesterday")[1], 2.122)
+        self.assertAlmostEqual(get("app_ads_campaign_cpm_krw", campaign=campaign, item="yesterday")[1], 2122 / 200 * 1000)
+        self.assertAlmostEqual(get("app_ads_campaign_ctr_ratio", campaign=campaign, item="yesterday")[1], 20 / 200)
+        self.assertEqual(get("app_ads_campaign_krw", campaign="돌려받엔-iOS", item="mtd")[1], 0)
+        self.assertIsNone(get("app_ads_campaign_cpc_krw", campaign="돌려받엔-iOS", item="mtd")[1])
+
+    def test_verdicts_match_alert_thresholds(self):
+        _, get = self.report()
+        self.assertEqual(get("app_ads_verdict", campaign="리뷰맵-안드로이드")[1], 2)  # 어제 212%
+        self.assertEqual(get("app_ads_verdict", campaign="돌려받엔-iOS")[1], 1)  # 게재 안 됨
+        self.assertEqual(get("app_ads_verdict", campaign="계정 전체")[1], 0)
+        self.assertEqual(exporter.ads_verdict(2201, 0, 1000, False, True)[0], 3)
+        self.assertEqual(exporter.ads_verdict(2200, 0, 1000, False, True)[0], 2)
+        self.assertEqual(exporter.ads_verdict(1500, 0, 1000, False, True)[0], 0)
+        self.assertEqual(exporter.ads_verdict(1, 0, None, False, True)[0], 3)  # 예산에 없는 캠페인
+
+    def test_stale_or_missing_budget_is_never_shown_as_normal(self):
+        for kwargs in ({"stale": True}, {"budgets": {}}):
+            out, _ = self.report(**kwargs)
+            self.assertEqual({v for n, _, v in out if n == "app_ads_verdict"}, {4})
+
+    def test_metrics_hide_raw_rows_and_survive_report_failure(self):
+        collector = exporter.Collector()
+        collector.run("ads_cost", {"name": "리뷰맵"},
+                      lambda app: exporter.ads_cost_samples(app["name"], self.ROWS, date(2026, 11, 29)))
+        text = collector.text()
+        self.assertEqual([line for line in text.splitlines() if line.startswith(("_", "# HELP _", "# TYPE _"))], [])
+        self.assertIn("app_ads_report_ok{} 1", text)
+        self.assertIn('app_ads_summary_krw{item="yesterday",period="11-28 하루"} 2122.0', text)
+        original, exporter.ads_report_samples = exporter.ads_report_samples, lambda *a: 1 / 0
+        try:
+            text = collector.text()
+        finally:
+            exporter.ads_report_samples = original
+        self.assertIn("app_ads_report_ok{} 0", text)
+        self.assertIn('app_ads_cost_krw{app="리뷰맵",campaign="전체",window="yesterday"}', text)
+
+
 class AdsMoneySafetyTest(unittest.TestCase):
     REPORT = {"metadata": {"currencyCode": "KRW"}, "rowCount": 1,
               "rows": [{"dimensionValues": [{"value": "20260101"}, {"value": "a"}], "metricValues": [{"value": "10"}]}]}

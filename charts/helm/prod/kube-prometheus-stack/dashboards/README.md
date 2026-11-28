@@ -71,6 +71,16 @@ Prometheus 메트릭 모니터링을 위한 Grafana 대시보드 JSON 파일입�
 - ArgoCD 앱 상태, 인증서/ExternalSecret/Istio 설정 오류
 - Cloud SQL 접속·연결 수·DB 크기·캐시 적중률·트랜잭션
 
+### 💰 광고비 관리
+- 파일: `ads-cost-dashboard.json`
+- UID: `ads-cost`
+- 데이터소스: Prometheus (app-metrics-exporter의 `app_ads_*`)
+
+**포함된 패널**:
+- 지금 판정(캠페인별 이유·권장 조치), 하루치(오늘·어제·평균·증감·예산 사용률·날짜별 추이), 누적(이번 달·지난달·월말 예상·누적 곡선·하루/누적 비교표)
+- 캠페인별 종합·비중·7일 비교, 단가(CPC·CPM·CTR), 발생 중 알림
+- 📅 파랑 = 하루치, Σ 보라 = 누적. 설명: `claudedocs/app-metrics-monitoring.md`
+
 ### (삭제) Ojeomneo HTTP Metrics
 - 2026-11-15 오점너 서비스 중지로 `ojeomneo-dashboard.json` 삭제 (git 이력에 보존, `claudedocs/ojeomneo-shutdown.md`)
 
