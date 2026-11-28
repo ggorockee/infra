@@ -121,7 +121,8 @@ class AdsReportTest(unittest.TestCase):
         self.assertEqual(get("app_ads_daily_change_krw", date="2026-11-28")[1], 2082)
         # 오늘은 집계 중이라 비교·평균에 넣지 않음
         self.assertIsNone(get("app_ads_daily_change_krw", date="2026-11-29")[1])
-        self.assertIsNone(get("app_ads_daily_avg7_krw", date="2026-11-29")[1])
+        self.assertIsNone(get("app_ads_daily_sum7_krw", date="2026-11-29")[1])
+        self.assertEqual(get("app_ads_daily_sum7_krw", date="2026-11-28")[1], 2162)
 
     def test_pace_curves_for_month_comparison(self):
         _, get = self.report()
@@ -146,6 +147,35 @@ class AdsReportTest(unittest.TestCase):
         self.assertAlmostEqual(get("app_ads_campaign_ctr_ratio", campaign=campaign, item="yesterday")[1], 20 / 200)
         self.assertEqual(get("app_ads_campaign_krw", campaign="돌려받엔-iOS", item="mtd")[1], 0)
         self.assertIsNone(get("app_ads_campaign_cpc_krw", campaign="돌려받엔-iOS", item="mtd")[1])
+
+    def test_campaign_series_add_up_to_the_total(self):
+        rows = self.ROWS + [(["20261128", "돌려받엔-iOS"], [300.0, 3.0, 30.0])]
+        out, get = self.report(rows=rows)
+        for name, total_name in (("app_ads_daily_campaign_krw", "app_ads_daily_total_krw"),
+                                 ("app_ads_daily_campaign_mtd_krw", "app_ads_daily_mtd_krw"),
+                                 ("app_ads_daily_campaign_sum7_krw", "app_ads_daily_sum7_krw"),
+                                 ("app_ads_daily_campaign_change_krw", "app_ads_daily_change_krw"),
+                                 ("app_ads_daily_campaign_clicks", "app_ads_daily_clicks")):
+            parts = sum(v for n, l, v in out if n == name and l["date"] == "2026-11-28")
+            self.assertEqual(parts, get(total_name, date="2026-11-28")[1], name)
+        self.assertEqual(get("app_ads_daily_campaign_sum7_krw", date="2026-11-28", campaign="돌려받엔-iOS")[1], 300)
+        self.assertEqual(
+            get("app_ads_pace_campaign_krw", dom="28", month="이번 달", campaign="돌려받엔-iOS")[1], 300)
+        self.assertEqual(get("app_ads_campaign_change_krw", campaign="돌려받엔-iOS", item="day")[1], 300)
+        self.assertAlmostEqual(
+            get("app_ads_campaign_share_ratio", campaign="돌려받엔-iOS", item="yesterday")[1], 300 / 2422)
+        self.assertIsNone(get("app_ads_campaign_share_ratio", campaign="돌려받엔-iOS", item="today")[1])
+        self.assertEqual(get("app_ads_campaign_krw", campaign="돌려받엔-iOS", item="budget_to_date")[1], 600 * 29)
+        self.assertEqual(get("app_ads_summary_krw", item="budget_to_date")[1], 1600 * 29)
+        for item, summary_item in (("forecast_pace", "forecast_pace"), ("forecast_budget", "forecast_budget"),
+                                   ("last_month_same", "last_month_same")):
+            parts = sum(v for n, l, v in out if n == "app_ads_campaign_krw" and l["item"] == item)
+            self.assertAlmostEqual(parts, get("app_ads_summary_krw", item=summary_item)[1], msg=item)
+        self.assertEqual(
+            get("app_ads_campaign_change_krw", campaign="돌려받엔-iOS", item="month")[1], 300)
+        self.assertAlmostEqual(
+            get("app_ads_campaign_usage_ratio", campaign="돌려받엔-iOS", item="month_cap")[1], 300 / (30.4 * 600))
+        self.assertIsNone(get("app_ads_summary_krw", item="avg7")[1])  # 평균은 보여주지 않음
 
     def test_verdicts_match_alert_thresholds(self):
         _, get = self.report()
