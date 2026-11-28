@@ -424,7 +424,7 @@
         "x": 0,
         "y": 14,
         "w": 24,
-        "h": 3
+        "h": 2
       }
     },
     {
@@ -451,7 +451,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -492,7 +492,7 @@
       "id": 9,
       "gridPos": {
         "x": 0,
-        "y": 17,
+        "y": 16,
         "w": 5,
         "h": 5
       }
@@ -521,7 +521,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -562,7 +562,7 @@
       "id": 10,
       "gridPos": {
         "x": 5,
-        "y": 17,
+        "y": 16,
         "w": 5,
         "h": 5
       }
@@ -591,7 +591,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -632,7 +632,7 @@
       "id": 11,
       "gridPos": {
         "x": 10,
-        "y": 17,
+        "y": 16,
         "w": 5,
         "h": 5
       }
@@ -661,7 +661,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -672,8 +672,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#8e8e8e",
                 "value": null
+              },
+              {
+                "color": "green",
+                "value": -1000000000000.0
               },
               {
                 "color": "orange",
@@ -705,7 +709,7 @@
       "id": 12,
       "gridPos": {
         "x": 15,
-        "y": 17,
+        "y": 16,
         "w": 5,
         "h": 5
       }
@@ -745,8 +749,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#8e8e8e",
                 "value": null
+              },
+              {
+                "color": "green",
+                "value": -1000
               },
               {
                 "color": "orange",
@@ -778,7 +786,7 @@
       "id": 13,
       "gridPos": {
         "x": 20,
-        "y": 17,
+        "y": 16,
         "w": 4,
         "h": 5
       }
@@ -855,7 +863,7 @@
       "id": 14,
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 21,
         "w": 12,
         "h": 6
       }
@@ -932,7 +940,7 @@
       "id": 15,
       "gridPos": {
         "x": 12,
-        "y": 22,
+        "y": 21,
         "w": 12,
         "h": 6
       }
@@ -1035,7 +1043,7 @@
       "timeFrom": "35d",
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "min": 0,
           "noValue": "값 없음 (수집 확인)",
@@ -1148,7 +1156,7 @@
       "id": 16,
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 27,
         "w": 24,
         "h": 10
       }
@@ -1212,7 +1220,7 @@
       "timeFrom": "35d",
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "min": 0,
           "noValue": "값 없음 (수집 확인)",
@@ -1249,7 +1257,7 @@
       "id": 17,
       "gridPos": {
         "x": 0,
-        "y": 38,
+        "y": 37,
         "w": 14,
         "h": 10
       }
@@ -1353,7 +1361,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "-",
           "custom": {
@@ -1415,19 +1423,19 @@
       "id": 18,
       "gridPos": {
         "x": 14,
-        "y": 38,
+        "y": 37,
         "w": 10,
         "h": 10
       }
     },
     {
-      "type": "barchart",
+      "type": "timeseries",
       "title": "📅 전날보다 늘었나 줄었나 (하루 비용 증감액)",
+      "description": "[무엇] 날마다 (그날 하루 비용 − 전날 하루 비용)입니다.\n\n[보는 법] 0 위의 주황 막대 = 전날보다 더 씀, 0 아래의 초록 막대 = 덜 씀. 주황이 여러 날 이어지면 지출이 계속 커지는 중이니 예산을 점검합니다. 오늘은 집계 중이라 넣지 않습니다.\n\n[범위] 🟢 줄었음 / 🟠 늘었음 (알림 기준 아님)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "[무엇] 날마다 (그날 하루 비용 − 전날 하루 비용)입니다.\n\n[보는 법] 0 위의 주황 막대 = 전날보다 더 씀, 0 아래의 초록 막대 = 덜 씀. 주황이 여러 날 이어지면 지출이 계속 커지는 중이니 예산을 점검합니다. 오늘은 집계 중이라 넣지 않습니다.\n\n[범위] 🟢 줄었음 / 🟠 늘었음 (알림 기준 아님)",
       "targets": [
         {
           "datasource": {
@@ -1435,7 +1443,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (day) (app_ads_daily_change_krw)",
+          "expr": "max by (date) (app_ads_daily_change_krw)",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1450,7 +1458,6 @@
               "Time": true
             },
             "renameByName": {
-              "day": "날짜",
               "Value": "전날 대비"
             }
           }
@@ -1460,16 +1467,45 @@
           "options": {
             "sort": [
               {
-                "field": "날짜"
+                "field": "date"
               }
             ]
           }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "date",
+                "destinationType": "time",
+                "dateFormat": "YYYY-MM-DD"
+              }
+            ],
+            "fields": {}
+          }
         }
       ],
+      "timeFrom": "35d",
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
+          "noValue": "값 없음 (수집 확인)",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 0,
+            "fillOpacity": 90,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "gradientMode": "scheme"
+          },
           "color": {
             "mode": "thresholds"
           },
@@ -1477,43 +1513,37 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#8e8e8e",
                 "value": null
+              },
+              {
+                "color": "green",
+                "value": -1000000000000.0
               },
               {
                 "color": "orange",
                 "value": 1
               }
             ]
-          },
-          "noValue": "값 없음 (수집 확인)",
-          "custom": {
-            "fillOpacity": 90,
-            "lineWidth": 0
           }
         },
         "overrides": []
       },
       "options": {
-        "xField": "날짜",
-        "orientation": "vertical",
-        "showValue": "never",
-        "barWidth": 0.8,
-        "xTickLabelRotation": -45,
-        "xTickLabelSpacing": 100,
         "legend": {
-          "showLegend": false,
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "showLegend": true
         },
         "tooltip": {
-          "mode": "single"
+          "mode": "multi",
+          "sort": "none"
         }
       },
       "id": 19,
       "gridPos": {
         "x": 0,
-        "y": 48,
+        "y": 47,
         "w": 12,
         "h": 9
       }
@@ -1554,7 +1584,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "min": 0,
           "noValue": "값 없음 (수집 확인)",
@@ -1626,7 +1656,7 @@
       "id": 20,
       "gridPos": {
         "x": 12,
-        "y": 48,
+        "y": 47,
         "w": 12,
         "h": 9
       }
@@ -1639,7 +1669,7 @@
       "id": 21,
       "gridPos": {
         "x": 0,
-        "y": 57,
+        "y": 56,
         "w": 24,
         "h": 1
       }
@@ -1655,9 +1685,9 @@
       "id": 22,
       "gridPos": {
         "x": 0,
-        "y": 58,
+        "y": 57,
         "w": 24,
-        "h": 3
+        "h": 2
       }
     },
     {
@@ -1684,7 +1714,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -1725,7 +1755,7 @@
       "id": 23,
       "gridPos": {
         "x": 0,
-        "y": 61,
+        "y": 59,
         "w": 6,
         "h": 5
       }
@@ -1754,7 +1784,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -1795,7 +1825,7 @@
       "id": 24,
       "gridPos": {
         "x": 6,
-        "y": 61,
+        "y": 59,
         "w": 6,
         "h": 5
       }
@@ -1824,7 +1854,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -1865,7 +1895,7 @@
       "id": 25,
       "gridPos": {
         "x": 12,
-        "y": 61,
+        "y": 59,
         "w": 6,
         "h": 5
       }
@@ -1894,7 +1924,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "매월 1일은 비교 없음",
           "mappings": [],
@@ -1935,7 +1965,7 @@
       "id": 26,
       "gridPos": {
         "x": 18,
-        "y": 61,
+        "y": 59,
         "w": 6,
         "h": 5
       }
@@ -1964,7 +1994,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -2005,7 +2035,7 @@
       "id": 27,
       "gridPos": {
         "x": 0,
-        "y": 66,
+        "y": 64,
         "w": 6,
         "h": 5
       }
@@ -2034,7 +2064,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -2075,7 +2105,7 @@
       "id": 28,
       "gridPos": {
         "x": 6,
-        "y": 66,
+        "y": 64,
         "w": 6,
         "h": 5
       }
@@ -2152,7 +2182,7 @@
       "id": 29,
       "gridPos": {
         "x": 12,
-        "y": 66,
+        "y": 64,
         "w": 6,
         "h": 5
       }
@@ -2181,7 +2211,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "매월 1일은 비교 없음",
           "mappings": [],
@@ -2192,8 +2222,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#8e8e8e",
                 "value": null
+              },
+              {
+                "color": "green",
+                "value": -1000000000000.0
               },
               {
                 "color": "orange",
@@ -2225,7 +2259,7 @@
       "id": 30,
       "gridPos": {
         "x": 18,
-        "y": 66,
+        "y": 64,
         "w": 6,
         "h": 5
       }
@@ -2254,7 +2288,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -2295,7 +2329,7 @@
       "id": 31,
       "gridPos": {
         "x": 0,
-        "y": 71,
+        "y": 69,
         "w": 6,
         "h": 5
       }
@@ -2324,7 +2358,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -2365,7 +2399,7 @@
       "id": 32,
       "gridPos": {
         "x": 6,
-        "y": 71,
+        "y": 69,
         "w": 6,
         "h": 5
       }
@@ -2394,7 +2428,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "값 없음 (수집 확인)",
           "mappings": [],
@@ -2405,8 +2439,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#8e8e8e",
                 "value": null
+              },
+              {
+                "color": "green",
+                "value": -1000000000000.0
               },
               {
                 "color": "orange",
@@ -2438,7 +2476,7 @@
       "id": 33,
       "gridPos": {
         "x": 12,
-        "y": 71,
+        "y": 69,
         "w": 6,
         "h": 5
       }
@@ -2478,8 +2516,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#8e8e8e",
                 "value": null
+              },
+              {
+                "color": "green",
+                "value": -1000
               },
               {
                 "color": "orange",
@@ -2511,7 +2553,7 @@
       "id": 34,
       "gridPos": {
         "x": 18,
-        "y": 71,
+        "y": 69,
         "w": 6,
         "h": 5
       }
@@ -2573,7 +2615,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "min": 0,
           "noValue": "값 없음 (수집 확인)",
@@ -2652,7 +2694,7 @@
       "id": 35,
       "gridPos": {
         "x": 0,
-        "y": 76,
+        "y": 74,
         "w": 12,
         "h": 10
       }
@@ -2714,7 +2756,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "min": 0,
           "noValue": "값 없음 (수집 확인)",
@@ -2807,7 +2849,7 @@
       "id": 36,
       "gridPos": {
         "x": 12,
-        "y": 76,
+        "y": 74,
         "w": 12,
         "h": 10
       }
@@ -2873,7 +2915,7 @@
       "timeFrom": "62d",
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "min": 0,
           "noValue": "값 없음 (수집 확인)",
@@ -2911,7 +2953,7 @@
       "id": 37,
       "gridPos": {
         "x": 0,
-        "y": 86,
+        "y": 84,
         "w": 12,
         "h": 10
       }
@@ -2987,7 +3029,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "-",
           "custom": {
@@ -3046,7 +3088,7 @@
       "id": 38,
       "gridPos": {
         "x": 12,
-        "y": 86,
+        "y": 84,
         "w": 12,
         "h": 10
       }
@@ -3059,7 +3101,7 @@
       "id": 39,
       "gridPos": {
         "x": 0,
-        "y": 96,
+        "y": 94,
         "w": 24,
         "h": 1
       }
@@ -3075,9 +3117,9 @@
       "id": 40,
       "gridPos": {
         "x": 0,
-        "y": 97,
+        "y": 95,
         "w": 24,
-        "h": 3
+        "h": 2
       }
     },
     {
@@ -3221,7 +3263,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "-",
           "custom": {
@@ -3364,7 +3406,7 @@
       "id": 41,
       "gridPos": {
         "x": 0,
-        "y": 100,
+        "y": 97,
         "w": 24,
         "h": 7
       }
@@ -3393,7 +3435,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "이번 달 비용 없음",
           "color": {
@@ -3430,7 +3472,7 @@
       "id": 42,
       "gridPos": {
         "x": 0,
-        "y": 107,
+        "y": 104,
         "w": 9,
         "h": 10
       }
@@ -3506,7 +3548,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "min": 0,
           "custom": {
@@ -3565,7 +3607,7 @@
       "id": 43,
       "gridPos": {
         "x": 9,
-        "y": 107,
+        "y": 104,
         "w": 15,
         "h": 10
       }
@@ -3578,7 +3620,7 @@
       "id": 44,
       "gridPos": {
         "x": 0,
-        "y": 117,
+        "y": 114,
         "w": 24,
         "h": 1
       }
@@ -3594,9 +3636,9 @@
       "id": 45,
       "gridPos": {
         "x": 0,
-        "y": 118,
+        "y": 115,
         "w": 24,
-        "h": 6
+        "h": 4
       }
     },
     {
@@ -3729,7 +3771,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "noValue": "-",
           "custom": {
@@ -3770,7 +3812,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "currencyKRW"
+                "value": "currency:financial:₩"
               },
               {
                 "id": "color",
@@ -3845,7 +3887,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "currencyKRW"
+                "value": "currency:financial:₩"
               },
               {
                 "id": "color",
@@ -3870,7 +3912,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "currencyKRW"
+                "value": "currency:financial:₩"
               },
               {
                 "id": "color",
@@ -3921,7 +3963,7 @@
       "id": 46,
       "gridPos": {
         "x": 0,
-        "y": 124,
+        "y": 119,
         "w": 24,
         "h": 7
       }
@@ -3987,7 +4029,7 @@
       "timeFrom": "35d",
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyKRW",
+          "unit": "currency:financial:₩",
           "decimals": 0,
           "min": 0,
           "noValue": "값 없음 (수집 확인)",
@@ -3997,7 +4039,7 @@
             "fillOpacity": 0,
             "pointSize": 8,
             "showPoints": "always",
-            "spanNulls": true,
+            "spanNulls": false,
             "barAlignment": 0,
             "stacking": {
               "mode": "none",
@@ -4025,7 +4067,7 @@
       "id": 47,
       "gridPos": {
         "x": 0,
-        "y": 131,
+        "y": 126,
         "w": 12,
         "h": 9
       }
@@ -4202,7 +4244,7 @@
       "id": 48,
       "gridPos": {
         "x": 12,
-        "y": 131,
+        "y": 126,
         "w": 12,
         "h": 9
       }
@@ -4215,7 +4257,7 @@
       "id": 49,
       "gridPos": {
         "x": 0,
-        "y": 140,
+        "y": 135,
         "w": 24,
         "h": 1
       }
@@ -4308,7 +4350,7 @@
       "id": 50,
       "gridPos": {
         "x": 0,
-        "y": 141,
+        "y": 136,
         "w": 14,
         "h": 8
       }
@@ -4324,7 +4366,7 @@
       "id": 51,
       "gridPos": {
         "x": 14,
-        "y": 141,
+        "y": 136,
         "w": 10,
         "h": 8
       }
