@@ -781,7 +781,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, campaign) (app_ads_daily_campaign_krw)) or label_replace(max by (date) (app_ads_daily_total_krw), \"campaign\", \"전체 합계\", \"\", \"\") or label_replace(max by (date) (app_ads_daily_total_krw * 0) + scalar(max(app_ads_summary_krw{item=\"budget_total\"})), \"campaign\", \"지금 하루 예산 합\", \"\", \"\")",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_krw)) or label_replace(max by (date) (app_ads_daily_total_krw), \"campaign\", \"▶ 전체 합계\", \"\", \"\") or label_replace(max by (date) (app_ads_daily_total_krw * 0) + scalar(max(app_ads_summary_krw{item=\"budget_total\"})), \"campaign\", \"지금 하루 예산 합\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -894,7 +894,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계"
+              "options": "▶ 전체 합계"
             },
             "properties": [
               {
@@ -1009,7 +1009,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, campaign) (app_ads_daily_campaign_sum7_krw)) or label_replace(max by (date) (app_ads_daily_sum7_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "label_replace(max by (date) (app_ads_daily_sum7_krw), \"campaign\", \"▶ 전체 합계\", \"\", \"\") or (max by (date, campaign) (app_ads_daily_campaign_sum7_krw))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1122,7 +1122,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계"
+              "options": "▶ 전체 합계"
             },
             "properties": [
               {
@@ -1138,7 +1138,7 @@
               },
               {
                 "id": "custom.lineWidth",
-                "value": 4
+                "value": 7
               },
               {
                 "id": "custom.fillOpacity",
@@ -1186,7 +1186,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, campaign) (app_ads_daily_campaign_change_krw)) or label_replace(max by (date) (app_ads_daily_change_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_change_krw)) or label_replace(max by (date) (app_ads_daily_change_krw), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1298,7 +1298,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계"
+              "options": "▶ 전체 합계"
             },
             "properties": [
               {
@@ -1507,8 +1507,8 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (campaign) (app_ads_campaign_usage_ratio{item=\"today\"})",
-          "legendFormat": "{{campaign}}",
+          "expr": "max(app_ads_summary_krw{item=\"today\"}) / max(app_ads_summary_krw{item=\"budget_total\"})",
+          "legendFormat": "▶ 전체 합계",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -1519,8 +1519,8 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "max(app_ads_summary_krw{item=\"today\"}) / max(app_ads_summary_krw{item=\"budget_total\"})",
-          "legendFormat": "전체 합계",
+          "expr": "max by (campaign) (app_ads_campaign_usage_ratio{item=\"today\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -1596,8 +1596,8 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (campaign) (app_ads_campaign_usage_ratio{item=\"yesterday\"})",
-          "legendFormat": "{{campaign}}",
+          "expr": "max(app_ads_summary_krw{item=\"yesterday\"}) / max(app_ads_summary_krw{item=\"budget_total\"})",
+          "legendFormat": "▶ 전체 합계",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -1608,8 +1608,8 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "max(app_ads_summary_krw{item=\"yesterday\"}) / max(app_ads_summary_krw{item=\"budget_total\"})",
-          "legendFormat": "전체 합계",
+          "expr": "max by (campaign) (app_ads_campaign_usage_ratio{item=\"yesterday\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -1685,7 +1685,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"budget\"})) or label_replace(max(app_ads_summary_krw{item=\"budget_total\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"budget\"})) or label_replace(max(app_ads_summary_krw{item=\"budget_total\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1697,7 +1697,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"today\"})) or label_replace(max(app_ads_summary_krw{item=\"today\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"today\"})) or label_replace(max(app_ads_summary_krw{item=\"today\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1709,7 +1709,7 @@
             "uid": "prometheus"
           },
           "refId": "C",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"day_before\"})) or label_replace(max(app_ads_summary_krw{item=\"day_before\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"day_before\"})) or label_replace(max(app_ads_summary_krw{item=\"day_before\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1721,7 +1721,7 @@
             "uid": "prometheus"
           },
           "refId": "D",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"yesterday\"})) or label_replace(max(app_ads_summary_krw{item=\"yesterday\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"yesterday\"})) or label_replace(max(app_ads_summary_krw{item=\"yesterday\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1733,7 +1733,7 @@
             "uid": "prometheus"
           },
           "refId": "E",
-          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"day\"})) or label_replace(max(app_ads_summary_change_krw{item=\"yesterday_vs_day_before\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"day\"})) or label_replace(max(app_ads_summary_change_krw{item=\"yesterday_vs_day_before\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1745,7 +1745,7 @@
             "uid": "prometheus"
           },
           "refId": "F",
-          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"day\"}) / on (campaign) (max by (campaign) (app_ads_campaign_krw{item=\"day_before\"}) >= 1000)) or label_replace(max(app_ads_summary_ratio{item=\"yesterday_vs_day_before\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"day\"}) / on (campaign) (max by (campaign) (app_ads_campaign_krw{item=\"day_before\"}) >= 1000)) or label_replace(max(app_ads_summary_ratio{item=\"yesterday_vs_day_before\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1802,8 +1802,8 @@
           "options": {
             "sort": [
               {
-                "field": "📅 어제",
-                "desc": true
+                "field": "캠페인",
+                "desc": false
               }
             ]
           }
@@ -1985,7 +1985,7 @@
           },
           "refId": "B",
           "expr": "sum(max by (campaign) (app_ads_cost_krw{window=\"today\", campaign!=\"전체\"})) or sum(0 * app_ads_cost_krw{window=\"today\", campaign=\"전체\"})",
-          "legendFormat": "전체 합계",
+          "legendFormat": "▶ 전체 합계",
           "instant": false,
           "range": true,
           "format": "time_series"
@@ -2073,7 +2073,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계"
+              "options": "▶ 전체 합계"
             },
             "properties": [
               {
@@ -2175,7 +2175,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, campaign) (app_ads_daily_campaign_krw)) or label_replace(max by (date) (app_ads_daily_total_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_krw)) or label_replace(max by (date) (app_ads_daily_total_krw), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3367,7 +3367,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (dom, campaign) (app_ads_pace_campaign_krw{month=\"이번 달\"})) or label_replace(max by (dom) (app_ads_pace_krw{series=\"이번 달 누적\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (dom, campaign) (app_ads_pace_campaign_krw{month=\"이번 달\"})) or label_replace(max by (dom) (app_ads_pace_krw{series=\"이번 달 누적\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3476,7 +3476,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계"
+              "options": "▶ 전체 합계"
             },
             "properties": [
               {
@@ -3555,7 +3555,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "label_join(max by (dom, campaign, month) (app_ads_pace_campaign_krw), \"name\", \" · \", \"campaign\", \"month\") or label_replace(max by (dom) (app_ads_pace_krw{series=\"이번 달 누적\"}), \"name\", \"전체 합계 · 이번 달\", \"\", \"\") or label_replace(max by (dom) (app_ads_pace_krw{series=\"지난달 누적\"}), \"name\", \"전체 합계 · 지난달\", \"\", \"\")",
+          "expr": "label_replace(max by (dom) (app_ads_pace_krw{series=\"이번 달 누적\"}), \"name\", \"▶ 전체 합계 · 이번 달\", \"\", \"\") or label_replace(max by (dom) (app_ads_pace_krw{series=\"지난달 누적\"}), \"name\", \"▶ 전체 합계 · 지난달\", \"\", \"\") or label_join(max by (dom, campaign, month) (app_ads_pace_campaign_krw), \"name\", \" · \", \"campaign\", \"month\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3631,7 +3631,7 @@
               },
               {
                 "id": "custom.lineWidth",
-                "value": 3
+                "value": 2
               }
             ]
           },
@@ -3679,7 +3679,7 @@
               },
               {
                 "id": "custom.lineWidth",
-                "value": 3
+                "value": 2
               }
             ]
           },
@@ -3727,7 +3727,7 @@
               },
               {
                 "id": "custom.lineWidth",
-                "value": 3
+                "value": 2
               }
             ]
           },
@@ -3763,7 +3763,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계 · 이번 달"
+              "options": "▶ 전체 합계 · 이번 달"
             },
             "properties": [
               {
@@ -3775,14 +3775,14 @@
               },
               {
                 "id": "custom.lineWidth",
-                "value": 3
+                "value": 7
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계 · 지난달"
+              "options": "▶ 전체 합계 · 지난달"
             },
             "properties": [
               {
@@ -3860,7 +3860,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, campaign) (app_ads_daily_campaign_mtd_krw)) or label_replace(max by (date) (app_ads_daily_mtd_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_mtd_krw)) or label_replace(max by (date) (app_ads_daily_mtd_krw), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3974,7 +3974,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계"
+              "options": "▶ 전체 합계"
             },
             "properties": [
               {
@@ -4045,7 +4045,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, campaign) (app_ads_daily_campaign_mtd_krw)) or label_replace(max by (date) (app_ads_daily_mtd_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_mtd_krw)) or label_replace(max by (date) (app_ads_daily_mtd_krw), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4184,7 +4184,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, campaign) (app_ads_daily_campaign_sum7_krw)) or label_replace(max by (date) (app_ads_daily_sum7_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_sum7_krw)) or label_replace(max by (date) (app_ads_daily_sum7_krw), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4323,7 +4323,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"last7\"})) or label_replace(max(app_ads_summary_krw{item=\"last7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"last7\"})) or label_replace(max(app_ads_summary_krw{item=\"last7\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4335,7 +4335,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"prev7\"})) or label_replace(max(app_ads_summary_krw{item=\"prev7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"prev7\"})) or label_replace(max(app_ads_summary_krw{item=\"prev7\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4347,7 +4347,7 @@
             "uid": "prometheus"
           },
           "refId": "C",
-          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"7d\"})) or label_replace(max(app_ads_summary_change_krw{item=\"last7_vs_prev7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"7d\"})) or label_replace(max(app_ads_summary_change_krw{item=\"last7_vs_prev7\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4359,7 +4359,7 @@
             "uid": "prometheus"
           },
           "refId": "D",
-          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"7d\"}) / on (campaign) (max by (campaign) (app_ads_campaign_krw{item=\"prev7\"}) >= 1000)) or label_replace(max(app_ads_summary_ratio{item=\"last7_vs_prev7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"7d\"}) / on (campaign) (max by (campaign) (app_ads_campaign_krw{item=\"prev7\"}) >= 1000)) or label_replace(max(app_ads_summary_ratio{item=\"last7_vs_prev7\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4371,7 +4371,7 @@
             "uid": "prometheus"
           },
           "refId": "E",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"mtd\"})) or label_replace(max(app_ads_summary_krw{item=\"mtd\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"mtd\"})) or label_replace(max(app_ads_summary_krw{item=\"mtd\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4395,7 +4395,7 @@
             "uid": "prometheus"
           },
           "refId": "G",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"last_month\"})) or label_replace(max(app_ads_summary_krw{item=\"last_month\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"last_month\"})) or label_replace(max(app_ads_summary_krw{item=\"last_month\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4407,7 +4407,7 @@
             "uid": "prometheus"
           },
           "refId": "H",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"forecast_pace\"})) or label_replace(max(app_ads_summary_krw{item=\"forecast_pace\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"forecast_pace\"})) or label_replace(max(app_ads_summary_krw{item=\"forecast_pace\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4454,8 +4454,8 @@
           "options": {
             "sort": [
               {
-                "field": "Σ 이번 달",
-                "desc": true
+                "field": "캠페인",
+                "desc": false
               }
             ]
           }
@@ -4914,7 +4914,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"day_before\"})) or label_replace(max(app_ads_summary_krw{item=\"day_before\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"day_before\"})) or label_replace(max(app_ads_summary_krw{item=\"day_before\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4926,7 +4926,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"yesterday\"})) or label_replace(max(app_ads_summary_krw{item=\"yesterday\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"yesterday\"})) or label_replace(max(app_ads_summary_krw{item=\"yesterday\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4961,8 +4961,8 @@
           "options": {
             "sort": [
               {
-                "field": "어제",
-                "desc": true
+                "field": "캠페인",
+                "desc": false
               }
             ]
           }
@@ -5049,7 +5049,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"prev7\"})) or label_replace(max(app_ads_summary_krw{item=\"prev7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"prev7\"})) or label_replace(max(app_ads_summary_krw{item=\"prev7\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5061,7 +5061,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"last7\"})) or label_replace(max(app_ads_summary_krw{item=\"last7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"last7\"})) or label_replace(max(app_ads_summary_krw{item=\"last7\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5096,8 +5096,8 @@
           "options": {
             "sort": [
               {
-                "field": "최근 7일",
-                "desc": true
+                "field": "캠페인",
+                "desc": false
               }
             ]
           }
@@ -5184,7 +5184,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"budget_to_date\"})) or label_replace(max(app_ads_summary_krw{item=\"budget_to_date\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"budget_to_date\"})) or label_replace(max(app_ads_summary_krw{item=\"budget_to_date\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5196,7 +5196,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"mtd\"})) or label_replace(max(app_ads_summary_krw{item=\"mtd\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"mtd\"})) or label_replace(max(app_ads_summary_krw{item=\"mtd\"}), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5231,8 +5231,8 @@
           "options": {
             "sort": [
               {
-                "field": "실제 누적",
-                "desc": true
+                "field": "캠페인",
+                "desc": false
               }
             ]
           }
@@ -5348,7 +5348,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (campaign) (app_ads_campaign_clicks{item=\"yesterday\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_clicks{item=\"yesterday\"})), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_clicks{item=\"yesterday\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_clicks{item=\"yesterday\"})), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5360,7 +5360,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "(max by (campaign) (app_ads_campaign_cpc_krw{item=\"yesterday\"})) or label_replace(max(app_ads_summary_krw{item=\"yesterday\"}) / (sum(max by (campaign) (app_ads_campaign_clicks{item=\"yesterday\"})) > 0), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_cpc_krw{item=\"yesterday\"})) or label_replace(max(app_ads_summary_krw{item=\"yesterday\"}) / (sum(max by (campaign) (app_ads_campaign_clicks{item=\"yesterday\"})) > 0), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5372,7 +5372,7 @@
             "uid": "prometheus"
           },
           "refId": "C",
-          "expr": "(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5384,7 +5384,7 @@
             "uid": "prometheus"
           },
           "refId": "D",
-          "expr": "(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5396,7 +5396,7 @@
             "uid": "prometheus"
           },
           "refId": "E",
-          "expr": "(max by (campaign) (app_ads_campaign_cpc_krw{item=\"last7\"})) or label_replace(max(app_ads_summary_krw{item=\"last7\"}) / (sum(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})) > 0), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_cpc_krw{item=\"last7\"})) or label_replace(max(app_ads_summary_krw{item=\"last7\"}) / (sum(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})) > 0), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5408,7 +5408,7 @@
             "uid": "prometheus"
           },
           "refId": "F",
-          "expr": "(max by (campaign) (app_ads_campaign_cpm_krw{item=\"last7\"})) or label_replace(1000 * max(app_ads_summary_krw{item=\"last7\"}) / (sum(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})) > 0), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_cpm_krw{item=\"last7\"})) or label_replace(1000 * max(app_ads_summary_krw{item=\"last7\"}) / (sum(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})) > 0), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5420,7 +5420,7 @@
             "uid": "prometheus"
           },
           "refId": "G",
-          "expr": "(max by (campaign) (app_ads_campaign_ctr_ratio{item=\"last7\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})) / (sum(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})) > 0), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (campaign) (app_ads_campaign_ctr_ratio{item=\"last7\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})) / (sum(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})) > 0), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5465,8 +5465,8 @@
           "options": {
             "sort": [
               {
-                "field": "Σ 7일 클릭",
-                "desc": true
+                "field": "캠페인",
+                "desc": false
               }
             ]
           }
@@ -5686,7 +5686,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, campaign) (app_ads_daily_campaign_cpc_krw)) or label_replace(max by (date) (app_ads_daily_cpc_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "label_replace(max by (date) (app_ads_daily_cpc_krw), \"campaign\", \"▶ 전체 합계\", \"\", \"\") or (max by (date, campaign) (app_ads_daily_campaign_cpc_krw))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5799,7 +5799,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계"
+              "options": "▶ 전체 합계"
             },
             "properties": [
               {
@@ -5812,6 +5812,10 @@
               {
                 "id": "custom.showPoints",
                 "value": "always"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 16
               }
             ]
           }
@@ -5851,7 +5855,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, campaign) (app_ads_daily_campaign_clicks) / on (date, campaign) (max by (date, campaign) (app_ads_daily_campaign_impressions) > 0)) or label_replace(max by (date) (app_ads_daily_clicks) / on (date) (max by (date) (app_ads_daily_impressions) > 0), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "label_replace(max by (date) (app_ads_daily_clicks) / on (date) (max by (date) (app_ads_daily_impressions) > 0), \"campaign\", \"▶ 전체 합계\", \"\", \"\") or (max by (date, campaign) (app_ads_daily_campaign_clicks) / on (date, campaign) (max by (date, campaign) (app_ads_daily_campaign_impressions) > 0))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5964,7 +5968,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계"
+              "options": "▶ 전체 합계"
             },
             "properties": [
               {
@@ -5977,6 +5981,10 @@
               {
                 "id": "custom.showPoints",
                 "value": "always"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 16
               }
             ]
           }
@@ -6016,7 +6024,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, campaign) (app_ads_daily_campaign_clicks)) or label_replace(max by (date) (app_ads_daily_clicks), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_clicks)) or label_replace(max by (date) (app_ads_daily_clicks), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -6129,7 +6137,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계"
+              "options": "▶ 전체 합계"
             },
             "properties": [
               {
@@ -6200,7 +6208,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, campaign) (app_ads_daily_campaign_impressions)) or label_replace(max by (date) (app_ads_daily_impressions), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_impressions)) or label_replace(max by (date) (app_ads_daily_impressions), \"campaign\", \"▶ 전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -6313,7 +6321,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전체 합계"
+              "options": "▶ 전체 합계"
             },
             "properties": [
               {
