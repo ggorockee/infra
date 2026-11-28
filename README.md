@@ -44,9 +44,10 @@ infra/
 ├── argocd_yaml/
 │   └── prod-applicationsets-gitchart.yaml  # ApplicationSet
 │
-└── docs/                       # 문서
-    ├── gcp-terraform-architecture.md
-    ├── gcp-istio-deployment.md
+└── claudedocs/                 # 문서 (번호 체계, 목차 claudedocs/README.md)
+    ├── 1-원칙과-작업-기준/
+    ├── 2-앱-운영/
+    ├── 3-모니터링/
     └── ...
 ```
 
@@ -104,9 +105,10 @@ terraform apply
 - [Terraform Resources](./gcp/terraform/TERRAFORM_RESOURCES.md)
 
 ### 가이드
-- [Istio Deployment Guide](./docs/gcp-istio-deployment.md)
-- [IAM Strategy](./docs/gcp-iam-strategy.md)
-- [CI/CD Pipeline](./docs/gcp-cicd-pipeline.md)
+- [문서 목차 (번호 순)](claudedocs/README.md)
+- [Istio Deployment Guide](claudedocs/5-네트워크-인증서/5.1-Istio-배포-가이드.md)
+- [IAM Strategy](claudedocs/4-GCP-인프라-설계/4.3-GCP-IAM-전략.md)
+- [CI/CD Pipeline](claudedocs/4-GCP-인프라-설계/4.4-GCP-Terraform-CI-CD-파이프라인.md)
 
 ## Git 워크플로우
 

@@ -4,7 +4,7 @@
 # - 인증: 키 파일 없이 Workload Identity
 #         KSA monitoring/app-metrics-exporter → GSA app-metrics-reader-prod (Terraform modules/monitoring)
 #         GA4 속성 뷰어, 앱 Firebase 프로젝트 roles/cloudconfig.viewer (모두 읽기 전용)
-# - 문서: claudedocs/app-metrics-monitoring.md
+# - 문서: claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md
 
 serviceAccount:
   gcpServiceAccount: app-metrics-reader-prod@yanggo-514212.iam.gserviceaccount.com
@@ -64,7 +64,7 @@ apps:
     stage:
       android: testing
       ios: review
-    # GA4는 App Store 심사 통과 뒤에 연결 (claudedocs/app-metrics-monitoring.md)
+    # GA4는 App Store 심사 통과 뒤에 연결 (claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md)
     firebaseProject: like-zzix
     admobAppIds:
       android: ca-app-pub-8516861197467665~4570324371

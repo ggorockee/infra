@@ -6,8 +6,8 @@
 # - 인증: 키 파일 없이 Workload Identity
 #         KSA monitoring/prometheus-stackdriver-exporter → GSA monitoring-reader-prod (roles/monitoring.viewer, 읽기 전용)
 #         GSA·권한·바인딩은 Terraform gcp/terraform/modules/monitoring
-# - 비용: Cloud Monitoring 읽기 API는 반환 시계열 수 기준, 월 100만 개 무료 (claudedocs/cloudsql-monitoring.md 비용 항목)
-# - 문서: claudedocs/cloudsql-monitoring.md
+# - 비용: Cloud Monitoring 읽기 API는 반환 시계열 수 기준, 월 100만 개 무료 (claudedocs/3-모니터링/3.2-Cloud-SQL-자원-모니터링.md 비용 항목)
+# - 문서: claudedocs/3-모니터링/3.2-Cloud-SQL-자원-모니터링.md
 
 stackdriver:
   projectIds:

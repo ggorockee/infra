@@ -6,7 +6,7 @@ import (
 )
 
 // Config 는 GCP 프로젝트 이관에 필요한 모든 입력값을 담는다.
-// 기본값은 claudedocs/migration-to-new-gcp.md 의 직전 이관(yango-501407) 기준이다.
+// 기본값은 claudedocs/4-GCP-인프라-설계/4.8-GCP-프로젝트-이관-가이드.md 의 직전 이관(yango-501407) 기준이다.
 type Config struct {
 	OldProjectID      string   `json:"oldProjectID"`
 	NewProjectID      string   `json:"newProjectID"`

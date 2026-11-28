@@ -80,10 +80,10 @@ Prometheus 메트릭 모니터링을 위한 Grafana 대시보드 JSON 파일입�
 - 지금 판정(캠페인별 이유·권장 조치), 하루치(오늘·어제·증감·7일 합계·예산 사용률·날짜별 추이), 누적(이번 달·지난달·월말 예상·누적 곡선·날짜별 표)
 - 모든 칸·그래프는 캠페인별 값과 전체 합계를 함께 비교
 - 캠페인별 종합·비중·7일 비교, 단가(CPC·CPM·CTR), 발생 중 알림
-- 📅 파랑 = 하루치, Σ 보라 = 누적. 설명: `claudedocs/app-metrics-monitoring.md`
+- 📅 파랑 = 하루치, Σ 보라 = 누적. 설명: `claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md`
 
 ### (삭제) Ojeomneo HTTP Metrics
-- 2026-11-15 오점너 서비스 중지로 `ojeomneo-dashboard.json` 삭제 (git 이력에 보존, `claudedocs/ojeomneo-shutdown.md`)
+- 2026-11-15 오점너 서비스 중지로 `ojeomneo-dashboard.json` 삭제 (git 이력에 보존, `claudedocs/9-중지된-서비스/9.1-오점너-서비스-중지.md`)
 
 ## 자동 배포
 
