@@ -56,7 +56,16 @@ HELP = {
     "app_ads_daily_total_krw": "계정 광고비: date 그날 하루에 쓴 금액 (원, 누적 아님)",
     "app_ads_daily_campaign_krw": "캠페인 광고비: date 그날 하루에 쓴 금액 (원)",
     "app_ads_daily_mtd_krw": "계정 광고비 누적: 그 달 1일부터 date 까지 합산 (원)",
-    "app_ads_daily_avg7_krw": "date 까지 최근 7일의 하루 평균 광고비 (원, 끝난 날만)",
+    "app_ads_daily_sum7_krw": "date 까지 최근 7일 광고비 합산 (원, 끝난 날만)",
+    "app_ads_daily_campaign_sum7_krw": "캠페인별 date 까지 최근 7일 합산 (원, 끝난 날만)",
+    "app_ads_daily_campaign_mtd_krw": "캠페인별 그 달 1일부터 date 까지 누적 (원)",
+    "app_ads_daily_campaign_change_krw": "캠페인별 전날 대비 하루 광고비 증감액 (원, 끝난 날만)",
+    "app_ads_daily_campaign_clicks": "캠페인별 클릭 수 (그날 하루)",
+    "app_ads_daily_campaign_impressions": "캠페인별 노출 수 (그날 하루)",
+    "app_ads_daily_campaign_cpc_krw": "캠페인별 클릭당 비용 (원, 그날 하루, 클릭이 있을 때만)",
+    "app_ads_pace_campaign_krw": "캠페인별 날짜(dom)별 누적 광고비 (month: 이번 달·지난달)",
+    "app_ads_campaign_change_krw": "캠페인별 기간 비교 증감액 (item day: 어제−그제, 7d: 최근 7일−그 전 7일, month: 지난달 같은 기간 대비)",
+    "app_ads_campaign_share_ratio": "계정 합계에서 캠페인이 차지하는 비중 (합계가 0이면 없음)",
     "app_ads_daily_change_krw": "전날 대비 하루 광고비 증감액 (원, 끝난 날만)",
     "app_ads_daily_change_ratio": "전날 대비 하루 광고비 등락률 (전날이 1,000원 이상일 때만)",
     "app_ads_daily_clicks": "계정 광고 클릭 수 (그날 하루)",
@@ -388,11 +397,21 @@ def ads_report_samples(hidden, budgets, stale):
             cells[key] = tuple(max(a, b) for a, b in zip(old, values))
     campaigns = sorted({c for (_, c), v in cells.items() if v[0] > 0} | set(budgets))
 
+    by_day = {}
+    for (day, campaign), values in cells.items():
+        by_day.setdefault(day, {})[campaign] = values
+
     def total(start, end, index=0, campaign=None):
-        return sum(
-            v[index] for (day, c), v in cells.items()
-            if start <= day <= end and (campaign is None or c == campaign)
-        )
+        result = 0
+        day = start
+        while day <= end:
+            found = by_day.get(day, {})
+            if campaign is None:
+                result += sum(values[index] for values in found.values())
+            elif campaign in found:
+                result += found[campaign][index]
+            day += timedelta(days=1)
+        return result
 
     out = []
     one = timedelta(days=1)
@@ -414,8 +433,21 @@ def ads_report_samples(hidden, budgets, stale):
             ("app_ads_daily_clicks", labels, clicks),
             ("app_ads_daily_impressions", labels, total(day, day, 2)),
         ]
-        out += [("app_ads_daily_campaign_krw", {**labels, "campaign": c}, total(day, day, 0, c))
-                for c in campaigns]
+        for c in campaigns:
+            by = {**labels, "campaign": c}
+            c_cost, c_clicks = total(day, day, 0, c), total(day, day, 1, c)
+            out += [
+                ("app_ads_daily_campaign_krw", by, c_cost),
+                ("app_ads_daily_campaign_mtd_krw", by, total(day.replace(day=1), day, 0, c)),
+                ("app_ads_daily_campaign_clicks", by, c_clicks),
+                ("app_ads_daily_campaign_impressions", by, total(day, day, 2, c)),
+            ]
+            if c_clicks > 0:
+                out.append(("app_ads_daily_campaign_cpc_krw", by, c_cost / c_clicks))
+            if first < day < today:
+                out.append(("app_ads_daily_campaign_change_krw", by, c_cost - total(day - one, day - one, 0, c)))
+            if day < today and (day - first).days >= 6:
+                out.append(("app_ads_daily_campaign_sum7_krw", by, total(day - 6 * one, day, 0, c)))
         if clicks > 0:
             out.append(("app_ads_daily_cpc_krw", labels, cost / clicks))
         if first < day < today:
@@ -424,14 +456,18 @@ def ads_report_samples(hidden, budgets, stale):
             if before >= ADS_COMPARE_MIN_WON:
                 out.append(("app_ads_daily_change_ratio", labels, (cost - before) / before))
         if day < today and (day - first).days >= 6:
-            out.append(("app_ads_daily_avg7_krw", labels, total(day - 6 * one, day) / 7))
+            out.append(("app_ads_daily_sum7_krw", labels, total(day - 6 * one, day)))
         day += one
 
     # 날짜(일)별 누적 곡선: 이번 달·지난달·지금 예산대로
     for series, start, end in (("이번 달 누적", month_first, today), ("지난달 누적", last_month_first, last_month_end)):
         for offset in range((end - start).days + 1):
             day = start + timedelta(days=offset)
-            out.append(("app_ads_pace_krw", {"dom": f"{day.day:02d}", "series": series}, total(start, day)))
+            dom = f"{day.day:02d}"
+            out.append(("app_ads_pace_krw", {"dom": dom, "series": series}, total(start, day)))
+            month = series.removesuffix(" 누적")
+            out += [("app_ads_pace_campaign_krw", {"dom": dom, "campaign": c, "month": month},
+                     total(start, day, 0, c)) for c in campaigns]
     if budgets:
         for number in range(1, month_end.day + 1):
             labels = {"dom": f"{number:02d}", "series": "지금 예산대로 쓰면"}
@@ -444,11 +480,10 @@ def ads_report_samples(hidden, budgets, stale):
     last7 = (today - 7 * one, yesterday)
     prev7 = (today - 14 * one, today - 8 * one)
     mtd = total(month_first, today)
-    average = total(*last7) / 7
+    per_day = total(*last7) / 7  # 월말 예상 계산에만 사용
     summary("today", total(today, today), ads_day_text(today))
     summary("yesterday", total(yesterday, yesterday), ads_day_text(yesterday))
     summary("day_before", total(today - 2 * one, today - 2 * one), ads_day_text(today - 2 * one))
-    summary("avg7", average, f"{last7[0]:%m-%d}~{last7[1]:%m-%d} 하루 평균")
     summary("last7", total(*last7), ads_range_text(*last7))
     summary("prev7", total(*prev7), ads_range_text(*prev7))
     summary("mtd", mtd, ads_range_text(month_first, today))
@@ -457,11 +492,12 @@ def ads_report_samples(hidden, budgets, stale):
     done = total(month_first, yesterday) if today > month_first else 0
     remaining = (month_end - today).days + 1
     end_text = f"{month_end:%m-%d} 월말까지 합산"
-    summary("forecast_pace", max(mtd, done + average * remaining), end_text)
+    summary("forecast_pace", max(mtd, done + per_day * remaining), end_text)
     if budgets:
         summary("forecast_budget", max(mtd, done + budget_sum * remaining), end_text)
         summary("monthly_cap", ADS_MONTH_DAYS * budget_sum, "월 상한 (하루 예산 합 × 30.4)")
         summary("budget_total", budget_sum, "지금 하루 예산 합")
+        summary("budget_to_date", budget_sum * today.day, f"{ads_range_text(month_first, today)} · 지금 예산대로")
         out.append(("app_ads_summary_ratio", {"item": "month_cap_usage", "period": ads_range_text(month_first, today)},
                     mtd / (ADS_MONTH_DAYS * budget_sum)))
 
@@ -490,6 +526,7 @@ def ads_report_samples(hidden, budgets, stale):
     windows = {
         "today": (today, today),
         "yesterday": (yesterday, yesterday),
+        "day_before": (today - 2 * one, today - 2 * one),
         "last7": last7,
         "prev7": prev7,
         "mtd": (month_first, today),
@@ -515,6 +552,30 @@ def ads_report_samples(hidden, budgets, stale):
                 out.append(("app_ads_campaign_usage_ratio", labels, cost / budget))
         if budget:
             out.append(("app_ads_campaign_krw", {"campaign": campaign, "item": "budget"}, budget))
+            out.append(("app_ads_campaign_krw", {"campaign": campaign, "item": "budget_to_date"},
+                        budget * today.day))
+        for item, now_range, base_range in (("day", windows["yesterday"], windows["day_before"]),
+                                            ("7d", last7, prev7)):
+            difference = total(*now_range, 0, campaign) - total(*base_range, 0, campaign)
+            out.append(("app_ads_campaign_change_krw", {"campaign": campaign, "item": item}, difference))
+        done_here = total(month_first, yesterday, 0, campaign) if today > month_first else 0
+        spent_here = total(month_first, today, 0, campaign)
+        projected = max(spent_here, done_here + total(*last7, 0, campaign) / 7 * remaining)
+        by_item = [("forecast_pace", projected)]
+        if budget:
+            by_item.append(("forecast_budget", max(spent_here, done_here + budget * remaining)))
+            out.append(("app_ads_campaign_usage_ratio", {"campaign": campaign, "item": "month_cap"},
+                        spent_here / (ADS_MONTH_DAYS * budget)))
+        if today > month_first:
+            same = total(last_month_first, same_end, 0, campaign)
+            by_item.append(("last_month_same", same))
+            out.append(("app_ads_campaign_change_krw", {"campaign": campaign, "item": "month"}, done_here - same))
+        out += [("app_ads_campaign_krw", {"campaign": campaign, "item": item}, value) for item, value in by_item]
+        for item, (start, end) in windows.items():
+            whole = total(start, end)
+            if whole > 0:
+                out.append(("app_ads_campaign_share_ratio", {"campaign": campaign, "item": item},
+                            total(start, end, 0, campaign) / whole))
         level, reason = ads_verdict(
             total(today, today, 0, campaign), total(yesterday, yesterday, 0, campaign),
             budget, stale, bool(budgets),

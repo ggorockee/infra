@@ -12,7 +12,7 @@
   "editable": true,
   "graphTooltip": 1,
   "time": {
-    "from": "now-48h",
+    "from": "now-14d",
     "to": "now"
   },
   "links": [
@@ -80,7 +80,7 @@
       "transparent": true,
       "options": {
         "mode": "markdown",
-        "content": "### 위에서 아래로 읽습니다: ① 지금 판정 → ② 📅 하루치 → ③ Σ 누적 → ④ 캠페인 → ⑤ 단가 → ⑥ 알림\n**파란색 📅 = 그날 하루에 쓴 돈, 보라색 Σ = 여러 날을 더한 돈**입니다. 둘은 다른 숫자이므로 숫자 위의 **날짜**를 먼저 보세요. 금액은 원(부가세 별도), 날짜는 한국 시간입니다."
+        "content": "### 위에서 아래로 읽습니다: ① 지금 판정 → ② 📅 하루치 → ③ Σ 누적 → ④ 캠페인 → ⑤ 단가 → ⑥ 알림\n**파란색 📅 = 그날 하루에 쓴 돈, 보라색 Σ = 여러 날을 더한 돈**입니다. 둘은 다른 숫자이므로 숫자 위의 **날짜**를 먼저 보세요. 모든 값은 **캠페인별과 전체 합계**를 함께 보여줍니다. 금액은 원(부가세 별도), 날짜는 한국 시간이며, 그래프 기간은 오른쪽 위에서 바꿉니다(기본 14일)."
       },
       "id": 2,
       "gridPos": {
@@ -400,7 +400,7 @@
     },
     {
       "type": "row",
-      "title": "② 📅 하루치 — 그날 하루에 쓴 돈 (파란색, 누적 아님)",
+      "title": "② 📅 하루치 — 그날 하루에 쓴 돈 (캠페인별 비교, 누적 아님)",
       "collapsed": false,
       "panels": [],
       "id": 7,
@@ -417,20 +417,20 @@
       "transparent": true,
       "options": {
         "mode": "markdown",
-        "content": "**읽는 법:** 왼쪽부터 ‘오늘(아직 늘어나는 중) → 어제(끝난 하루) → 최근 7일의 하루 평균’입니다. **어제가 평균보다 크게 높으면** 그날 몰아서 쓴 것입니다. 증감액·등락률은 끝난 날인 **어제와 그제**를 비교합니다(오늘은 비교하지 않음)."
+        "content": "**읽는 법:** 모든 칸과 그래프는 **캠페인별 값**과 **전체 합계**를 함께 보여줍니다. 막대를 쌓은 그래프는 막대 전체 높이가 전체이고 색이 캠페인 몫입니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다. 오늘은 아직 늘어나는 중이라 증감 비교는 끝난 날인 어제와 그제로 합니다."
       },
       "id": 8,
       "gridPos": {
         "x": 0,
         "y": 14,
         "w": 24,
-        "h": 2
+        "h": 3
       }
     },
     {
       "type": "stat",
       "title": "📅 오늘 하루 (집계 중)",
-      "description": "[무엇] 오늘 0시부터 지금까지 쓴 광고비입니다. 누적이 아닙니다.\n\n[보는 법] 하루가 끝나지 않아 계속 늘어납니다. 자정에 0부터 다시 시작합니다. 이름의 날짜가 오늘이 아니면 수집이 늦은 것입니다.\n\n[범위] 색 기준 없음 (예산 대비는 아래 '오늘 예산 사용률')",
+      "description": "[무엇] 오늘 0시부터 지금까지 쓴 광고비입니다. 맨 윗줄이 전체, 아래가 캠페인입니다. 누적이 아닙니다.\n\n[보는 법] 하루가 끝나지 않아 계속 늘어납니다. 전체 줄의 날짜가 오늘이 아니면 수집이 늦은 것입니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -443,7 +443,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_krw{item=\"today\"})",
-          "legendFormat": "{{period}} · 집계 중",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"today\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -479,28 +491,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
       "id": 9,
       "gridPos": {
         "x": 0,
-        "y": 16,
-        "w": 5,
-        "h": 5
+        "y": 17,
+        "w": 6,
+        "h": 7
       }
     },
     {
       "type": "stat",
       "title": "📅 어제 하루",
-      "description": "[무엇] 어제 0시~24시에 쓴 광고비입니다. 누적이 아닙니다.\n\n[보는 법] 끝난 하루라 비교의 기준입니다. GA4가 늦게 반영하면 몇 시간 동안 조금 바뀔 수 있습니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 어제 0시~24시에 쓴 광고비입니다. 누적이 아닙니다.\n\n[보는 법] 끝난 하루라 비교의 기준입니다. 전체 중 어느 캠페인이 대부분인지 아래 줄에서 봅니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -513,77 +526,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_krw{item=\"yesterday\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
           "instant": true,
           "range": false,
           "format": "time_series"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currency:financial:₩",
-          "decimals": 0,
-          "noValue": "값 없음 (수집 확인)",
-          "mappings": [],
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "blue",
-                "value": null
-              }
-            ]
-          }
         },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value_and_name",
-        "colorMode": "background_solid",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
-      },
-      "id": 10,
-      "gridPos": {
-        "x": 5,
-        "y": 16,
-        "w": 5,
-        "h": 5
-      }
-    },
-    {
-      "type": "stat",
-      "title": "📅 최근 7일 하루 평균",
-      "description": "[무엇] 어제까지 7일의 광고비 합 ÷ 7입니다. 광고를 쉰 날도 7일에 포함합니다.\n\n[보는 법] ‘평소 하루에 이만큼’의 기준입니다. 어제 값이 이보다 크게 높으면 지출이 늘고 있는 것입니다.\n\n[범위] 색 기준 없음",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "refId": "A",
-          "expr": "max by (item, period) (app_ads_summary_krw{item=\"avg7\"})",
-          "legendFormat": "{{period}}",
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"yesterday\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -619,28 +574,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 11,
+      "id": 10,
       "gridPos": {
-        "x": 10,
-        "y": 16,
-        "w": 5,
-        "h": 5
+        "x": 6,
+        "y": 17,
+        "w": 6,
+        "h": 7
       }
     },
     {
       "type": "stat",
       "title": "📅 어제 − 그제 (증감액)",
-      "description": "[무엇] 어제 하루 비용에서 그제 하루 비용을 뺀 값입니다.\n\n[보는 법] 양수(주황)면 어제 더 썼고, 음수(초록)면 덜 썼습니다. 예산을 바꾼 직후에는 크게 움직일 수 있습니다.\n\n[범위] 🟢 줄었거나 같음 / 🟠 늘어남 (알림 기준 아님)",
+      "description": "[무엇] 전체와 캠페인마다 어제 비용 − 그제 비용입니다.\n\n[보는 법] 양수(주황)는 더 씀, 0 이하(초록)는 덜 씀. 어느 캠페인이 전체 증감을 만들었는지 비교합니다.\n\n[범위] 🟢 줄었거나 같음 / 🟠 늘어남 (알림 기준 아님)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -653,7 +609,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_change_krw{item=\"yesterday_vs_day_before\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_change_krw{item=\"day\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -696,28 +664,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 12,
+      "id": 11,
       "gridPos": {
-        "x": 15,
-        "y": 16,
-        "w": 5,
-        "h": 5
+        "x": 12,
+        "y": 17,
+        "w": 6,
+        "h": 7
       }
     },
     {
       "type": "stat",
-      "title": "📅 어제 등락률",
-      "description": "[무엇] (어제 − 그제) ÷ 그제입니다.\n\n[보는 법] +100%는 두 배, −50%는 절반입니다. 그제 비용이 1,000원 미만이면 비율이 수천 %로 튀어 '비교 불가'로 둡니다. 왼쪽 증감액을 보세요.\n\n[범위] 🟢 줄었거나 같음 / 🟠 늘어남 (알림 기준 아님)",
+      "title": "Σ 최근 7일 합계",
+      "description": "[무엇] 어제까지 7일 동안 쓴 광고비를 **더한** 값입니다(하루치가 아니라 합계라 보라색).\n\n[보는 법] 전체와 캠페인별 일주일 지출입니다. 아래 ‘7일 합계 추이’에서 늘고 있는지 봅니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -729,242 +698,11 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (item, period) (app_ads_summary_ratio{item=\"yesterday_vs_day_before\"})",
-          "legendFormat": "{{period}}",
+          "expr": "max by (item, period) (app_ads_summary_krw{item=\"last7\"})",
+          "legendFormat": "전체 합계 · {{period}}",
           "instant": true,
           "range": false,
           "format": "time_series"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "decimals": 0,
-          "noValue": "비교 불가 (그제 1,000원 미만)",
-          "mappings": [],
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#8e8e8e",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": -1000
-              },
-              {
-                "color": "orange",
-                "value": 0.0001
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value_and_name",
-        "colorMode": "background_solid",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
-      },
-      "id": 13,
-      "gridPos": {
-        "x": 20,
-        "y": 16,
-        "w": 4,
-        "h": 5
-      }
-    },
-    {
-      "type": "bargauge",
-      "title": "📅 오늘 예산 사용률 (캠페인별, 하루치)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "[무엇] 캠페인마다 오늘 하루 광고비 ÷ 지금 하루 예산입니다.\n\n[보는 법] 100%는 예산만큼 쓴 것입니다. Google Ads는 하루에 200%까지 쓸 수 있어 100%를 넘는 것 자체는 정상입니다. 150%를 넘으면 지켜보고, 220%를 넘으면 일시중지를 검토합니다.\n\n[범위] 🟢 150% 이하 / 🟠 150% 초과 → [WARN] / 🔴 220% 초과 → [CRITICAL·ERROR] 메일",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "A",
-          "expr": "max by (campaign) (app_ads_campaign_usage_ratio{item=\"today\"})",
-          "legendFormat": "{{campaign}}",
-          "instant": true,
-          "range": false,
-          "format": "time_series"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "decimals": 0,
-          "min": 0,
-          "max": 2.5,
-          "noValue": "값 없음 (수집 확인)",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1.5
-              },
-              {
-                "color": "red",
-                "value": 2.2
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "orientation": "horizontal",
-        "displayMode": "basic",
-        "showUnfilled": true,
-        "valueMode": "color",
-        "text": {
-          "titleSize": 16,
-          "valueSize": 24
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "id": 14,
-      "gridPos": {
-        "x": 0,
-        "y": 21,
-        "w": 12,
-        "h": 6
-      }
-    },
-    {
-      "type": "bargauge",
-      "title": "📅 어제 예산 사용률 (캠페인별, 하루치)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "[무엇] 캠페인마다 어제 하루 광고비 ÷ 지금 하루 예산입니다.\n\n[보는 법] 100%는 예산만큼 쓴 것입니다. Google Ads는 하루에 200%까지 쓸 수 있어 100%를 넘는 것 자체는 정상입니다. 150%를 넘으면 지켜보고, 220%를 넘으면 일시중지를 검토합니다.\n\n[범위] 🟢 150% 이하 / 🟠 150% 초과 → [WARN] / 🔴 220% 초과 → [CRITICAL·ERROR] 메일",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "A",
-          "expr": "max by (campaign) (app_ads_campaign_usage_ratio{item=\"yesterday\"})",
-          "legendFormat": "{{campaign}}",
-          "instant": true,
-          "range": false,
-          "format": "time_series"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "decimals": 0,
-          "min": 0,
-          "max": 2.5,
-          "noValue": "값 없음 (수집 확인)",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1.5
-              },
-              {
-                "color": "red",
-                "value": 2.2
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "orientation": "horizontal",
-        "displayMode": "basic",
-        "showUnfilled": true,
-        "valueMode": "color",
-        "text": {
-          "titleSize": 16,
-          "valueSize": 24
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "id": 15,
-      "gridPos": {
-        "x": 12,
-        "y": 21,
-        "w": 12,
-        "h": 6
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "📅 날짜별 하루 비용(막대) · 7일 평균(선) · 지금 하루 예산(점선)",
-      "description": "[무엇] 최근 35일의 날마다 쓴 광고비입니다.\n\n[보는 법] **막대 하나 = 그날 하루**입니다(누적 아님). 굵은 선은 그날까지 7일의 하루 평균이라 방향(늘고 있는지)을 보여줍니다. 점선은 지금 하루 예산의 합입니다. 막대가 점선을 자주 크게 넘으면 예산을 낮추고, 계속 훨씬 아래면 광고가 덜 나가는 것입니다. 맨 오른쪽(오늘)은 집계 중이라 낮게 보입니다. 과거의 예산은 기록하지 않아 점선은 지금 값입니다.\n\n[범위] 색 기준 없음",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "A",
-          "expr": "max by (date) (app_ads_daily_total_krw)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
         },
         {
           "datasource": {
@@ -972,199 +710,66 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "max by (date) (app_ads_daily_avg7_krw)",
-          "legendFormat": "",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"last7\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "C",
-          "expr": "max by (date) (app_ads_daily_total_krw * 0) + scalar(max(app_ads_summary_krw{item=\"budget_total\"}))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
+          "format": "time_series"
         }
       ],
-      "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "Value #A": "그날 하루 비용",
-              "Value #B": "7일 평균",
-              "Value #C": "지금 하루 예산 합"
-            },
-            "indexByName": {
-              "date": 0,
-              "Value #A": 1,
-              "Value #B": 2,
-              "Value #C": 3
-            }
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "date",
-                "desc": false
-              }
-            ]
-          }
-        },
-        {
-          "id": "convertFieldType",
-          "options": {
-            "conversions": [
-              {
-                "targetField": "date",
-                "destinationType": "time",
-                "dateFormat": "YYYY-MM-DD"
-              }
-            ],
-            "fields": {}
-          }
-        }
-      ],
-      "timeFrom": "35d",
       "fieldConfig": {
         "defaults": {
           "unit": "currency:financial:₩",
           "decimals": 0,
-          "min": 0,
           "noValue": "값 없음 (수집 확인)",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "pointSize": 5,
-            "showPoints": "auto",
-            "spanNulls": false,
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            }
-          },
+          "mappings": [],
           "color": {
-            "mode": "palette-classic"
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "그날 하루 비용"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
-                }
-              },
-              {
-                "id": "custom.drawStyle",
-                "value": "bars"
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 80
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "7일 평균"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "yellow"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 3
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "지금 하루 예산 합"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "orange"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 2
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    8,
-                    6
-                  ]
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 16,
+      "id": 12,
       "gridPos": {
-        "x": 0,
-        "y": 27,
-        "w": 24,
-        "h": 10
+        "x": 18,
+        "y": 17,
+        "w": 6,
+        "h": 7
       }
     },
     {
       "type": "timeseries",
-      "title": "📅 날짜별 하루 비용 — 캠페인별 쌓기",
-      "description": "[무엇] 날마다 어느 캠페인이 얼마를 썼는지 색으로 쌓은 막대입니다.\n\n[보는 법] 막대 전체 높이가 그날 하루 합계입니다. 갑자기 커진 색이 비용을 올린 캠페인입니다. 마우스를 올리면 캠페인별 금액이 보입니다.\n\n[범위] 색 기준 없음",
+      "title": "📅 날짜별 하루 비용 — 캠페인 쌓기 + 전체 합계(흰 선) + 지금 하루 예산 합(점선)",
+      "description": "[무엇] 날마다 쓴 광고비를 캠페인별로 쌓은 막대입니다. 막대 하나 = 그날 하루(누적 아님).\n\n[보는 법] 막대 전체 높이 = 그날 전체, 색 = 캠페인 몫. 흰 선은 전체 합계라 전체가 오르내리는 모양을, 색은 누가 만들었는지를 보여줍니다. 점선(지금 하루 예산 합)을 자주 크게 넘으면 예산을 낮춥니다. 맨 오른쪽(오늘)은 집계 중입니다. 범례를 누르면 한 캠페인만 볼 수 있습니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1176,7 +781,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (date, campaign) (app_ads_daily_campaign_krw)",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_krw)) or label_replace(max by (date) (app_ads_daily_total_krw), \"campaign\", \"전체 합계\", \"\", \"\") or label_replace(max by (date) (app_ads_daily_total_krw * 0) + scalar(max(app_ads_summary_krw{item=\"budget_total\"})), \"campaign\", \"지금 하루 예산 합\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1190,7 +795,7 @@
             "columnField": "campaign",
             "rowField": "date",
             "valueField": "Value",
-            "emptyValue": "zero"
+            "emptyValue": "null"
           }
         },
         {
@@ -1217,7 +822,6 @@
           }
         }
       ],
-      "timeFrom": "35d",
       "fieldConfig": {
         "defaults": {
           "unit": "currency:financial:₩",
@@ -1226,8 +830,8 @@
           "noValue": "값 없음 (수집 확인)",
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 0,
-            "fillOpacity": 85,
+            "lineWidth": 1,
+            "fillOpacity": 80,
             "pointSize": 5,
             "showPoints": "never",
             "spanNulls": false,
@@ -1241,7 +845,135 @@
             "mode": "palette-classic"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "지금 하루 예산 합"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1254,18 +986,18 @@
           "sort": "none"
         }
       },
-      "id": 17,
+      "id": 13,
       "gridPos": {
         "x": 0,
-        "y": 37,
-        "w": 14,
-        "h": 10
+        "y": 24,
+        "w": 24,
+        "h": 11
       }
     },
     {
-      "type": "table",
-      "title": "📅 날짜별 하루 비용과 전날 대비",
-      "description": "[무엇] 날짜마다 그날 하루 비용, 전날보다 늘거나 준 금액과 비율, 클릭 수입니다. 맨 위가 가장 최근(오늘은 집계 중).\n\n[보는 법] ‘전날 대비(원)’이 양수면 늘어난 날입니다. 비율 칸이 '-'면 전날이 1,000원 미만이라 비교하지 않은 것입니다. 오늘은 비교하지 않습니다.\n\n[범위] 색 기준 없음",
+      "type": "timeseries",
+      "title": "Σ 날짜별 7일 합계 추이 — 캠페인별 선과 전체 합계(흰 선)",
+      "description": "[무엇] 각 날짜까지 7일 동안 쓴 광고비를 더한 값입니다. 캠페인마다 선 하나, 전체가 흰 선입니다.\n\n[보는 법] 선이 **올라가면 일주일 지출이 늘고 있는 것**, 내려가면 줄고 있는 것입니다. 하루 값처럼 들쭉날쭉하지 않아 방향을 보기 좋습니다. 흰 선과 가까운 캠페인이 전체를 좌우합니다. 오늘은 집계 중이라 넣지 않습니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1277,7 +1009,683 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (date) (app_ads_daily_total_krw)",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_sum7_krw)) or label_replace(max by (date) (app_ads_daily_sum7_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "campaign",
+            "rowField": "date",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "date\\campaign"
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "date\\campaign",
+                "destinationType": "time",
+                "dateFormat": "YYYY-MM-DD"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:financial:₩",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "값 없음 (수집 확인)",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "pointSize": 5,
+            "showPoints": "always",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 4
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 14,
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 10
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "📅 전날보다 늘었나 줄었나 — 캠페인별 증감액 (흰 점 = 전체)",
+      "description": "[무엇] 날마다 캠페인별 (그날 하루 비용 − 전날 하루 비용)입니다.\n\n[보는 법] 0 위의 막대는 전날보다 더 쓴 캠페인, 0 아래는 덜 쓴 캠페인입니다. 흰 점이 전체 증감입니다. 같은 캠페인이 여러 날 위로 쌓이면 예산을 점검합니다. 오늘은 넣지 않습니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_change_krw)) or label_replace(max by (date) (app_ads_daily_change_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "campaign",
+            "rowField": "date",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "date\\campaign"
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "date\\campaign",
+                "destinationType": "time",
+                "dateFormat": "YYYY-MM-DD"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:financial:₩",
+          "decimals": 0,
+          "noValue": "값 없음 (수집 확인)",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 15,
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "📅 날짜별 캠페인 비중 (그날 전체를 100%로)",
+      "description": "[무엇] 그날 전체 광고비에서 캠페인마다 차지한 몫입니다.\n\n[보는 법] 금액이 아니라 **비율**입니다. 한 색이 점점 커지면 지출이 그 캠페인으로 몰리는 것입니다. 비용이 0인 날은 비어 있습니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (date, campaign) (app_ads_daily_campaign_krw)",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "campaign",
+            "rowField": "date",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "date\\campaign"
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "date\\campaign",
+                "destinationType": "time",
+                "dateFormat": "YYYY-MM-DD"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:financial:₩",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "값 없음 (수집 확인)",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "percent",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 16,
+      "gridPos": {
+        "x": 12,
+        "y": 45,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "📅 오늘 예산 사용률 (전체와 캠페인별, 하루치)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 오늘 하루 광고비 ÷ 지금 하루 예산입니다.\n\n[보는 법] 100%는 예산만큼 쓴 것입니다. Google Ads는 하루에 200%까지 쓸 수 있어 100%를 넘는 것 자체는 정상입니다. 150%를 넘으면 지켜보고, 220%를 넘으면 일시중지를 검토합니다. 전체 합계는 예산 합 대비라, 한 캠페인이 넘어도 전체는 낮을 수 있습니다.\n\n[범위] 🟢 150% 이하 / 🟠 150% 초과 → [WARN] / 🔴 220% 초과 → [CRITICAL·ERROR] 메일",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (campaign) (app_ads_campaign_usage_ratio{item=\"today\"})",
+          "legendFormat": "{{campaign}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max(app_ads_summary_krw{item=\"today\"}) / max(app_ads_summary_krw{item=\"budget_total\"})",
+          "legendFormat": "전체 합계",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 0,
+          "min": 0,
+          "max": 2.5,
+          "noValue": "값 없음 (수집 확인)",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1.5
+              },
+              {
+                "color": "red",
+                "value": 2.2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 24
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 17,
+      "gridPos": {
+        "x": 0,
+        "y": 55,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "type": "bargauge",
+      "title": "📅 어제 예산 사용률 (전체와 캠페인별, 하루치)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 어제 하루 광고비 ÷ 지금 하루 예산입니다.\n\n[보는 법] 100%는 예산만큼 쓴 것입니다. Google Ads는 하루에 200%까지 쓸 수 있어 100%를 넘는 것 자체는 정상입니다. 150%를 넘으면 지켜보고, 220%를 넘으면 일시중지를 검토합니다. 전체 합계는 예산 합 대비라, 한 캠페인이 넘어도 전체는 낮을 수 있습니다.\n\n[범위] 🟢 150% 이하 / 🟠 150% 초과 → [WARN] / 🔴 220% 초과 → [CRITICAL·ERROR] 메일",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (campaign) (app_ads_campaign_usage_ratio{item=\"yesterday\"})",
+          "legendFormat": "{{campaign}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max(app_ads_summary_krw{item=\"yesterday\"}) / max(app_ads_summary_krw{item=\"budget_total\"})",
+          "legendFormat": "전체 합계",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 0,
+          "min": 0,
+          "max": 2.5,
+          "noValue": "값 없음 (수집 확인)",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1.5
+              },
+              {
+                "color": "red",
+                "value": 2.2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "text": {
+          "titleSize": 16,
+          "valueSize": 24
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "id": 18,
+      "gridPos": {
+        "x": 12,
+        "y": 55,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "type": "table",
+      "title": "📅 캠페인별 하루치 비교표 (전체 합계 포함)",
+      "description": "[무엇] 캠페인마다 하루 예산과 오늘·그제·어제의 하루 비용, 증감액·등락률, 어제 전체에서 차지한 비중입니다.\n\n[보는 법] 맨 위 ‘전체 합계’ 줄과 캠페인 줄을 비교합니다. 비중이 크고 늘고 있는 캠페인부터 점검합니다. 등락률 '-'는 그제 비용이 1,000원 미만이라 비교하지 않은 것입니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"budget\"})) or label_replace(max(app_ads_summary_krw{item=\"budget_total\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1289,7 +1697,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "max by (date) (app_ads_daily_change_krw)",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"today\"})) or label_replace(max(app_ads_summary_krw{item=\"today\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1301,7 +1709,7 @@
             "uid": "prometheus"
           },
           "refId": "C",
-          "expr": "max by (date) (app_ads_daily_change_ratio)",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"day_before\"})) or label_replace(max(app_ads_summary_krw{item=\"day_before\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1313,7 +1721,43 @@
             "uid": "prometheus"
           },
           "refId": "D",
-          "expr": "max by (date) (app_ads_daily_clicks)",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"yesterday\"})) or label_replace(max(app_ads_summary_krw{item=\"yesterday\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "E",
+          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"day\"})) or label_replace(max(app_ads_summary_change_krw{item=\"yesterday_vs_day_before\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "F",
+          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"day\"}) / on (campaign) (max by (campaign) (app_ads_campaign_krw{item=\"day_before\"}) >= 1000)) or label_replace(max(app_ads_summary_ratio{item=\"yesterday_vs_day_before\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "G",
+          "expr": "max by (campaign) (app_ads_campaign_share_ratio{item=\"yesterday\"})",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1332,18 +1776,427 @@
               "Time": true
             },
             "renameByName": {
-              "date": "날짜",
-              "Value #A": "📅 그날 하루",
-              "Value #B": "전날 대비(원)",
-              "Value #C": "전날 대비(%)",
-              "Value #D": "클릭"
+              "campaign": "캠페인",
+              "Value #A": "하루 예산",
+              "Value #B": "📅 오늘",
+              "Value #C": "📅 그제",
+              "Value #D": "📅 어제",
+              "Value #E": "어제−그제",
+              "Value #F": "등락률",
+              "Value #G": "어제 비중"
             },
             "indexByName": {
-              "date": 0,
+              "campaign": 0,
               "Value #A": 1,
               "Value #B": 2,
               "Value #C": 3,
-              "Value #D": 4
+              "Value #D": 4,
+              "Value #E": 5,
+              "Value #F": 6,
+              "Value #G": 7
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "📅 어제",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:financial:₩",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "하루 예산"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currency:financial:₩"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "📅 오늘"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currency:financial:₩"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "📅 그제"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currency:financial:₩"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "📅 어제"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currency:financial:₩"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "어제−그제"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currency:financial:₩"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "등락률"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "어제 비중"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 19,
+      "gridPos": {
+        "x": 0,
+        "y": 62,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "📅 오늘 하루 비용이 쌓이는 모습 — 캠페인 쌓기 + 전체(흰 선), 최근 48시간",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "timeFrom": "48h",
+      "description": "[무엇] ‘오늘 하루 비용’이 시간이 지나며 늘어난 모습입니다. 자정에 0으로 돌아갑니다.\n\n[보는 법] 가파르게 오르면 지금 빠르게 쓰는 중이고, 색으로 어느 캠페인인지 압니다. 점선(지금 하루 예산 합)을 크게 넘으면 점검합니다. 가로 시각은 값이 **들어온** 때라 실제로 쓴 때보다 몇 시간 늦습니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (campaign) (app_ads_cost_krw{window=\"today\", campaign!=\"전체\"})",
+          "legendFormat": "{{campaign}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "sum(max by (campaign) (app_ads_cost_krw{window=\"today\", campaign!=\"전체\"})) or sum(0 * app_ads_cost_krw{window=\"today\", campaign=\"전체\"})",
+          "legendFormat": "전체 합계",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "C",
+          "expr": "max(app_ads_summary_krw{item=\"budget_total\"})",
+          "legendFormat": "지금 하루 예산 합",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:financial:₩",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "값 없음 (수집 확인)",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 1,
+            "fillOpacity": 60,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "지금 하루 예산 합"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 20,
+      "gridPos": {
+        "x": 0,
+        "y": 70,
+        "w": 24,
+        "h": 10
+      }
+    },
+    {
+      "type": "table",
+      "title": "📅 날짜별 하루치 — 캠페인별 표 (맨 위 = 오늘, 집계 중)",
+      "description": "[무엇] 날짜(행)마다 캠페인(열)이 **그날 하루** 쓴 금액과 전체 합계입니다.\n\n[보는 법] 가로로 읽으면 그날의 구성, 세로로 읽으면 한 캠페인의 날짜별 흐름입니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_krw)) or label_replace(max by (date) (app_ads_daily_total_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "campaign",
+            "rowField": "date",
+            "valueField": "Value",
+            "emptyValue": "empty"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "date\\campaign": "날짜"
             }
           }
         },
@@ -1372,14 +2225,14 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "📅 그날 하루"
+              "options": "리뷰맵-안드로이드"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "blue"
+                  "fixedColor": "#33b5c4"
                 }
               },
               {
@@ -1393,24 +2246,42 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "전날 대비(%)"
+              "options": "리뷰맵-iOS"
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "percentunit"
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "클릭"
+              "options": "돌려받엔-iOS"
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "none"
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
               }
             ]
           }
@@ -1420,256 +2291,23 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "id": 18,
+      "id": 21,
       "gridPos": {
-        "x": 14,
-        "y": 37,
-        "w": 10,
+        "x": 0,
+        "y": 80,
+        "w": 24,
         "h": 10
       }
     },
     {
-      "type": "timeseries",
-      "title": "📅 전날보다 늘었나 줄었나 (하루 비용 증감액)",
-      "description": "[무엇] 날마다 (그날 하루 비용 − 전날 하루 비용)입니다.\n\n[보는 법] 0 위의 주황 막대 = 전날보다 더 씀, 0 아래의 초록 막대 = 덜 씀. 주황이 여러 날 이어지면 지출이 계속 커지는 중이니 예산을 점검합니다. 오늘은 집계 중이라 넣지 않습니다.\n\n[범위] 🟢 줄었음 / 🟠 늘었음 (알림 기준 아님)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "A",
-          "expr": "max by (date) (app_ads_daily_change_krw)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "Value": "전날 대비"
-            }
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "date"
-              }
-            ]
-          }
-        },
-        {
-          "id": "convertFieldType",
-          "options": {
-            "conversions": [
-              {
-                "targetField": "date",
-                "destinationType": "time",
-                "dateFormat": "YYYY-MM-DD"
-              }
-            ],
-            "fields": {}
-          }
-        }
-      ],
-      "timeFrom": "35d",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currency:financial:₩",
-          "decimals": 0,
-          "noValue": "값 없음 (수집 확인)",
-          "custom": {
-            "drawStyle": "bars",
-            "lineWidth": 0,
-            "fillOpacity": 90,
-            "pointSize": 5,
-            "showPoints": "never",
-            "spanNulls": false,
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "gradientMode": "scheme"
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#8e8e8e",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": -1000000000000.0
-              },
-              {
-                "color": "orange",
-                "value": 1
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "id": 19,
-      "gridPos": {
-        "x": 0,
-        "y": 47,
-        "w": 12,
-        "h": 9
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "📅 오늘 하루 비용이 쌓이는 모습 (최근 48시간, 시간별)",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "[무엇] ‘오늘 하루 비용’이 시간이 지나며 늘어난 선입니다. 자정에 0으로 돌아갑니다.\n\n[보는 법] 선이 가파르게 오르면 지금 빠르게 쓰는 중입니다. 평평하면 늘지 않는 것입니다. 점선(지금 하루 예산 합)을 크게 넘어가면 점검합니다. 가로 시각은 값이 **들어온** 때라 실제로 쓴 때보다 몇 시간 늦습니다.\n\n[범위] 색 기준 없음",
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "A",
-          "expr": "sum(max by (campaign) (app_ads_cost_krw{window=\"today\", campaign!=\"전체\"})) or sum(0 * app_ads_cost_krw{window=\"today\", campaign=\"전체\"})",
-          "legendFormat": "오늘 하루 비용(그 시각까지)",
-          "instant": false,
-          "range": true,
-          "format": "time_series"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "B",
-          "expr": "max(app_ads_summary_krw{item=\"budget_total\"})",
-          "legendFormat": "지금 하루 예산 합",
-          "instant": false,
-          "range": true,
-          "format": "time_series"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currency:financial:₩",
-          "decimals": 0,
-          "min": 0,
-          "noValue": "값 없음 (수집 확인)",
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "stepAfter",
-            "lineWidth": 2,
-            "fillOpacity": 15,
-            "showPoints": "never"
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "오늘 하루 비용(그 시각까지)"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "지금 하루 예산 합"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "orange"
-                }
-              },
-              {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    8,
-                    6
-                  ]
-                }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "id": 20,
-      "gridPos": {
-        "x": 12,
-        "y": 47,
-        "w": 12,
-        "h": 9
-      }
-    },
-    {
       "type": "row",
-      "title": "③ Σ 누적 — 여러 날을 더한 돈 (보라색)",
+      "title": "③ Σ 누적 — 여러 날을 더한 돈 (캠페인별 비교)",
       "collapsed": false,
       "panels": [],
-      "id": 21,
+      "id": 22,
       "gridPos": {
         "x": 0,
-        "y": 56,
+        "y": 90,
         "w": 24,
         "h": 1
       }
@@ -1680,20 +2318,20 @@
       "transparent": true,
       "options": {
         "mode": "markdown",
-        "content": "**읽는 법:** 윗줄은 ‘이번 달 지금까지 / 청구 예상 / 지난달 전체 / 지난달의 같은 기간’, 가운데 줄은 ‘월말에 얼마가 될지’, 아랫줄은 ‘최근 7일과 그 전 7일’ 비교입니다. **월말 예상**은 두 가지입니다: 최근 속도가 이어지면 / 남은 날 매일 예산을 다 쓰면. 실제는 보통 두 값 사이이며, Google이 하루에 예산의 2배까지 쓰는 날이 있어 더 커질 수도 있습니다."
+        "content": "**읽는 법:** 칸마다 맨 윗줄이 **전체**, 아래가 **캠페인**입니다. 첫 줄은 ‘이번 달 누적 / 청구 예상 / 지난달 / 지난달 같은 기간’, 둘째 줄은 ‘월말에 얼마가 될지’, 셋째 줄은 ‘최근 7일과 그 전 7일’ 비교입니다. **월말 예상**은 최근 7일 속도가 이어지면 / 남은 날 매일 예산을 다 쓰면의 두 가지이며, Google이 하루에 예산의 2배까지 쓰는 날이 있어 더 커질 수도 있습니다."
       },
-      "id": 22,
+      "id": 23,
       "gridPos": {
         "x": 0,
-        "y": 57,
+        "y": 91,
         "w": 24,
-        "h": 2
+        "h": 3
       }
     },
     {
       "type": "stat",
       "title": "Σ 이번 달 누적",
-      "description": "[무엇] 이번 달 1일부터 오늘까지 쓴 광고비를 모두 더한 값입니다.\n\n[보는 법] 이름의 날짜 범위가 합산한 기간입니다. 매월 1일에 다시 시작합니다. 하루치와 비교하지 마세요.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 이번 달 1일부터 오늘까지 더한 광고비입니다.\n\n[보는 법] 전체 줄의 날짜 범위가 합산한 기간입니다. 매월 1일에 다시 시작합니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1706,7 +2344,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_krw{item=\"mtd\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"mtd\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -1742,28 +2392,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 23,
+      "id": 24,
       "gridPos": {
         "x": 0,
-        "y": 59,
+        "y": 94,
         "w": 6,
-        "h": 5
+        "h": 7
       }
     },
     {
       "type": "stat",
       "title": "Σ 이번 달 청구 예상 (부가세 포함)",
-      "description": "[무엇] 이번 달 누적에 부가세 10%를 더한 값입니다.\n\n[보는 법] 초과 게재 조정(크레딧)이 빠지지 않아 실제 청구는 이 값 이하일 수 있습니다. 확정 금액은 Google Ads 결제 화면입니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 이번 달 누적에 부가세 10%를 더한 값입니다.\n\n[보는 법] 초과 게재 조정(크레딧)이 빠지지 않아 실제 청구는 이 값 이하일 수 있습니다. 확정 금액은 결제 화면입니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1776,7 +2427,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_krw{item=\"billing\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"mtd\"}) * 1.1",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -1812,22 +2475,23 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 24,
+      "id": 25,
       "gridPos": {
         "x": 6,
-        "y": 59,
+        "y": 94,
         "w": 6,
-        "h": 5
+        "h": 7
       }
     },
     {
@@ -1846,7 +2510,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_krw{item=\"last_month\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"last_month\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -1882,28 +2558,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 25,
+      "id": 26,
       "gridPos": {
         "x": 12,
-        "y": 59,
+        "y": 94,
         "w": 6,
-        "h": 5
+        "h": 7
       }
     },
     {
       "type": "stat",
       "title": "Σ 지난달 같은 기간",
-      "description": "[무엇] 지난달 1일부터, 이번 달에서 끝난 날과 같은 날짜까지의 합산입니다.\n\n[보는 법] ‘이번 달이 지난달 이맘때보다 많이 쓰는가’의 비교 기준입니다. 매월 1일에는 비교할 끝난 날이 없어 비어 있습니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 지난달 1일부터, 이번 달에서 끝난 날과 같은 날짜까지의 합산입니다.\n\n[보는 법] ‘이번 달이 지난달 이맘때보다 많이 쓰는가’의 비교 기준입니다. 매월 1일에는 비어 있습니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1916,7 +2593,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_krw{item=\"last_month_same\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"last_month_same\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -1952,28 +2641,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 26,
+      "id": 27,
       "gridPos": {
         "x": 18,
-        "y": 59,
+        "y": 94,
         "w": 6,
-        "h": 5
+        "h": 7
       }
     },
     {
       "type": "stat",
       "title": "Σ 월말 예상 — 최근 속도",
-      "description": "[무엇] 어제까지의 이번 달 합 + 최근 7일 하루 평균 × 남은 날(오늘 포함)입니다.\n\n[보는 법] 지금처럼 쓰면 월말에 이 정도입니다. 광고를 켠 지 며칠 안 됐으면 평균에 0원인 날이 섞여 **낮게** 나옵니다.\n\n[범위] 색 기준 없음 (추정)",
+      "description": "[무엇] 어제까지의 이번 달 합 + (최근 7일 합계 ÷ 7) × 남은 날(오늘 포함)입니다.\n\n[보는 법] 지금처럼 쓰면 월말에 이 정도입니다. 광고를 켠 지 며칠 안 됐으면 0원인 날이 섞여 **낮게** 나옵니다.\n\n[범위] 색 기준 없음 (추정)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1986,7 +2676,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_krw{item=\"forecast_pace\"})",
-          "legendFormat": "{{period}} (추정)",
+          "legendFormat": "전체 · {{period}} (추정)",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"forecast_pace\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -2022,28 +2724,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 27,
+      "id": 28,
       "gridPos": {
         "x": 0,
-        "y": 64,
+        "y": 101,
         "w": 6,
-        "h": 5
+        "h": 7
       }
     },
     {
       "type": "stat",
       "title": "Σ 월말 예상 — 예산을 매일 다 쓰면",
-      "description": "[무엇] 어제까지의 이번 달 합 + 지금 하루 예산 합 × 남은 날(오늘 포함)입니다.\n\n[보는 법] 계획한 대로 모두 쓰였을 때의 월말 금액입니다. 이 값이 감당하기 어려우면 지금 예산을 낮추세요.\n\n[범위] 색 기준 없음 (추정)",
+      "description": "[무엇] 어제까지의 이번 달 합 + 지금 하루 예산 × 남은 날(오늘 포함)입니다.\n\n[보는 법] 계획한 대로 모두 쓰였을 때의 월말 금액입니다. 감당하기 어려운 캠페인은 지금 예산을 낮춥니다.\n\n[범위] 색 기준 없음 (추정)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2056,7 +2759,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_krw{item=\"forecast_budget\"})",
-          "legendFormat": "{{period}} (추정)",
+          "legendFormat": "전체 · {{period}} (추정)",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"forecast_budget\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -2092,28 +2807,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 28,
+      "id": 29,
       "gridPos": {
         "x": 6,
-        "y": 64,
+        "y": 101,
         "w": 6,
-        "h": 5
+        "h": 7
       }
     },
     {
       "type": "stat",
       "title": "Σ 월 상한 사용률",
-      "description": "[무엇] 이번 달 누적 ÷ (지금 하루 예산 합 × 30.4)입니다. 30.4배는 Google Ads의 한 달 청구 한도 기준입니다.\n\n[보는 법] 100%를 넘으면 예산 계획을 벗어난 것입니다. 월 중간에 예산을 낮췄다면 낮추기 전에 쓴 금액 때문에 높게 보일 수 있습니다.\n\n[범위] 🟢 80% 이하 / 🟠 80% 초과 / 🔴 100% 초과 → [CRITICAL] 메일",
+      "description": "[무엇] 이번 달 누적 ÷ (지금 하루 예산 × 30.4)입니다. 30.4배는 Google Ads의 한 달 청구 한도 기준입니다.\n\n[보는 법] 100%를 넘으면 예산 계획을 벗어난 것입니다. 월 중간에 예산을 낮췄다면 높게 보일 수 있습니다.\n\n[범위] 🟢 80% 이하 / 🟠 80% 초과 / 🔴 100% 초과 → 전체는 [CRITICAL] 메일",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2126,7 +2842,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_ratio{item=\"month_cap_usage\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_usage_ratio{item=\"month_cap\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -2169,28 +2897,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 29,
+      "id": 30,
       "gridPos": {
         "x": 12,
-        "y": 64,
+        "y": 101,
         "w": 6,
-        "h": 5
+        "h": 7
       }
     },
     {
       "type": "stat",
       "title": "Σ 지난달 같은 기간보다 (증감액)",
-      "description": "[무엇] 이번 달(1일~어제) 합산에서 지난달 같은 기간 합산을 뺀 값입니다.\n\n[보는 법] 양수면 지난달 이맘때보다 많이 쓴 것입니다. 비율은 아래 표시되며, 지난달 값이 1,000원 미만이면 비율을 내지 않습니다.\n\n[범위] 🟢 줄었거나 같음 / 🟠 늘어남 (알림 기준 아님)",
+      "description": "[무엇] 이번 달(1일~어제) 합산에서 지난달 같은 기간 합산을 뺀 값입니다.\n\n[보는 법] 양수면 지난달 이맘때보다 많이 쓴 것입니다.\n\n[범위] 🟢 줄었거나 같음 / 🟠 늘어남 (알림 기준 아님)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2203,7 +2932,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_change_krw{item=\"mtd_vs_last_month\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_change_krw{item=\"month\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -2246,27 +2987,28 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 30,
+      "id": 31,
       "gridPos": {
         "x": 18,
-        "y": 64,
+        "y": 101,
         "w": 6,
-        "h": 5
+        "h": 7
       }
     },
     {
       "type": "stat",
-      "title": "Σ 최근 7일 합산",
+      "title": "Σ 최근 7일 합계",
       "description": "[무엇] 어제까지 7일 동안의 합산입니다.\n\n[보는 법] 오른쪽 '그 전 7일'과 비교해 지출 방향을 봅니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
@@ -2280,7 +3022,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_krw{item=\"last7\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"last7\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -2316,27 +3070,28 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 31,
+      "id": 32,
       "gridPos": {
         "x": 0,
-        "y": 69,
+        "y": 108,
         "w": 6,
-        "h": 5
+        "h": 7
       }
     },
     {
       "type": "stat",
-      "title": "Σ 그 전 7일 합산",
+      "title": "Σ 그 전 7일 합계",
       "description": "[무엇] 최근 7일 바로 앞의 7일 합산입니다.\n\n[보는 법] 비교 기준입니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
@@ -2350,7 +3105,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_krw{item=\"prev7\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"prev7\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -2386,28 +3153,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 32,
+      "id": 33,
       "gridPos": {
         "x": 6,
-        "y": 69,
+        "y": 108,
         "w": 6,
-        "h": 5
+        "h": 7
       }
     },
     {
       "type": "stat",
       "title": "Σ 7일 증감액",
-      "description": "[무엇] 최근 7일 합산 − 그 전 7일 합산입니다.\n\n[보는 법] 양수면 최근 일주일에 더 썼습니다.\n\n[범위] 🟢 줄었거나 같음 / 🟠 늘어남 (알림 기준 아님)",
+      "description": "[무엇] 최근 7일 합계 − 그 전 7일 합계입니다.\n\n[보는 법] 양수면 최근 일주일에 더 썼습니다. 어느 캠페인 때문인지 아래 줄에서 봅니다.\n\n[범위] 🟢 줄었거나 같음 / 🟠 늘어남 (알림 기준 아님)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2420,7 +3188,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_change_krw{item=\"last7_vs_prev7\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_change_krw{item=\"7d\"})",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -2463,28 +3243,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
+          "titleSize": 16,
+          "valueSize": 26
+        },
+        "wideLayout": true
       },
-      "id": 33,
+      "id": 34,
       "gridPos": {
         "x": 12,
-        "y": 69,
+        "y": 108,
         "w": 6,
-        "h": 5
+        "h": 7
       }
     },
     {
       "type": "stat",
       "title": "Σ 7일 등락률",
-      "description": "[무엇] (최근 7일 − 그 전 7일) ÷ 그 전 7일입니다.\n\n[보는 법] +30%면 일주일 지출이 30% 늘었다는 뜻입니다. 그 전 7일이 1,000원 미만이면 '비교 불가'입니다.\n\n[범위] 🟢 줄었거나 같음 / 🟠 늘어남 (알림 기준 아님)",
+      "description": "[무엇] (최근 7일 − 그 전 7일) ÷ 그 전 7일입니다.\n\n[보는 법] +30%면 일주일 지출이 30% 늘었다는 뜻입니다. 그 전 7일이 1,000원 미만인 줄은 비율이 크게 튀어 보이지 않습니다.\n\n[범위] 🟢 줄었거나 같음 / 🟠 늘어남 (알림 기준 아님)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2497,7 +3278,19 @@
           },
           "refId": "A",
           "expr": "max by (item, period) (app_ads_summary_ratio{item=\"last7_vs_prev7\"})",
-          "legendFormat": "{{period}}",
+          "legendFormat": "전체 합계 · {{period}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "max by (campaign) (app_ads_campaign_change_krw{item=\"7d\"}) / on (campaign) (max by (campaign) (app_ads_campaign_krw{item=\"prev7\"}) >= 1000)",
+          "legendFormat": "{{campaign}}",
           "instant": true,
           "range": false,
           "format": "time_series"
@@ -2540,169 +3333,29 @@
           "fields": "",
           "values": false
         },
-        "orientation": "auto",
+        "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background_solid",
         "graphMode": "none",
         "justifyMode": "center",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        }
-      },
-      "id": 34,
-      "gridPos": {
-        "x": 18,
-        "y": 69,
-        "w": 6,
-        "h": 5
-      }
-    },
-    {
-      "type": "trend",
-      "title": "Σ 이번 달 누적 vs 지난달 누적 (가로: 며칠째)",
-      "description": "[무엇] 가로는 그 달의 날짜(1~31일), 세로는 1일부터 그날까지 더한 금액입니다. 보라 = 이번 달, 회색 = 지난달.\n\n[보는 법] **선은 내려가지 않습니다**(계속 더하므로). 같은 날짜에서 보라가 회색보다 위면 지난달보다 많이 쓰는 중입니다. 기울기가 가파른 구간이 많이 쓴 날입니다.\n\n[범위] 색 기준 없음",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "A",
-          "expr": "max by (dom, series) (app_ads_pace_krw{series=~\"이번 달 누적|지난달 누적\"})",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "groupingToMatrix",
-          "options": {
-            "columnField": "series",
-            "rowField": "dom",
-            "valueField": "Value",
-            "emptyValue": "null"
-          }
+          "titleSize": 16,
+          "valueSize": 26
         },
-        {
-          "id": "convertFieldType",
-          "options": {
-            "conversions": [
-              {
-                "targetField": "dom\\series",
-                "destinationType": "number"
-              }
-            ],
-            "fields": {}
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "dom\\series"
-              }
-            ]
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currency:financial:₩",
-          "decimals": 0,
-          "min": 0,
-          "noValue": "값 없음 (수집 확인)",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "auto",
-            "axisLabel": ""
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "이번 달 누적"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "purple"
-                }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 3
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "지난달 누적"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "#8e8e8e"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "dom\\series"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "none"
-              },
-              {
-                "id": "displayName",
-                "value": "일(날짜)"
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "xField": "dom\\series",
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
+        "wideLayout": true
       },
       "id": 35,
       "gridPos": {
-        "x": 0,
-        "y": 74,
-        "w": 12,
-        "h": 10
+        "x": 18,
+        "y": 108,
+        "w": 6,
+        "h": 7
       }
     },
     {
       "type": "trend",
-      "title": "Σ 이번 달 누적 vs 지금 예산대로 쓸 때",
-      "description": "[무엇] 보라 = 실제 이번 달 누적, 점선 = 지금 하루 예산을 매일 다 썼다면의 누적입니다.\n\n[보는 법] 보라가 점선 **아래**면 예산보다 덜 쓰는 중(광고가 덜 나감), **위**면 예산보다 빠르게 쓰는 중이라 예산을 점검합니다. 점선은 지금 예산 기준이라 월 중간에 예산을 바꿨다면 과거 구간은 참고만 합니다.\n\n[범위] 색 기준 없음",
+      "title": "Σ 이번 달 누적 — 캠페인 쌓기 + 전체(흰 선), 가로: 며칠째",
+      "description": "[무엇] 가로는 이번 달의 날짜, 세로는 1일부터 그날까지 더한 금액입니다.\n\n[보는 법] 색 면의 두께가 캠페인 몫, 맨 위 흰 선이 전체입니다. **선은 내려가지 않습니다.** 기울기가 가파른 구간이 많이 쓴 날이고, 그때 두꺼워진 색이 원인 캠페인입니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2714,7 +3367,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (dom, series) (app_ads_pace_krw{series=~\"이번 달 누적|지금 예산대로 쓰면\"})",
+          "expr": "(max by (dom, campaign) (app_ads_pace_campaign_krw{month=\"이번 달\"})) or label_replace(max by (dom) (app_ads_pace_krw{series=\"이번 달 누적\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2725,7 +3378,7 @@
         {
           "id": "groupingToMatrix",
           "options": {
-            "columnField": "series",
+            "columnField": "campaign",
             "rowField": "dom",
             "valueField": "Value",
             "emptyValue": "null"
@@ -2736,7 +3389,7 @@
           "options": {
             "conversions": [
               {
-                "targetField": "dom\\series",
+                "targetField": "dom\\campaign",
                 "destinationType": "number"
               }
             ],
@@ -2748,7 +3401,7 @@
           "options": {
             "sort": [
               {
-                "field": "dom\\series"
+                "field": "dom\\campaign"
               }
             ]
           }
@@ -2760,67 +3413,100 @@
           "decimals": 0,
           "min": 0,
           "noValue": "값 없음 (수집 확인)",
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
+            "fillOpacity": 50,
             "showPoints": "auto",
-            "axisLabel": ""
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
           }
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "이번 달 누적"
+              "options": "리뷰맵-안드로이드"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "purple"
+                  "fixedColor": "#33b5c4"
                 }
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 3
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "지금 예산대로 쓰면"
+              "options": "리뷰맵-iOS"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "orange"
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
                 }
               },
               {
-                "id": "custom.lineStyle",
-                "value": {
-                  "fill": "dash",
-                  "dash": [
-                    8,
-                    6
-                  ]
-                }
+                "id": "custom.lineWidth",
+                "value": 3
               },
               {
                 "id": "custom.fillOpacity",
                 "value": 0
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "dom\\series"
+              "options": "dom\\campaign"
             },
             "properties": [
               {
@@ -2836,7 +3522,7 @@
         ]
       },
       "options": {
-        "xField": "dom\\series",
+        "xField": "dom\\campaign",
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
@@ -2848,16 +3534,16 @@
       },
       "id": 36,
       "gridPos": {
-        "x": 12,
-        "y": 74,
+        "x": 0,
+        "y": 115,
         "w": 12,
-        "h": 10
+        "h": 11
       }
     },
     {
-      "type": "timeseries",
-      "title": "Σ 날짜별 누적 (매월 1일에 다시 시작)",
-      "description": "[무엇] 각 날짜까지 그 달에 쓴 돈을 모두 더한 값입니다.\n\n[보는 법] 막대가 높을수록 그 달에 많이 쓴 것입니다. 매월 1일에 0부터 다시 쌓입니다. 하루에 쓴 금액은 ②의 파란 막대를 보세요.\n\n[범위] 색 기준 없음",
+      "type": "trend",
+      "title": "Σ 이번 달(실선) vs 지난달(점선) — 캠페인별 누적",
+      "description": "[무엇] 같은 캠페인은 같은 색이며, 이번 달은 실선, 지난달은 점선입니다.\n\n[보는 법] 같은 날짜에서 실선이 같은 색 점선보다 위면 그 캠페인은 지난달보다 많이 쓰는 중입니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2869,7 +3555,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (date) (app_ads_daily_mtd_krw)",
+          "expr": "label_join(max by (dom, campaign, month) (app_ads_pace_campaign_krw), \"name\", \" · \", \"campaign\", \"month\") or label_replace(max by (dom) (app_ads_pace_krw{series=\"이번 달 누적\"}), \"name\", \"전체 합계 · 이번 달\", \"\", \"\") or label_replace(max by (dom) (app_ads_pace_krw{series=\"지난달 누적\"}), \"name\", \"전체 합계 · 지난달\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2878,14 +3564,24 @@
       ],
       "transformations": [
         {
-          "id": "organize",
+          "id": "groupingToMatrix",
           "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "Value": "그 달 누적"
-            }
+            "columnField": "name",
+            "rowField": "dom",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "dom\\name",
+                "destinationType": "number"
+              }
+            ],
+            "fields": {}
           }
         },
         {
@@ -2893,7 +3589,300 @@
           "options": {
             "sort": [
               {
-                "field": "date"
+                "field": "dom\\name"
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:financial:₩",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "값 없음 (수집 확인)",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드 · 이번 달"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드 · 지난달"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS · 이번 달"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS · 지난달"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS · 이번 달"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS · 지난달"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계 · 이번 달"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계 · 지난달"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    6
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dom\\name"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "displayName",
+                "value": "일(날짜)"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "dom\\name",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 37,
+      "gridPos": {
+        "x": 12,
+        "y": 115,
+        "w": 12,
+        "h": 11
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Σ 날짜별 누적 — 캠페인 쌓기 + 전체(흰 선), 매월 1일에 다시 시작",
+      "description": "[무엇] 각 날짜까지 그 달에 쓴 돈을 캠페인별로 더해 쌓은 막대입니다.\n\n[보는 법] 막대 전체가 그 달 전체 누적, 색이 캠페인 몫입니다. 매월 1일에 0부터 다시 쌓입니다. 하루에 쓴 금액은 ②의 하루 비용 그래프를 보세요. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_mtd_krw)) or label_replace(max by (date) (app_ads_daily_mtd_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "campaign",
+            "rowField": "date",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "date\\campaign"
               }
             ]
           }
@@ -2903,7 +3892,7 @@
           "options": {
             "conversions": [
               {
-                "targetField": "date",
+                "targetField": "date\\campaign",
                 "destinationType": "time",
                 "dateFormat": "YYYY-MM-DD"
               }
@@ -2921,23 +3910,106 @@
           "noValue": "값 없음 (수집 확인)",
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 0,
+            "lineWidth": 1,
             "fillOpacity": 80,
             "pointSize": 5,
             "showPoints": "never",
             "spanNulls": false,
             "barAlignment": 0,
             "stacking": {
-              "mode": "none",
+              "mode": "normal",
               "group": "A"
             }
           },
           "color": {
-            "mode": "fixed",
-            "fixedColor": "purple"
+            "mode": "palette-classic"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -2950,18 +4022,18 @@
           "sort": "none"
         }
       },
-      "id": 37,
+      "id": 38,
       "gridPos": {
         "x": 0,
-        "y": 84,
-        "w": 12,
+        "y": 126,
+        "w": 24,
         "h": 10
       }
     },
     {
       "type": "table",
-      "title": "날짜별 나란히 보기 — 📅 그날 하루 vs Σ 그 달 누적",
-      "description": "[무엇] 같은 날짜의 두 숫자를 나란히 둔 표입니다. 맨 위가 가장 최근(오늘은 집계 중).\n\n[보는 법] 파란 열은 그날 **하루만**, 보라 열은 그 달 1일부터 그날까지 **더한** 값입니다. 보라 값의 하루 사이 차이가 파란 값입니다.\n\n[범위] 색 기준 없음",
+      "title": "Σ 날짜별 그 달 누적 — 캠페인별 표 (1일~그날 합산)",
+      "description": "[무엇] 날짜(행)마다 캠페인(열)의 **그 달 1일부터 그날까지 합산**과 전체입니다.\n\n[보는 법] ②의 하루치 표와 짝입니다. 하루 사이 누적 차이가 그날 하루치입니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2973,19 +4045,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (date) (app_ads_daily_total_krw)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "B",
-          "expr": "max by (date) (app_ads_daily_mtd_krw)",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_mtd_krw)) or label_replace(max by (date) (app_ads_daily_mtd_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2994,24 +4054,19 @@
       ],
       "transformations": [
         {
-          "id": "merge",
-          "options": {}
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "campaign",
+            "rowField": "date",
+            "valueField": "Value",
+            "emptyValue": "empty"
+          }
         },
         {
           "id": "organize",
           "options": {
-            "excludeByName": {
-              "Time": true
-            },
             "renameByName": {
-              "date": "날짜",
-              "Value #A": "📅 그날 하루",
-              "Value #B": "Σ 그 달 누적 (1일~그날)"
-            },
-            "indexByName": {
-              "date": 0,
-              "Value #A": 1,
-              "Value #B": 2
+              "date\\campaign": "날짜"
             }
           }
         },
@@ -3040,14 +4095,14 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "📅 그날 하루"
+              "options": "리뷰맵-안드로이드"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "blue"
+                  "fixedColor": "#33b5c4"
                 }
               },
               {
@@ -3061,14 +4116,35 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Σ 그 달 누적 (1일~그날)"
+              "options": "리뷰맵-iOS"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "purple"
+                  "fixedColor": "#f2799d"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
                 }
               },
               {
@@ -3085,47 +4161,18 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "id": 38,
+      "id": 39,
       "gridPos": {
-        "x": 12,
-        "y": 84,
+        "x": 0,
+        "y": 136,
         "w": 12,
         "h": 10
       }
     },
     {
-      "type": "row",
-      "title": "④ 캠페인별 — 어디에서 돈이 나가나",
-      "collapsed": false,
-      "panels": [],
-      "id": 39,
-      "gridPos": {
-        "x": 0,
-        "y": 94,
-        "w": 24,
-        "h": 1
-      }
-    },
-    {
-      "type": "text",
-      "title": "",
-      "transparent": true,
-      "options": {
-        "mode": "markdown",
-        "content": "**읽는 법:** 표에서 파란 열(📅 하루)과 보라 열(Σ 합산)을 구분해 봅니다. **비중이 큰 캠페인**이 줄였을 때 효과가 가장 큽니다. 일시중지·예산 변경은 Google Ads에서 하고, 예산을 바꾸면 모니터링의 예산 기준도 함께 바꿔야 판정이 맞습니다."
-      },
-      "id": 40,
-      "gridPos": {
-        "x": 0,
-        "y": 95,
-        "w": 24,
-        "h": 2
-      }
-    },
-    {
       "type": "table",
-      "title": "캠페인 종합표 — 예산·하루치·누적",
-      "description": "[무엇] 캠페인마다 지금 하루 예산, 하루치(오늘·어제), 합산(최근 7일·그 전 7일·이번 달·지난달)입니다.\n\n[보는 법] 가로로 읽으면 한 캠페인의 흐름, 세로로 읽으면 어느 캠페인이 가장 많이 쓰는지 보입니다. '하루 예산'이 '-'인 캠페인은 켜기로 한 목록에 없는 것입니다. 합산 기간의 실제 날짜는 ③ 구역의 숫자 이름에 있습니다.\n\n[범위] 색 기준 없음",
+      "title": "Σ 날짜별 7일 합계 — 캠페인별 표",
+      "description": "[무엇] 날짜(행)마다 캠페인(열)의 **그날까지 7일 합산**과 전체입니다.\n\n[보는 법] 위아래를 비교해 일주일 지출이 늘고 있는지 봅니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -3137,7 +4184,146 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"budget\"})",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_sum7_krw)) or label_replace(max by (date) (app_ads_daily_sum7_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "campaign",
+            "rowField": "date",
+            "valueField": "Value",
+            "emptyValue": "empty"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "date\\campaign": "날짜"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "날짜",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:financial:₩",
+          "decimals": 0,
+          "noValue": "-",
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "id": 40,
+      "gridPos": {
+        "x": 12,
+        "y": 136,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "table",
+      "title": "Σ 캠페인별 합계 비교표 (전체 합계 포함)",
+      "description": "[무엇] 캠페인마다 최근 7일·그 전 7일·증감·등락률, 이번 달 누적과 비중, 지난달, 월말 예상입니다.\n\n[보는 법] 맨 위 ‘전체 합계’ 줄과 비교합니다. 비중이 크고 늘고 있는 캠페인이 줄였을 때 효과가 가장 큽니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"last7\"})) or label_replace(max(app_ads_summary_krw{item=\"last7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3149,7 +4335,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"today\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"prev7\"})) or label_replace(max(app_ads_summary_krw{item=\"prev7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3161,7 +4347,7 @@
             "uid": "prometheus"
           },
           "refId": "C",
-          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"yesterday\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"7d\"})) or label_replace(max(app_ads_summary_change_krw{item=\"last7_vs_prev7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3173,7 +4359,7 @@
             "uid": "prometheus"
           },
           "refId": "D",
-          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"last7\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_change_krw{item=\"7d\"}) / on (campaign) (max by (campaign) (app_ads_campaign_krw{item=\"prev7\"}) >= 1000)) or label_replace(max(app_ads_summary_ratio{item=\"last7_vs_prev7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3185,7 +4371,7 @@
             "uid": "prometheus"
           },
           "refId": "E",
-          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"prev7\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"mtd\"})) or label_replace(max(app_ads_summary_krw{item=\"mtd\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3197,7 +4383,7 @@
             "uid": "prometheus"
           },
           "refId": "F",
-          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"mtd\"})",
+          "expr": "max by (campaign) (app_ads_campaign_share_ratio{item=\"mtd\"})",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3209,7 +4395,19 @@
             "uid": "prometheus"
           },
           "refId": "G",
-          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"last_month\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"last_month\"})) or label_replace(max(app_ads_summary_krw{item=\"last_month\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "H",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"forecast_pace\"})) or label_replace(max(app_ads_summary_krw{item=\"forecast_pace\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3229,13 +4427,14 @@
             },
             "renameByName": {
               "campaign": "캠페인",
-              "Value #A": "하루 예산",
-              "Value #B": "📅 오늘 하루",
-              "Value #C": "📅 어제 하루",
-              "Value #D": "Σ 최근 7일",
-              "Value #E": "Σ 그 전 7일",
-              "Value #F": "Σ 이번 달",
-              "Value #G": "Σ 지난달"
+              "Value #A": "Σ 최근 7일",
+              "Value #B": "Σ 그 전 7일",
+              "Value #C": "7일 증감",
+              "Value #D": "7일 등락률",
+              "Value #E": "Σ 이번 달",
+              "Value #F": "이번 달 비중",
+              "Value #G": "Σ 지난달",
+              "Value #H": "월말 예상(속도)"
             },
             "indexByName": {
               "campaign": 0,
@@ -3245,7 +4444,8 @@
               "Value #D": 4,
               "Value #E": 5,
               "Value #F": 6,
-              "Value #G": 7
+              "Value #G": 7,
+              "Value #H": 8
             }
           }
         },
@@ -3274,51 +4474,13 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "📅 오늘 하루"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
-                }
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "📅 어제 하루"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
-                }
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
               "options": "Σ 최근 7일"
             },
             "properties": [
+              {
+                "id": "unit",
+                "value": "currency:financial:₩"
+              },
               {
                 "id": "color",
                 "value": {
@@ -3341,6 +4503,10 @@
             },
             "properties": [
               {
+                "id": "unit",
+                "value": "currency:financial:₩"
+              },
+              {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
@@ -3352,6 +4518,30 @@
                 "value": {
                   "type": "color-text"
                 }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "7일 증감"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currency:financial:₩"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "7일 등락률"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
               }
             ]
           },
@@ -3362,6 +4552,10 @@
             },
             "properties": [
               {
+                "id": "unit",
+                "value": "currency:financial:₩"
+              },
+              {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
@@ -3379,9 +4573,50 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "이번 달 비중"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Σ 지난달"
             },
             "properties": [
+              {
+                "id": "unit",
+                "value": "currency:financial:₩"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "월말 예상(속도)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "currency:financial:₩"
+              },
               {
                 "id": "color",
                 "value": {
@@ -3406,19 +4641,48 @@
       "id": 41,
       "gridPos": {
         "x": 0,
-        "y": 97,
+        "y": 146,
         "w": 24,
-        "h": 7
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "④ 캠페인 비교 — 어디에서 돈이 나가고, 어디를 줄일까",
+      "collapsed": false,
+      "panels": [],
+      "id": 42,
+      "gridPos": {
+        "x": 0,
+        "y": 154,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "options": {
+        "mode": "markdown",
+        "content": "**읽는 법:** 도넛은 **전체 중 각 캠페인의 몫**, 막대는 **기간끼리의 비교**(캠페인별과 전체)입니다. 몫이 크고 늘고 있는 캠페인을 줄이는 것이 효과가 큽니다. 일시중지·예산 변경은 Google Ads에서 하고, 예산을 바꾸면 모니터링의 예산 기준도 함께 바꿔야 판정이 맞습니다."
+      },
+      "id": 43,
+      "gridPos": {
+        "x": 0,
+        "y": 155,
+        "w": 24,
+        "h": 2
       }
     },
     {
       "type": "piechart",
-      "title": "Σ 이번 달 누적 — 캠페인별 비중",
+      "title": "Σ 이번 달 누적 — 캠페인 비중",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "[무엇] 이번 달 합산을 캠페인별로 나눈 비율입니다.\n\n[보는 법] 조각이 클수록 돈이 많이 나간 캠페인입니다. 비용이 0인 캠페인은 보이지 않습니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 이번 달 합산을 캠페인별로 나눈 비율입니다.\n\n[보는 법] 조각이 클수록 돈이 많이 나간 캠페인입니다. 비용이 0인 캠페인은 보이지 않습니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
       "targets": [
         {
           "datasource": {
@@ -3437,12 +4701,58 @@
         "defaults": {
           "unit": "currency:financial:₩",
           "decimals": 0,
-          "noValue": "이번 달 비용 없음",
+          "noValue": "비용 없음",
           "color": {
             "mode": "palette-classic"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "pieType": "donut",
@@ -3469,22 +4779,22 @@
           "mode": "single"
         }
       },
-      "id": 42,
+      "id": 44,
       "gridPos": {
         "x": 0,
-        "y": 104,
-        "w": 9,
+        "y": 157,
+        "w": 6,
         "h": 10
       }
     },
     {
-      "type": "barchart",
-      "title": "Σ 캠페인별 최근 7일 vs 그 전 7일",
+      "type": "piechart",
+      "title": "Σ 최근 7일 합계 — 캠페인 비중",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "[무엇] 캠페인마다 두 기간의 합산을 나란히 놓은 막대입니다.\n\n[보는 법] 진한 보라(최근)가 연한 색(그 전)보다 길면 그 캠페인의 지출이 늘고 있습니다. 성과가 확인되지 않았는데 늘면 예산을 점검합니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 최근 7일 합산을 캠페인별로 나눈 비율입니다.\n\n[보는 법] 조각이 클수록 돈이 많이 나간 캠페인입니다. 비용이 0인 캠페인은 보이지 않습니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
       "targets": [
         {
           "datasource": {
@@ -3492,7 +4802,119 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"prev7\"})",
+          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"last7\"}) > 0",
+          "legendFormat": "{{campaign}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:financial:₩",
+          "decimals": 0,
+          "noValue": "비용 없음",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "id": 45,
+      "gridPos": {
+        "x": 6,
+        "y": 157,
+        "w": 6,
+        "h": 10
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "📅 어제 vs 그제 (하루치, 캠페인별과 전체)",
+      "description": "[무엇] 캠페인마다 어제와 그제의 하루 비용을 나란히 놓은 막대입니다.\n\n[보는 법] 진한 파랑(어제)이 회색(그제)보다 길면 늘어난 것입니다. ‘전체 합계’ 막대와 비교해 각 캠페인의 크기를 가늠합니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"day_before\"})) or label_replace(max(app_ads_summary_krw{item=\"day_before\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3504,7 +4926,142 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "max by (campaign) (app_ads_campaign_krw{item=\"last7\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"yesterday\"})) or label_replace(max(app_ads_summary_krw{item=\"yesterday\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "campaign": "캠페인",
+              "Value #A": "그제",
+              "Value #B": "어제"
+            },
+            "indexByName": {
+              "campaign": 0,
+              "Value #A": 1,
+              "Value #B": 2
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "어제",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:financial:₩",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "그제"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "어제"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "캠페인",
+        "orientation": "horizontal",
+        "showValue": "always",
+        "groupWidth": 0.75,
+        "barWidth": 0.95,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 46,
+      "gridPos": {
+        "x": 12,
+        "y": 157,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Σ 최근 7일 vs 그 전 7일 (합계, 캠페인별과 전체)",
+      "description": "[무엇] 캠페인마다 두 7일 합계를 나란히 놓은 막대입니다.\n\n[보는 법] 보라(최근)가 회색(그 전)보다 길면 지출이 늘고 있습니다. 성과가 확인되지 않았는데 늘면 예산을 점검합니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"prev7\"})) or label_replace(max(app_ads_summary_krw{item=\"prev7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"last7\"})) or label_replace(max(app_ads_summary_krw{item=\"last7\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3604,23 +5161,158 @@
           "mode": "multi"
         }
       },
-      "id": 43,
+      "id": 47,
       "gridPos": {
-        "x": 9,
-        "y": 104,
-        "w": 15,
+        "x": 0,
+        "y": 167,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "Σ 이번 달 실제 누적 vs 예산대로 썼다면 (캠페인별과 전체)",
+      "description": "[무엇] 실제 이번 달 누적과, 오늘까지 매일 지금 하루 예산을 다 썼다면의 금액입니다.\n\n[보는 법] 보라(실제)가 회색(예산)보다 **훨씬 짧으면** 광고가 덜 나가는 것이고, 길면 예산보다 빠르게 쓰는 중입니다. 월 중간에 예산을 바꾸거나 캠페인을 새로 켰다면 참고만 합니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"budget_to_date\"})) or label_replace(max(app_ads_summary_krw{item=\"budget_to_date\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "B",
+          "expr": "(max by (campaign) (app_ads_campaign_krw{item=\"mtd\"})) or label_replace(max(app_ads_summary_krw{item=\"mtd\"}), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "campaign": "캠페인",
+              "Value #A": "예산대로 썼다면",
+              "Value #B": "실제 누적"
+            },
+            "indexByName": {
+              "campaign": 0,
+              "Value #A": 1,
+              "Value #B": 2
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "실제 누적",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:financial:₩",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "fillOpacity": 85,
+            "lineWidth": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "예산대로 썼다면"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "실제 누적"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "캠페인",
+        "orientation": "horizontal",
+        "showValue": "always",
+        "groupWidth": 0.75,
+        "barWidth": 0.95,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 48,
+      "gridPos": {
+        "x": 12,
+        "y": 167,
+        "w": 12,
         "h": 10
       }
     },
     {
       "type": "row",
-      "title": "⑤ 단가 — 같은 돈으로 얼마나 들어오나",
+      "title": "⑤ 단가 — 같은 돈으로 얼마나 들어오나 (캠페인 비교)",
       "collapsed": false,
       "panels": [],
-      "id": 44,
+      "id": 49,
       "gridPos": {
         "x": 0,
-        "y": 114,
+        "y": 177,
         "w": 24,
         "h": 1
       }
@@ -3633,18 +5325,18 @@
         "mode": "markdown",
         "content": "**읽는 법:** **CPC(클릭당 비용)** 와 **CPM(노출 1,000회당 비용)** 은 낮을수록, **CTR(클릭률)** 은 높을수록 좋습니다. 하루 값은 흔들리므로 **7일 값**으로 판단하고, 7일 클릭이 30회보다 적으면 결론을 미룹니다.\n\n**단가가 높을 때:** 타겟 단가(CPA) 낮추기 → 광고 문구·이미지 바꾸기 → 예산 낮추기 → 일시중지 순으로 검토합니다.\n\n⚠️ **설치 수와 설치당 비용은 이 화면에 없습니다**(GA4가 설치를 광고에 연결하지 못함). 성과 판단 전에 [Google Ads 캠페인 화면](https://ads.google.com/aw/campaigns)의 ‘전환수’와 ‘전환당비용’을 반드시 함께 보세요."
       },
-      "id": 45,
+      "id": 50,
       "gridPos": {
         "x": 0,
-        "y": 115,
+        "y": 178,
         "w": 24,
         "h": 4
       }
     },
     {
       "type": "table",
-      "title": "캠페인별 단가표 (어제 하루 / 최근 7일)",
-      "description": "[무엇] 캠페인마다 클릭·노출과 단가입니다.\n\n[보는 법] 같은 앱의 캠페인끼리 비교하거나 지난주와 비교합니다. CPC가 다른 캠페인의 두 배면 그 캠페인부터 점검합니다. '-'는 클릭이나 노출이 없어 계산할 수 없는 것입니다.\n\n[범위] 색 기준 없음",
+      "title": "캠페인별 단가 비교표 (어제 하루 / 최근 7일, 전체 포함)",
+      "description": "[무엇] 캠페인마다와 전체의 클릭·노출·단가입니다.\n\n[보는 법] ‘전체 합계’보다 CPC가 크게 높은 캠페인부터 점검합니다. '-'는 클릭이나 노출이 없어 계산할 수 없는 것입니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -3656,7 +5348,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (campaign) (app_ads_campaign_clicks{item=\"yesterday\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_clicks{item=\"yesterday\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_clicks{item=\"yesterday\"})), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3668,7 +5360,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "max by (campaign) (app_ads_campaign_cpc_krw{item=\"yesterday\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_cpc_krw{item=\"yesterday\"})) or label_replace(max(app_ads_summary_krw{item=\"yesterday\"}) / (sum(max by (campaign) (app_ads_campaign_clicks{item=\"yesterday\"})) > 0), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3680,7 +5372,7 @@
             "uid": "prometheus"
           },
           "refId": "C",
-          "expr": "max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3692,7 +5384,7 @@
             "uid": "prometheus"
           },
           "refId": "D",
-          "expr": "max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3704,7 +5396,7 @@
             "uid": "prometheus"
           },
           "refId": "E",
-          "expr": "max by (campaign) (app_ads_campaign_cpc_krw{item=\"last7\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_cpc_krw{item=\"last7\"})) or label_replace(max(app_ads_summary_krw{item=\"last7\"}) / (sum(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})) > 0), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3716,7 +5408,7 @@
             "uid": "prometheus"
           },
           "refId": "F",
-          "expr": "max by (campaign) (app_ads_campaign_cpm_krw{item=\"last7\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_cpm_krw{item=\"last7\"})) or label_replace(1000 * max(app_ads_summary_krw{item=\"last7\"}) / (sum(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})) > 0), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3728,7 +5420,7 @@
             "uid": "prometheus"
           },
           "refId": "G",
-          "expr": "max by (campaign) (app_ads_campaign_ctr_ratio{item=\"last7\"})",
+          "expr": "(max by (campaign) (app_ads_campaign_ctr_ratio{item=\"last7\"})) or label_replace(sum(max by (campaign) (app_ads_campaign_clicks{item=\"last7\"})) / (sum(max by (campaign) (app_ads_campaign_impressions{item=\"last7\"})) > 0), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3766,6 +5458,17 @@
               "Value #F": 6,
               "Value #G": 7
             }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Σ 7일 클릭",
+                "desc": true
+              }
+            ]
           }
         }
       ],
@@ -3960,18 +5663,18 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "id": 46,
+      "id": 51,
       "gridPos": {
         "x": 0,
-        "y": 119,
+        "y": 182,
         "w": 24,
-        "h": 7
+        "h": 8
       }
     },
     {
       "type": "timeseries",
-      "title": "📅 날짜별 클릭당 비용 (CPC, 하루치)",
-      "description": "[무엇] 날마다 (그날 하루 비용 ÷ 그날 클릭 수)입니다.\n\n[보는 법] 점 하나가 하루입니다. 점이 위로 갈수록 클릭 하나가 비싸진 것입니다. 클릭이 없는 날은 점이 없습니다(빈 날을 선으로 잇지 않음). 클릭이 적은 날은 크게 튑니다(옆 그래프로 클릭 수 확인).\n\n[범위] 색 기준 없음",
+      "title": "📅 날짜별 클릭당 비용 (CPC) — 캠페인별 점, 흰 점 = 전체",
+      "description": "[무엇] 날마다 (그날 하루 비용 ÷ 그날 클릭 수)입니다.\n\n[보는 법] 점 하나가 하루입니다. 같은 날 흰 점(전체)보다 위에 있는 캠페인이 비싼 캠페인입니다. 클릭이 없는 날은 점이 없습니다(선으로 잇지 않음). 클릭이 적은 날은 크게 튑니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -3983,7 +5686,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (date) (app_ads_daily_cpc_krw)",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_cpc_krw)) or label_replace(max by (date) (app_ads_daily_cpc_krw), \"campaign\", \"전체 합계\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3992,14 +5695,12 @@
       ],
       "transformations": [
         {
-          "id": "organize",
+          "id": "groupingToMatrix",
           "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "Value": "클릭당 비용"
-            }
+            "columnField": "campaign",
+            "rowField": "date",
+            "valueField": "Value",
+            "emptyValue": "null"
           }
         },
         {
@@ -4007,7 +5708,7 @@
           "options": {
             "sort": [
               {
-                "field": "date"
+                "field": "date\\campaign"
               }
             ]
           }
@@ -4017,7 +5718,7 @@
           "options": {
             "conversions": [
               {
-                "targetField": "date",
+                "targetField": "date\\campaign",
                 "destinationType": "time",
                 "dateFormat": "YYYY-MM-DD"
               }
@@ -4026,7 +5727,6 @@
           }
         }
       ],
-      "timeFrom": "35d",
       "fieldConfig": {
         "defaults": {
           "unit": "currency:financial:₩",
@@ -4035,137 +5735,10 @@
           "noValue": "값 없음 (수집 확인)",
           "custom": {
             "drawStyle": "points",
-            "lineWidth": 2,
-            "fillOpacity": 0,
+            "lineWidth": 1,
+            "fillOpacity": 80,
             "pointSize": 9,
             "showPoints": "always",
-            "spanNulls": false,
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            }
-          },
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "none"
-        }
-      },
-      "id": 47,
-      "gridPos": {
-        "x": 0,
-        "y": 126,
-        "w": 12,
-        "h": 9
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "📅 날짜별 노출(막대)과 클릭(선, 오른쪽 축)",
-      "description": "[무엇] 날마다 광고가 보인 횟수와 눌린 횟수입니다.\n\n[보는 법] 노출이 0이면 광고가 나가지 않은 날입니다. 노출은 늘었는데 클릭이 그대로면 광고 문구·이미지를 바꿔 볼 신호입니다.\n\n[범위] 색 기준 없음",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "A",
-          "expr": "max by (date) (app_ads_daily_impressions)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "B",
-          "expr": "max by (date) (app_ads_daily_clicks)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "Value #A": "노출",
-              "Value #B": "클릭"
-            },
-            "indexByName": {
-              "date": 0,
-              "Value #A": 1,
-              "Value #B": 2
-            }
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "field": "date",
-                "desc": false
-              }
-            ]
-          }
-        },
-        {
-          "id": "convertFieldType",
-          "options": {
-            "conversions": [
-              {
-                "targetField": "date",
-                "destinationType": "time",
-                "dateFormat": "YYYY-MM-DD"
-              }
-            ],
-            "fields": {}
-          }
-        }
-      ],
-      "timeFrom": "35d",
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none",
-          "decimals": 0,
-          "min": 0,
-          "noValue": "값 없음 (수집 확인)",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 0,
-            "pointSize": 5,
-            "showPoints": "auto",
             "spanNulls": false,
             "barAlignment": 0,
             "stacking": {
@@ -4181,50 +5754,64 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "노출"
+              "options": "리뷰맵-안드로이드"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "blue"
+                  "fixedColor": "#33b5c4"
                 }
-              },
-              {
-                "id": "custom.drawStyle",
-                "value": "bars"
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 60
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 0
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "클릭"
+              "options": "리뷰맵-iOS"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "yellow"
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
                 }
               },
               {
-                "id": "custom.lineWidth",
-                "value": 3
-              },
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
+                "id": "custom.showPoints",
+                "value": "always"
               }
             ]
           }
@@ -4241,12 +5828,545 @@
           "sort": "none"
         }
       },
-      "id": 48,
+      "id": 52,
+      "gridPos": {
+        "x": 0,
+        "y": 190,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "📅 날짜별 클릭률 (CTR) — 캠페인별 점, 흰 점 = 전체",
+      "description": "[무엇] 날마다 (그날 클릭 ÷ 그날 노출)입니다.\n\n[보는 법] 높을수록 광고를 본 사람이 많이 누른 것입니다. 한 캠페인만 낮으면 그 캠페인의 문구·이미지를 바꿔 봅니다. 노출이 적은 날은 크게 튑니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_clicks) / on (date, campaign) (max by (date, campaign) (app_ads_daily_campaign_impressions) > 0)) or label_replace(max by (date) (app_ads_daily_clicks) / on (date) (max by (date) (app_ads_daily_impressions) > 0), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "campaign",
+            "rowField": "date",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "date\\campaign"
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "date\\campaign",
+                "destinationType": "time",
+                "dateFormat": "YYYY-MM-DD"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "값 없음 (수집 확인)",
+          "custom": {
+            "drawStyle": "points",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "pointSize": 9,
+            "showPoints": "always",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 53,
       "gridPos": {
         "x": 12,
-        "y": 126,
+        "y": 190,
         "w": 12,
-        "h": 9
+        "h": 10
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "📅 날짜별 클릭 수 — 캠페인 쌓기 + 전체(흰 선)",
+      "description": "[무엇] 날마다 광고 클릭 수를 캠페인별로 쌓은 막대입니다.\n\n[보는 법] 막대 전체가 그날 전체 클릭, 색이 캠페인 몫입니다. 비용은 느는데 클릭이 늘지 않으면 단가가 오른 것입니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_clicks)) or label_replace(max by (date) (app_ads_daily_clicks), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "campaign",
+            "rowField": "date",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "date\\campaign"
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "date\\campaign",
+                "destinationType": "time",
+                "dateFormat": "YYYY-MM-DD"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "값 없음 (수집 확인)",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 54,
+      "gridPos": {
+        "x": 0,
+        "y": 200,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "📅 날짜별 노출 수 — 캠페인 쌓기 + 전체(흰 선)",
+      "description": "[무엇] 날마다 광고 노출 수를 캠페인별로 쌓은 막대입니다.\n\n[보는 법] 막대 전체가 그날 전체 노출, 색이 캠페인 몫입니다. 비용은 느는데 노출이 늘지 않으면 단가가 오른 것입니다. 색: 청록 = 리뷰맵-안드로이드, 분홍 = 리뷰맵-iOS, 노랑 = 돌려받엔-iOS, 흰색 = 전체 합계. 새 캠페인은 다른 색으로 자동 추가됩니다.\n\n[범위] 색 기준 없음",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "(max by (date, campaign) (app_ads_daily_campaign_impressions)) or label_replace(max by (date) (app_ads_daily_impressions), \"campaign\", \"전체 합계\", \"\", \"\")",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "campaign",
+            "rowField": "date",
+            "valueField": "Value",
+            "emptyValue": "null"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "date\\campaign"
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "date\\campaign",
+                "destinationType": "time",
+                "dateFormat": "YYYY-MM-DD"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "min": 0,
+          "noValue": "값 없음 (수집 확인)",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "pointSize": 5,
+            "showPoints": "never",
+            "spanNulls": false,
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-안드로이드"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#33b5c4"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "리뷰맵-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2799d"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "돌려받엔-iOS"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0b400"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체 합계"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d8d9da"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 55,
+      "gridPos": {
+        "x": 12,
+        "y": 200,
+        "w": 12,
+        "h": 10
       }
     },
     {
@@ -4254,10 +6374,10 @@
       "title": "⑥ 알림과 자료 확인",
       "collapsed": false,
       "panels": [],
-      "id": 49,
+      "id": 56,
       "gridPos": {
         "x": 0,
-        "y": 135,
+        "y": 210,
         "w": 24,
         "h": 1
       }
@@ -4347,10 +6467,10 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "id": 50,
+      "id": 57,
       "gridPos": {
         "x": 0,
-        "y": 136,
+        "y": 211,
         "w": 14,
         "h": 8
       }
@@ -4363,10 +6483,10 @@
         "mode": "markdown",
         "content": "**확정 금액 확인 순서**\n\n1. [Google Ads 결제 화면](https://ads.google.com/aw/billing/summary) — 실제 청구·잔액 (부가세 포함)\n2. [Google Ads 캠페인 화면](https://ads.google.com/aw/campaigns) — 오늘 비용, 전환수, 전환당비용\n3. 이 화면 — GA4 집계(부가세 별도, 몇 시간 지연)\n\n세 값이 크게 다르면 1번을 기준으로 하고, 이 화면의 수집 상태를 점검합니다. 캠페인을 바꾼 다음 날과 매주 한 번 대조합니다."
       },
-      "id": 51,
+      "id": 58,
       "gridPos": {
         "x": 14,
-        "y": 136,
+        "y": 211,
         "w": 10,
         "h": 8
       }
