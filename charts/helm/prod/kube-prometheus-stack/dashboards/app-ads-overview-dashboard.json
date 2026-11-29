@@ -19,25 +19,67 @@
   },
   "links": [
     {
+      "title": "🖥 클러스터 전체 현황",
       "type": "link",
-      "title": "클러스터 전체 현황",
       "url": "/d/cluster-overview",
       "icon": "dashboard",
-      "targetBlank": false
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "🖥 클러스터 전체 현황 대시보드로 이동"
     },
     {
+      "title": "💰 광고비 관리",
       "type": "link",
-      "title": "라익찍스",
+      "url": "/d/ads-cost",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "💰 광고비 관리 대시보드로 이동"
+    },
+    {
+      "title": "🗺 리뷰맵 CronJob·DB",
+      "type": "link",
+      "url": "/d/reviewmaps-cronjob",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "🗺 리뷰맵 CronJob·DB 대시보드로 이동"
+    },
+    {
+      "title": "🗺 리뷰맵 수집 서버",
+      "type": "link",
+      "url": "/d/reviewmaps-scraper",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "🗺 리뷰맵 수집 서버 대시보드로 이동"
+    },
+    {
+      "title": "🗺 리뷰맵 API(HTTP)",
+      "type": "link",
+      "url": "/d/reviewmaps-http-metrics",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "🗺 리뷰맵 API(HTTP) 대시보드로 이동"
+    },
+    {
+      "title": "📷 라익찍스",
+      "type": "link",
       "url": "/d/like-zzix",
       "icon": "dashboard",
-      "targetBlank": false
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "📷 라익찍스 대시보드로 이동"
     },
     {
+      "title": "💴 돌려받엔",
       "type": "link",
-      "title": "돌려받엔",
       "url": "/d/yen-back",
       "icon": "dashboard",
-      "targetBlank": false
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "💴 돌려받엔 대시보드로 이동"
     },
     {
       "type": "link",
@@ -59,13 +101,6 @@
       "url": "https://console.firebase.google.com/project/reviewmap-c03f1/crashlytics",
       "icon": "external link",
       "targetBlank": true
-    },
-    {
-      "title": "💰 광고비 관리",
-      "type": "link",
-      "url": "/d/ads-cost",
-      "icon": "dashboard",
-      "targetBlank": false
     }
   ],
   "templating": {
@@ -4045,10 +4080,10 @@
       }
     },
     {
-      "type": "barchart",
+      "type": "timeseries",
       "id": 40,
       "title": "일별 활성 사용자",
-      "description": "[무엇] 날마다 앱을 쓴 사용자 수입니다 (GA4).\n\n[보는 법] 막대가 앱·플랫폼별로 쌓여 있습니다. 강제 업데이트·광고 시작 같은 사건과 날짜를 맞춰 봅니다.\n\n[범위] 색 기준 없음 (주간 합계 기준은 위 요약)",
+      "description": "[무엇] 날마다 앱을 쓴 사용자 수입니다 (GA4).\n\n[보는 법] 막대가 앱·플랫폼별로 쌓여 있습니다. 강제 업데이트·광고 시작 같은 사건과 날짜를 맞춰 봅니다. 주황 띠(🟧) 칸이 **오늘**입니다. GA4 값은 어제까지만 들어오므로 오늘 칸은 비어 있고, 그 왼쪽 막대가 가장 최근(어제) 값입니다.\n\n[범위] 색 기준 없음 (주간 합계 기준은 위 요약)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4060,7 +4095,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (date, series) (app_daily{metric=\"active_users\"})",
+          "expr": "(max by (date, series) (app_daily{metric=\"active_users\"})) or label_replace(max by (date) (app_ads_today_info), \"series\", \"🟧 오늘 (집계 중)\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4074,7 +4109,7 @@
             "columnField": "series",
             "rowField": "date",
             "valueField": "Value",
-            "emptyValue": "zero"
+            "emptyValue": "null"
           }
         },
         {
@@ -4085,6 +4120,19 @@
                 "field": "date\\series"
               }
             ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "date\\series",
+                "destinationType": "time",
+                "dateFormat": "YYYY-MM-DD"
+              }
+            ],
+            "fields": {}
           }
         }
       ],
@@ -4097,9 +4145,17 @@
             "mode": "palette-classic"
           },
           "custom": {
+            "drawStyle": "bars",
             "fillOpacity": 90,
             "lineWidth": 0,
-            "gradientMode": "none"
+            "gradientMode": "none",
+            "showPoints": "never",
+            "barAlignment": 0,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
           }
         },
         "overrides": [
@@ -4192,18 +4248,82 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "🟧 오늘 (집계 중)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff9830"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 22
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "today"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "hidden"
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "◀ 이 칸이 오늘",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "options": {
-        "xField": "date\\series",
-        "orientation": "vertical",
-        "stacking": "normal",
-        "groupWidth": 0.8,
-        "barWidth": 0.9,
-        "showValue": "never",
-        "xTickLabelRotation": -45,
-        "xTickLabelSpacing": 0,
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
@@ -4219,13 +4339,14 @@
         "y": 108,
         "w": 12,
         "h": 9
-      }
+      },
+      "timeFrom": "28d"
     },
     {
-      "type": "barchart",
+      "type": "timeseries",
       "id": 41,
       "title": "일별 신규 사용자",
-      "description": "[무엇] 날마다 처음 앱을 연 사용자 수입니다 (GA4).\n\n[보는 법] 광고·스토어 문구를 바꾼 날 이후 늘었는지 봅니다.\n\n[범위] 🟢 하루 5명 이상 / 🟡 1~5명 / 🔴 0명",
+      "description": "[무엇] 날마다 처음 앱을 연 사용자 수입니다 (GA4).\n\n[보는 법] 광고·스토어 문구를 바꾼 날 이후 늘었는지 봅니다. 주황 띠(🟧) 칸이 **오늘**입니다. GA4 값은 어제까지만 들어오므로 오늘 칸은 비어 있고, 그 왼쪽 막대가 가장 최근(어제) 값입니다.\n\n[범위] 🟢 하루 5명 이상 / 🟡 1~5명 / 🔴 0명",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4237,7 +4358,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (date, series) (app_daily{metric=\"new_users\"})",
+          "expr": "(max by (date, series) (app_daily{metric=\"new_users\"})) or label_replace(max by (date) (app_ads_today_info), \"series\", \"🟧 오늘 (집계 중)\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4251,7 +4372,7 @@
             "columnField": "series",
             "rowField": "date",
             "valueField": "Value",
-            "emptyValue": "zero"
+            "emptyValue": "null"
           }
         },
         {
@@ -4262,6 +4383,19 @@
                 "field": "date\\series"
               }
             ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "date\\series",
+                "destinationType": "time",
+                "dateFormat": "YYYY-MM-DD"
+              }
+            ],
+            "fields": {}
           }
         }
       ],
@@ -4274,9 +4408,17 @@
             "mode": "palette-classic"
           },
           "custom": {
+            "drawStyle": "bars",
             "fillOpacity": 90,
             "lineWidth": 0,
-            "gradientMode": "none"
+            "gradientMode": "none",
+            "showPoints": "never",
+            "barAlignment": 0,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
           }
         },
         "overrides": [
@@ -4369,18 +4511,82 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "🟧 오늘 (집계 중)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff9830"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 22
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "today"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "hidden"
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "◀ 이 칸이 오늘",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "options": {
-        "xField": "date\\series",
-        "orientation": "vertical",
-        "stacking": "normal",
-        "groupWidth": 0.8,
-        "barWidth": 0.9,
-        "showValue": "never",
-        "xTickLabelRotation": -45,
-        "xTickLabelSpacing": 0,
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
@@ -4396,13 +4602,14 @@
         "y": 108,
         "w": 12,
         "h": 9
-      }
+      },
+      "timeFrom": "28d"
     },
     {
-      "type": "barchart",
+      "type": "timeseries",
       "id": 42,
       "title": "일별 광고 수입 (AdMob)",
-      "description": "[무엇] 날마다 AdMob 예상 수입입니다 (AdMob API).\n\n[보는 법] 사용자 수 막대와 모양이 같으면 수입 변화는 사용자 수 때문입니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 날마다 AdMob 예상 수입입니다 (AdMob API).\n\n[보는 법] 사용자 수 막대와 모양이 같으면 수입 변화는 사용자 수 때문입니다. 주황 띠(🟧) 칸이 **오늘**입니다. GA4 값은 어제까지만 들어오므로 오늘 칸은 비어 있고, 그 왼쪽 막대가 가장 최근(어제) 값입니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4414,7 +4621,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})",
+          "expr": "(max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})) or label_replace(max by (date) (app_ads_today_info), \"series\", \"🟧 오늘 (집계 중)\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4428,7 +4635,7 @@
             "columnField": "series",
             "rowField": "date",
             "valueField": "Value",
-            "emptyValue": "zero"
+            "emptyValue": "null"
           }
         },
         {
@@ -4439,6 +4646,19 @@
                 "field": "date\\series"
               }
             ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "date\\series",
+                "destinationType": "time",
+                "dateFormat": "YYYY-MM-DD"
+              }
+            ],
+            "fields": {}
           }
         }
       ],
@@ -4451,9 +4671,17 @@
             "mode": "palette-classic"
           },
           "custom": {
+            "drawStyle": "bars",
             "fillOpacity": 90,
             "lineWidth": 0,
-            "gradientMode": "none"
+            "gradientMode": "none",
+            "showPoints": "never",
+            "barAlignment": 0,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
           }
         },
         "overrides": [
@@ -4546,18 +4774,82 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "🟧 오늘 (집계 중)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff9830"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 22
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "today"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "hidden"
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "◀ 이 칸이 오늘",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "options": {
-        "xField": "date\\series",
-        "orientation": "vertical",
-        "stacking": "normal",
-        "groupWidth": 0.8,
-        "barWidth": 0.9,
-        "showValue": "never",
-        "xTickLabelRotation": -45,
-        "xTickLabelSpacing": 0,
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
@@ -4573,13 +4865,14 @@
         "y": 117,
         "w": 12,
         "h": 9
-      }
+      },
+      "timeFrom": "28d"
     },
     {
-      "type": "barchart",
+      "type": "timeseries",
       "id": 43,
       "title": "일별 광고 노출 (AdMob)",
-      "description": "[무엇] 날마다 광고 노출 수입니다 (AdMob API).\n\n[보는 법] 사용자는 그대로인데 노출만 줄면 광고 쪽 문제입니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 날마다 광고 노출 수입니다 (AdMob API).\n\n[보는 법] 사용자는 그대로인데 노출만 줄면 광고 쪽 문제입니다. 주황 띠(🟧) 칸이 **오늘**입니다. GA4 값은 어제까지만 들어오므로 오늘 칸은 비어 있고, 그 왼쪽 막대가 가장 최근(어제) 값입니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4591,7 +4884,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (date, series) (app_daily{metric=\"ad_impressions\"})",
+          "expr": "(max by (date, series) (app_daily{metric=\"ad_impressions\"})) or label_replace(max by (date) (app_ads_today_info), \"series\", \"🟧 오늘 (집계 중)\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4605,7 +4898,7 @@
             "columnField": "series",
             "rowField": "date",
             "valueField": "Value",
-            "emptyValue": "zero"
+            "emptyValue": "null"
           }
         },
         {
@@ -4616,6 +4909,19 @@
                 "field": "date\\series"
               }
             ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "date\\series",
+                "destinationType": "time",
+                "dateFormat": "YYYY-MM-DD"
+              }
+            ],
+            "fields": {}
           }
         }
       ],
@@ -4628,9 +4934,17 @@
             "mode": "palette-classic"
           },
           "custom": {
+            "drawStyle": "bars",
             "fillOpacity": 90,
             "lineWidth": 0,
-            "gradientMode": "none"
+            "gradientMode": "none",
+            "showPoints": "never",
+            "barAlignment": 0,
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
           }
         },
         "overrides": [
@@ -4723,18 +5037,82 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "🟧 오늘 (집계 중)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff9830"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 22
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "today"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "hidden"
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "◀ 이 칸이 오늘",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "options": {
-        "xField": "date\\series",
-        "orientation": "vertical",
-        "stacking": "normal",
-        "groupWidth": 0.8,
-        "barWidth": 0.9,
-        "showValue": "never",
-        "xTickLabelRotation": -45,
-        "xTickLabelSpacing": 0,
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
@@ -4750,7 +5128,8 @@
         "y": 117,
         "w": 12,
         "h": 9
-      }
+      },
+      "timeFrom": "28d"
     }
   ]
 }

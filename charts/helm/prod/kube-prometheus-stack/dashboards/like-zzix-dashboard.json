@@ -2350,5 +2350,70 @@
         }
       ]
     }
+  ],
+  "links": [
+    {
+      "title": "🖥 클러스터 전체 현황",
+      "type": "link",
+      "url": "/d/cluster-overview",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "🖥 클러스터 전체 현황 대시보드로 이동"
+    },
+    {
+      "title": "📱 앱·광고·스토어",
+      "type": "link",
+      "url": "/d/app-ads-overview",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "📱 앱·광고·스토어 대시보드로 이동"
+    },
+    {
+      "title": "💰 광고비 관리",
+      "type": "link",
+      "url": "/d/ads-cost",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "💰 광고비 관리 대시보드로 이동"
+    },
+    {
+      "title": "🗺 리뷰맵 CronJob·DB",
+      "type": "link",
+      "url": "/d/reviewmaps-cronjob",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "🗺 리뷰맵 CronJob·DB 대시보드로 이동"
+    },
+    {
+      "title": "🗺 리뷰맵 수집 서버",
+      "type": "link",
+      "url": "/d/reviewmaps-scraper",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "🗺 리뷰맵 수집 서버 대시보드로 이동"
+    },
+    {
+      "title": "🗺 리뷰맵 API(HTTP)",
+      "type": "link",
+      "url": "/d/reviewmaps-http-metrics",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "🗺 리뷰맵 API(HTTP) 대시보드로 이동"
+    },
+    {
+      "title": "💴 돌려받엔",
+      "type": "link",
+      "url": "/d/yen-back",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false,
+      "tooltip": "💴 돌려받엔 대시보드로 이동"
+    }
   ]
 }
