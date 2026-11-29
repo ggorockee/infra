@@ -4108,7 +4108,7 @@
       "type": "timeseries",
       "id": 40,
       "title": "일별 활성 사용자",
-      "description": "[무엇] 날마다 앱을 쓴 사용자 수입니다 (GA4).\n\n[보는 법] 막대가 앱·플랫폼별로 쌓여 있습니다. 강제 업데이트·광고 시작 같은 사건과 날짜를 맞춰 봅니다. 주황 띠(🟧) 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 색 기준 없음 (주간 합계 기준은 위 요약)",
+      "description": "[무엇] 날마다 앱을 쓴 사용자 수입니다 (GA4).\n\n[보는 법] 막대가 앱·플랫폼별로 쌓여 있습니다. 강제 업데이트·광고 시작 같은 사건과 날짜를 맞춰 봅니다. 옅은 주황 배경(🟧)이 깔린 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 색 기준 없음 (주간 합계 기준은 위 요약)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4293,11 +4293,11 @@
               },
               {
                 "id": "custom.fillOpacity",
-                "value": 22
+                "value": 10
               },
               {
                 "id": "custom.lineWidth",
-                "value": 2
+                "value": 0
               },
               {
                 "id": "custom.showPoints",
@@ -4337,12 +4337,28 @@
                     "type": "value",
                     "options": {
                       "1": {
-                        "text": "◀ 가장 최근 값",
+                        "text": "◀ 가장 최근 값 칸 (배경 표시, 값 아님)",
                         "index": 0
                       }
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.gradientMode",
+                "value": "none"
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": false,
+                  "tooltip": true,
+                  "viz": false
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "🟧 가장 최근 값 칸 표시 (값 아님)"
               }
             ]
           }
@@ -4371,7 +4387,7 @@
       "type": "timeseries",
       "id": 41,
       "title": "일별 신규 사용자",
-      "description": "[무엇] 날마다 처음 앱을 연 사용자 수입니다 (GA4).\n\n[보는 법] 광고·스토어 문구를 바꾼 날 이후 늘었는지 봅니다. 주황 띠(🟧) 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 🟢 하루 5명 이상 / 🟡 1~5명 / 🔴 0명",
+      "description": "[무엇] 날마다 처음 앱을 연 사용자 수입니다 (GA4).\n\n[보는 법] 광고·스토어 문구를 바꾼 날 이후 늘었는지 봅니다. 옅은 주황 배경(🟧)이 깔린 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 🟢 하루 5명 이상 / 🟡 1~5명 / 🔴 0명",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4556,11 +4572,11 @@
               },
               {
                 "id": "custom.fillOpacity",
-                "value": 22
+                "value": 10
               },
               {
                 "id": "custom.lineWidth",
-                "value": 2
+                "value": 0
               },
               {
                 "id": "custom.showPoints",
@@ -4600,12 +4616,28 @@
                     "type": "value",
                     "options": {
                       "1": {
-                        "text": "◀ 가장 최근 값",
+                        "text": "◀ 가장 최근 값 칸 (배경 표시, 값 아님)",
                         "index": 0
                       }
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.gradientMode",
+                "value": "none"
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": false,
+                  "tooltip": true,
+                  "viz": false
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "🟧 가장 최근 값 칸 표시 (값 아님)"
               }
             ]
           }
@@ -4634,7 +4666,7 @@
       "type": "timeseries",
       "id": 42,
       "title": "일별 광고 수입 (AdMob)",
-      "description": "[무엇] 날마다 AdMob 예상 수입입니다 (AdMob API).\n\n[보는 법] 사용자 수 막대와 모양이 같으면 수입 변화는 사용자 수 때문입니다. 주황 띠(🟧) 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 날마다 AdMob 예상 수입입니다 (AdMob API).\n\n[보는 법] 사용자 수 막대와 모양이 같으면 수입 변화는 사용자 수 때문입니다. 옅은 주황 배경(🟧)이 깔린 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4819,11 +4851,11 @@
               },
               {
                 "id": "custom.fillOpacity",
-                "value": 22
+                "value": 10
               },
               {
                 "id": "custom.lineWidth",
-                "value": 2
+                "value": 0
               },
               {
                 "id": "custom.showPoints",
@@ -4863,12 +4895,28 @@
                     "type": "value",
                     "options": {
                       "1": {
-                        "text": "◀ 가장 최근 값",
+                        "text": "◀ 가장 최근 값 칸 (배경 표시, 값 아님)",
                         "index": 0
                       }
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.gradientMode",
+                "value": "none"
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": false,
+                  "tooltip": true,
+                  "viz": false
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "🟧 가장 최근 값 칸 표시 (값 아님)"
               }
             ]
           }
@@ -4897,7 +4945,7 @@
       "type": "timeseries",
       "id": 43,
       "title": "일별 광고 노출 (AdMob)",
-      "description": "[무엇] 날마다 광고 노출 수입니다 (AdMob API).\n\n[보는 법] 사용자는 그대로인데 노출만 줄면 광고 쪽 문제입니다. 주황 띠(🟧) 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 날마다 광고 노출 수입니다 (AdMob API).\n\n[보는 법] 사용자는 그대로인데 노출만 줄면 광고 쪽 문제입니다. 옅은 주황 배경(🟧)이 깔린 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -5082,11 +5130,11 @@
               },
               {
                 "id": "custom.fillOpacity",
-                "value": 22
+                "value": 10
               },
               {
                 "id": "custom.lineWidth",
-                "value": 2
+                "value": 0
               },
               {
                 "id": "custom.showPoints",
@@ -5126,12 +5174,28 @@
                     "type": "value",
                     "options": {
                       "1": {
-                        "text": "◀ 가장 최근 값",
+                        "text": "◀ 가장 최근 값 칸 (배경 표시, 값 아님)",
                         "index": 0
                       }
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.gradientMode",
+                "value": "none"
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": false,
+                  "tooltip": true,
+                  "viz": false
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "🟧 가장 최근 값 칸 표시 (값 아님)"
               }
             ]
           }
