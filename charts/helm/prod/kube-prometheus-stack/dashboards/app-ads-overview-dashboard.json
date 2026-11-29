@@ -107,7 +107,32 @@
     "list": []
   },
   "annotations": {
-    "list": []
+    "list": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "rgba(255, 152, 48, 0.18)",
+        "name": "🟧 오늘 (한국 시간 0시~지금)",
+        "expr": "vector(time()) >= scalar(floor((max(timestamp(prometheus_build_info @ end())) + 32400) / 86400) * 86400 - 32400)",
+        "step": "15m",
+        "titleFormat": "🟧 오늘",
+        "textFormat": "한국 시간 오늘 0시부터 지금까지 (그래프 기간의 마지막 날). 구간 시작은 최대 15분 늦을 수 있음",
+        "useValueForTime": false,
+        "filter": {
+          "exclude": true,
+          "ids": [
+            40,
+            41,
+            42,
+            43
+          ]
+        }
+      }
+    ]
   },
   "panels": [
     {
@@ -4083,7 +4108,7 @@
       "type": "timeseries",
       "id": 40,
       "title": "일별 활성 사용자",
-      "description": "[무엇] 날마다 앱을 쓴 사용자 수입니다 (GA4).\n\n[보는 법] 막대가 앱·플랫폼별로 쌓여 있습니다. 강제 업데이트·광고 시작 같은 사건과 날짜를 맞춰 봅니다. 주황 띠(🟧) 칸이 **오늘**입니다. GA4 값은 어제까지만 들어오므로 오늘 칸은 비어 있고, 그 왼쪽 막대가 가장 최근(어제) 값입니다.\n\n[범위] 색 기준 없음 (주간 합계 기준은 위 요약)",
+      "description": "[무엇] 날마다 앱을 쓴 사용자 수입니다 (GA4).\n\n[보는 법] 막대가 앱·플랫폼별로 쌓여 있습니다. 강제 업데이트·광고 시작 같은 사건과 날짜를 맞춰 봅니다. 주황 띠(🟧) 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 색 기준 없음 (주간 합계 기준은 위 요약)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4095,7 +4120,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, series) (app_daily{metric=\"active_users\"})) or label_replace(max by (date) (app_ads_today_info), \"series\", \"🟧 오늘 (집계 중)\", \"\", \"\")",
+          "expr": "(max by (date, series) (app_daily{metric=\"active_users\"})) or label_replace(max by (date) (app_daily_latest_info{metric=\"active_users\"}), \"series\", \"🟧 가장 최근 값\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4252,7 +4277,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "🟧 오늘 (집계 중)"
+              "options": "🟧 가장 최근 값"
             },
             "properties": [
               {
@@ -4312,7 +4337,7 @@
                     "type": "value",
                     "options": {
                       "1": {
-                        "text": "◀ 이 칸이 오늘",
+                        "text": "◀ 가장 최근 값",
                         "index": 0
                       }
                     }
@@ -4346,7 +4371,7 @@
       "type": "timeseries",
       "id": 41,
       "title": "일별 신규 사용자",
-      "description": "[무엇] 날마다 처음 앱을 연 사용자 수입니다 (GA4).\n\n[보는 법] 광고·스토어 문구를 바꾼 날 이후 늘었는지 봅니다. 주황 띠(🟧) 칸이 **오늘**입니다. GA4 값은 어제까지만 들어오므로 오늘 칸은 비어 있고, 그 왼쪽 막대가 가장 최근(어제) 값입니다.\n\n[범위] 🟢 하루 5명 이상 / 🟡 1~5명 / 🔴 0명",
+      "description": "[무엇] 날마다 처음 앱을 연 사용자 수입니다 (GA4).\n\n[보는 법] 광고·스토어 문구를 바꾼 날 이후 늘었는지 봅니다. 주황 띠(🟧) 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 🟢 하루 5명 이상 / 🟡 1~5명 / 🔴 0명",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4358,7 +4383,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, series) (app_daily{metric=\"new_users\"})) or label_replace(max by (date) (app_ads_today_info), \"series\", \"🟧 오늘 (집계 중)\", \"\", \"\")",
+          "expr": "(max by (date, series) (app_daily{metric=\"new_users\"})) or label_replace(max by (date) (app_daily_latest_info{metric=\"new_users\"}), \"series\", \"🟧 가장 최근 값\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4515,7 +4540,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "🟧 오늘 (집계 중)"
+              "options": "🟧 가장 최근 값"
             },
             "properties": [
               {
@@ -4575,7 +4600,7 @@
                     "type": "value",
                     "options": {
                       "1": {
-                        "text": "◀ 이 칸이 오늘",
+                        "text": "◀ 가장 최근 값",
                         "index": 0
                       }
                     }
@@ -4609,7 +4634,7 @@
       "type": "timeseries",
       "id": 42,
       "title": "일별 광고 수입 (AdMob)",
-      "description": "[무엇] 날마다 AdMob 예상 수입입니다 (AdMob API).\n\n[보는 법] 사용자 수 막대와 모양이 같으면 수입 변화는 사용자 수 때문입니다. 주황 띠(🟧) 칸이 **오늘**입니다. GA4 값은 어제까지만 들어오므로 오늘 칸은 비어 있고, 그 왼쪽 막대가 가장 최근(어제) 값입니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 날마다 AdMob 예상 수입입니다 (AdMob API).\n\n[보는 법] 사용자 수 막대와 모양이 같으면 수입 변화는 사용자 수 때문입니다. 주황 띠(🟧) 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4621,7 +4646,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})) or label_replace(max by (date) (app_ads_today_info), \"series\", \"🟧 오늘 (집계 중)\", \"\", \"\")",
+          "expr": "(max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})) or label_replace(max by (date) (app_daily_latest_info{metric=\"ad_revenue_usd\"}), \"series\", \"🟧 가장 최근 값\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4778,7 +4803,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "🟧 오늘 (집계 중)"
+              "options": "🟧 가장 최근 값"
             },
             "properties": [
               {
@@ -4838,7 +4863,7 @@
                     "type": "value",
                     "options": {
                       "1": {
-                        "text": "◀ 이 칸이 오늘",
+                        "text": "◀ 가장 최근 값",
                         "index": 0
                       }
                     }
@@ -4872,7 +4897,7 @@
       "type": "timeseries",
       "id": 43,
       "title": "일별 광고 노출 (AdMob)",
-      "description": "[무엇] 날마다 광고 노출 수입니다 (AdMob API).\n\n[보는 법] 사용자는 그대로인데 노출만 줄면 광고 쪽 문제입니다. 주황 띠(🟧) 칸이 **오늘**입니다. GA4 값은 어제까지만 들어오므로 오늘 칸은 비어 있고, 그 왼쪽 막대가 가장 최근(어제) 값입니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 날마다 광고 노출 수입니다 (AdMob API).\n\n[보는 법] 사용자는 그대로인데 노출만 줄면 광고 쪽 문제입니다. 주황 띠(🟧) 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 색 기준 없음",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4884,7 +4909,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, series) (app_daily{metric=\"ad_impressions\"})) or label_replace(max by (date) (app_ads_today_info), \"series\", \"🟧 오늘 (집계 중)\", \"\", \"\")",
+          "expr": "(max by (date, series) (app_daily{metric=\"ad_impressions\"})) or label_replace(max by (date) (app_daily_latest_info{metric=\"ad_impressions\"}), \"series\", \"🟧 가장 최근 값\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -5041,7 +5066,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "🟧 오늘 (집계 중)"
+              "options": "🟧 가장 최근 값"
             },
             "properties": [
               {
@@ -5101,7 +5126,7 @@
                     "type": "value",
                     "options": {
                       "1": {
-                        "text": "◀ 이 칸이 오늘",
+                        "text": "◀ 가장 최근 값",
                         "index": 0
                       }
                     }

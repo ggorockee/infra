@@ -71,6 +71,7 @@ HELP = {
     "app_ads_daily_clicks": "계정 광고 클릭 수 (그날 하루)",
     "app_ads_daily_impressions": "계정 광고 노출 수 (그날 하루)",
     "app_ads_daily_cpc_krw": "클릭당 비용 (원, 그날 하루, 클릭이 있을 때만)",
+    "app_daily_latest_info": "일별 값(app_daily)의 metric 마다 값이 있는 가장 최근 날짜 표시. 값은 항상 1",
     "app_ads_today_info": "광고비 보고서의 오늘(한국 시간) 날짜 표시. 값은 항상 1, date·dom 라벨이 오늘",
     "app_ads_pace_krw": "날짜(dom)별 누적 광고비 비교: 이번 달·지난달·지금 예산대로 쓸 때",
     "app_ads_summary_krw": "계정 광고비 요약 (원). item 이 항목, period 가 실제 날짜",
@@ -999,6 +1000,15 @@ def admob_daily_samples(rows, names):
     return out
 
 
+def daily_latest_samples(public):
+    """일별 값(app_daily)마다 값이 있는 가장 최근 날짜. 오늘 값이 아직 없는 그래프에서 최신 칸을 강조할 때 쓴다."""
+    latest = {}
+    for name, labels, _ in public:
+        if name == "app_daily" and labels.get("date", "") > latest.get(labels.get("metric"), ""):
+            latest[labels["metric"]] = labels["date"]
+    return [("app_daily_latest_info", {"metric": metric, "date": day}, 1) for metric, day in sorted(latest.items())]
+
+
 class Collector:
     """수집원마다 마지막 성공 결과를 보관한다. 실패하면 이전 값을 유지하고 실패 사실만 노출한다."""
 
@@ -1043,6 +1053,7 @@ class Collector:
             except Exception as error:  # 보고서 계산 실패가 원래 지표(비용 알림)를 막지 않게 한다
                 print(f"ads_report: {type(error).__name__} {error}", flush=True)
                 public.append(("app_ads_report_ok", {}, 0))
+        public += daily_latest_samples(public)
         return render(public)
 
 

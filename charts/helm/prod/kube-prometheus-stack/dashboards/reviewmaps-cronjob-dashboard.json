@@ -18,7 +18,23 @@
     "list": []
   },
   "annotations": {
-    "list": []
+    "list": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "rgba(255, 152, 48, 0.18)",
+        "name": "🟧 오늘 (한국 시간 0시~지금)",
+        "expr": "vector(time()) >= scalar(floor((max(timestamp(prometheus_build_info @ end())) + 32400) / 86400) * 86400 - 32400)",
+        "step": "15m",
+        "titleFormat": "🟧 오늘",
+        "textFormat": "한국 시간 오늘 0시부터 지금까지 (그래프 기간의 마지막 날). 구간 시작은 최대 15분 늦을 수 있음",
+        "useValueForTime": false
+      }
+    ]
   },
   "panels": [
     {
