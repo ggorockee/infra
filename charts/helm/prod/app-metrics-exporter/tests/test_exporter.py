@@ -357,5 +357,19 @@ class CollectorTest(unittest.TestCase):
         self.assertIn('app_metrics_collect_ok{app="a",source="s"} 0', text)
 
 
+
+class DailyLatestTest(unittest.TestCase):
+    def test_latest_date_per_metric(self):
+        public = [
+            ("app_daily", {"date": "2026-11-27", "metric": "new_users", "series": "a"}, 3),
+            ("app_daily", {"date": "2026-11-28", "metric": "new_users", "series": "b"}, 0),
+            ("app_daily", {"date": "2026-11-26", "metric": "ad_impressions", "series": "a"}, 5),
+            ("app_users", {"date": "2026-11-29"}, 1),
+        ]
+        self.assertEqual(exporter.daily_latest_samples(public), [
+            ("app_daily_latest_info", {"metric": "ad_impressions", "date": "2026-11-26"}, 1),
+            ("app_daily_latest_info", {"metric": "new_users", "date": "2026-11-28"}, 1),
+        ])
+
 if __name__ == "__main__":
     unittest.main()
