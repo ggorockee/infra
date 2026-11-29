@@ -71,6 +71,7 @@ HELP = {
     "app_ads_daily_clicks": "계정 광고 클릭 수 (그날 하루)",
     "app_ads_daily_impressions": "계정 광고 노출 수 (그날 하루)",
     "app_ads_daily_cpc_krw": "클릭당 비용 (원, 그날 하루, 클릭이 있을 때만)",
+    "app_ads_today_info": "광고비 보고서의 오늘(한국 시간) 날짜 표시. 값은 항상 1, date·dom 라벨이 오늘",
     "app_ads_pace_krw": "날짜(dom)별 누적 광고비 비교: 이번 달·지난달·지금 예산대로 쓸 때",
     "app_ads_summary_krw": "계정 광고비 요약 (원). item 이 항목, period 가 실제 날짜",
     "app_ads_summary_change_krw": "기간 비교 증감액 (원). period 가 비교한 날짜",
@@ -458,6 +459,9 @@ def ads_report_samples(hidden, budgets, stale):
         if day < today and (day - first).days >= 6:
             out.append(("app_ads_daily_sum7_krw", labels, total(day - 6 * one, day)))
         day += one
+
+    # 대시보드가 날짜 차트·표에서 오늘 칸을 강조할 때 쓰는 표시 (값 1, 오늘 날짜 하나만)
+    out.append(("app_ads_today_info", {"date": today.isoformat(), "dom": f"{today.day:02d}"}, 1))
 
     # 날짜(일)별 누적 곡선: 이번 달·지난달·지금 예산대로
     for series, start, end in (("이번 달 누적", month_first, today), ("지난달 누적", last_month_first, last_month_end)):

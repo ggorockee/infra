@@ -95,6 +95,9 @@ class AdsReportTest(unittest.TestCase):
         self.assertEqual(get("app_ads_daily_total_krw", date="2026-11-29")[1], 0)
         self.assertEqual(get("app_ads_daily_mtd_krw", date="2026-11-29")[1], 3262)
         self.assertEqual(get("app_ads_daily_mtd_krw", date="2026-10-31")[1], 7)  # 달마다 1일부터 다시
+        out, _ = self.report()  # 오늘 칸 강조용 표시는 오늘 하나만
+        self.assertEqual([(l, v) for n, l, v in out if n == "app_ads_today_info"],
+                         [({"date": "2026-11-29", "dom": "29"}, 1)])
         self.assertEqual(get("app_ads_daily_clicks", date="2026-11-28")[1], 20)
         self.assertAlmostEqual(get("app_ads_daily_cpc_krw", date="2026-11-28")[1], 2122 / 20)
 
