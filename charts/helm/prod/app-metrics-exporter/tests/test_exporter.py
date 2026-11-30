@@ -369,6 +369,41 @@ class RetentionTest(unittest.TestCase):
         self.assertNotIn(("app_retention_cohort_users", "web", None), s)
 
 
+class CountryFilterTest(unittest.TestCase):
+    def test_filter_shapes(self):
+        self.assertIsNone(exporter.ga4_filter())
+        only = exporter.ga4_filter(countries=["South Korea"])
+        self.assertEqual(only["filter"]["fieldName"], "country")
+        both = exporter.ga4_filter(["first_open"], ["South Korea", "Japan"])
+        names = [e["filter"]["fieldName"] for e in both["andGroup"]["expressions"]]
+        self.assertEqual(names, ["eventName", "country"])
+
+    def test_user_metrics_filtered_but_money_is_not(self):
+        calls = []
+
+        def fake_report(prop, dims, metrics, window, event_filter=None, currency=None, countries=None):
+            calls.append((tuple(metrics), countries))
+            return []
+
+        old_report, old_cohort = exporter.ga4_report, exporter.ga4_cohort_rows
+        cohort_countries = []
+        exporter.ga4_report = fake_report
+        exporter.ga4_cohort_rows = lambda prop, today, countries=None: cohort_countries.append(countries) or []
+        try:
+            exporter.collect_ga4({"name": "a", "ga4Property": "1", "platforms": ["android"],
+                                  "googleAds": True, "countries": ["South Korea"]})
+        finally:
+            exporter.ga4_report, exporter.ga4_cohort_rows = old_report, old_cohort
+        by_metric = {}
+        for metrics, countries in calls:
+            by_metric.setdefault(metrics[0], set()).add(tuple(countries or ()))
+        for user_metric in ("activeUsers", "eventCount"):
+            self.assertEqual(by_metric[user_metric], {("South Korea",)})
+        for money_metric in ("publisherAdImpressions", "advertiserAdCost", "newUsers"):
+            self.assertEqual(by_metric[money_metric], {()})
+        self.assertEqual(cohort_countries, [["South Korea"]])
+
+
 class RenderTest(unittest.TestCase):
     def test_escapes_labels(self):
         self.assertIn('v="a\\"b\\\\c\\n"', exporter.render([("m", {"v": 'a"b\\c\n'}, 1)]))
