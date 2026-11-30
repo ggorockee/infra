@@ -62,6 +62,37 @@ class AdsCostKrwTest(unittest.TestCase):
         self.assertEqual(p["yesterday"][0], date(2026, 12, 31))
 
 
+class AdsWindowUsdTest(unittest.TestCase):
+    def test_slices_daily_rows_into_windows_excluding_today_and_other_apps(self):
+        today = date(2026, 11, 30)
+        rows = [
+            (["20261130", "리뷰맵-안드로이드"], [2.5, 12.0, 96.0]),   # 오늘은 제외
+            (["20261129", "리뷰맵-안드로이드"], [3.8, 23.0, 164.0]),  # 1d, 7d, 28d
+            (["20261128", "리뷰맵-안드로이드"], [7.9, 30.0, 182.0]),  # 7d, 28d
+            (["20261120", "리뷰맵-안드로이드"], [1.2, 5.0, 40.0]),    # prev7d, 28d
+            (["20261110", "리뷰맵-안드로이드"], [0.5, 2.0, 20.0]),    # 28d only
+            (["20261129", "돌려받엔-iOS"], [9.0, 9.0, 90.0]),        # 다른 앱 제외
+            (["20261129", "(not set)"], [4.0, 4.0, 40.0]),           # (not set) 제외
+        ]
+        out = exporter.ads_window_samples("리뷰맵", rows, today)
+        got = {(n, l["window"], l["campaign"]): v for n, l, v in out}
+        self.assertAlmostEqual(got[("app_ads_cost", "1d", "전체")], 3.8)
+        self.assertAlmostEqual(got[("app_ads_cost", "7d", "전체")], 11.7)
+        self.assertEqual(got[("app_ads_clicks", "7d", "전체")], 53.0)
+        self.assertEqual(got[("app_ads_impressions", "7d", "리뷰맵-안드로이드")], 346.0)
+        self.assertAlmostEqual(got[("app_ads_cost", "prev7d", "전체")], 1.2)
+        self.assertAlmostEqual(got[("app_ads_cost", "28d", "전체")], 13.4)
+        self.assertNotIn(("app_ads_cost", "7d", "돌려받엔-iOS"), got)
+
+    def test_empty_rows_produce_zero_totals(self):
+        out = exporter.ads_window_samples("리뷰맵", [], date(2026, 11, 30))
+        got = {(n, l["window"], l["campaign"]): v for n, l, v in out}
+        for window in ("1d", "7d", "prev7d", "28d"):
+            self.assertEqual(got[("app_ads_cost", window, "전체")], 0.0)
+            self.assertEqual(got[("app_ads_clicks", window, "전체")], 0.0)
+            self.assertEqual(got[("app_ads_impressions", window, "전체")], 0.0)
+
+
 class AdsReportTest(unittest.TestCase):
     # 금액은 계산 확인용으로 지어낸 값 (공개 저장소에 실제 금액을 두지 않음)
     BUDGETS = {"리뷰맵-안드로이드": 1000, "돌려받엔-iOS": 600}

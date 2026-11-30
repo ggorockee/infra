@@ -315,6 +315,53 @@ def ads_report_start(today):
     return min(ads_cost_periods(today)["last_month"][0], today - timedelta(days=ADS_DAILY_DAYS - 1))
 
 
+def ads_window_periods(today):
+    """GA4 요약 창(1d·7d·prev7d·28d)에 대응하는 실제 날짜 구간(어제까지)."""
+    return {
+        "1d": (today - timedelta(days=1), today - timedelta(days=1)),
+        "7d": (today - timedelta(days=7), today - timedelta(days=1)),
+        "prev7d": (today - timedelta(days=14), today - timedelta(days=8)),
+        "28d": (today - timedelta(days=28), today - timedelta(days=1)),
+    }
+
+
+def ads_window_samples(name, rows, today):
+    """GA4 [date, 캠페인] × [광고비(USD), 클릭, 노출] 행 → 창별(1d·7d·prev7d·28d) 지표.
+
+    firstUserGoogleAdsCampaignName 차원을 짧은 기간(yesterday·7daysAgo)으로 조회하면 해당 기간에
+    광고 유입 신규 사용자가 0명일 때 GA4가 광고비 행까지 빈 결과로 돌려준다(2026-11-30 확인).
+    따라서 넓은 구간(ads_report_start~today)을 날짜별로 한 번에 받아 창별로 직접 합산한다.
+    """
+    parsed = [
+        (datetime.strptime(day, "%Y%m%d").date(), campaign, (list(vals) + [0.0, 0.0])[:3])
+        for (day, campaign), vals in rows
+        if own_campaign(name, campaign)
+    ]
+    out = []
+    for window, (start, end) in ads_window_periods(today).items():
+        by_campaign = {}
+        for day, campaign, vals in parsed:
+            if start <= day <= end:
+                old = by_campaign.get(campaign, [0.0, 0.0, 0.0])
+                by_campaign[campaign] = [a + b for a, b in zip(old, vals)]
+        total = [0.0, 0.0, 0.0]
+        for campaign, vals in sorted(by_campaign.items()):
+            total = [a + b for a, b in zip(total, vals)]
+            labels = {"app": name, "window": window, "campaign": campaign}
+            out += [
+                ("app_ads_cost", labels, vals[0]),
+                ("app_ads_clicks", labels, vals[1]),
+                ("app_ads_impressions", labels, vals[2]),
+            ]
+        labels = {"app": name, "window": window, "campaign": "전체"}
+        out += [
+            ("app_ads_cost", labels, total[0]),
+            ("app_ads_clicks", labels, total[1]),
+            ("app_ads_impressions", labels, total[2]),
+        ]
+    return out
+
+
 def collect_ads_cost(app):
     """원화 광고비. 다른 GA4 지표와 따로, 더 자주 모은다 (비용 이상을 빨리 알아야 함)."""
     today = datetime.now(KST).date()
@@ -714,33 +761,21 @@ def collect_ga4(app):
                 out.append(("app_events", labels, counted.get((platform, event), 0)))
 
         if app.get("googleAds"):
-            # 비용·클릭·노출이 하나도 없으면 GA4는 행을 돌려주지 않는다 → 0으로 채운다
-            spend = ga4_report(
-                prop, [ADS_CAMPAIGN_DIMENSION],
-                ["advertiserAdCost", "advertiserAdClicks", "advertiserAdImpressions"], window,
-            )
-            total = [0.0, 0.0, 0.0]
-            for (campaign,), vals in spend:
-                if not own_campaign(name, campaign):
-                    continue
-                total = [a + b for a, b in zip(total, vals)]
-                labels = {"app": name, "window": window, "campaign": campaign}
-                out += [
-                    ("app_ads_cost", labels, vals[0]),
-                    ("app_ads_clicks", labels, vals[1]),
-                    ("app_ads_impressions", labels, vals[2]),
-                ]
-            labels = {"app": name, "window": window, "campaign": "전체"}
-            out += [
-                ("app_ads_cost", labels, total[0]),
-                ("app_ads_clicks", labels, total[1]),
-                ("app_ads_impressions", labels, total[2]),
-            ]
             paid = ga4_report(prop, ["firstUserSourceMedium"], ["newUsers"], window)
             count = sum(vals[0] for (source,), vals in paid if source.lower() in PAID_SOURCES)
             out.append(("app_ads_new_users", {"app": name, "window": window}, count))
 
-    out += retention_samples(name, platforms, ga4_cohort_rows(prop, datetime.now(KST).date()))
+    today = datetime.now(KST).date()
+    if app.get("googleAds"):
+        start = ads_report_start(today)
+        spend = ga4_report(
+            prop, ["date", ADS_CAMPAIGN_DIMENSION],
+            ["advertiserAdCost", "advertiserAdClicks", "advertiserAdImpressions"],
+            (start.isoformat(), today.isoformat()), currency="USD",
+        )
+        out += ads_window_samples(name, spend, today)
+
+    out += retention_samples(name, platforms, ga4_cohort_rows(prop, today))
 
     daily_metrics = ["activeUsers", "newUsers"] + (["crashFreeUsersRate"] if app.get("crashlytics") else [])
     names = {"activeUsers": "active_users", "newUsers": "new_users", "crashFreeUsersRate": "crash_free_users_ratio"}
