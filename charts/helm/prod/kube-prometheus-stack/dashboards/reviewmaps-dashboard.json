@@ -318,7 +318,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.50, sum(rate(reviewmaps_http_request_duration_seconds_bucket[5m])) by (le, method, path))",
+          "expr": "(histogram_quantile(0.50, sum(rate(reviewmaps_http_request_duration_seconds_bucket[5m])) by (le, method, path))) >= 0",
           "legendFormat": "P50 - {{method}} {{path}}",
           "range": true,
           "refId": "A"
@@ -329,7 +329,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.95, sum(rate(reviewmaps_http_request_duration_seconds_bucket[5m])) by (le, method, path))",
+          "expr": "(histogram_quantile(0.95, sum(rate(reviewmaps_http_request_duration_seconds_bucket[5m])) by (le, method, path))) >= 0",
           "hide": false,
           "legendFormat": "P95 - {{method}} {{path}}",
           "range": true,
@@ -341,7 +341,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.99, sum(rate(reviewmaps_http_request_duration_seconds_bucket[5m])) by (le, method, path))",
+          "expr": "(histogram_quantile(0.99, sum(rate(reviewmaps_http_request_duration_seconds_bucket[5m])) by (le, method, path))) >= 0",
           "hide": false,
           "legendFormat": "P99 - {{method}} {{path}}",
           "range": true,
@@ -579,7 +579,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(reviewmaps_http_request_size_bytes_sum[5m]) / rate(reviewmaps_http_request_size_bytes_count[5m])",
+          "expr": "(rate(reviewmaps_http_request_size_bytes_sum[5m]) / rate(reviewmaps_http_request_size_bytes_count[5m])) >= 0",
           "legendFormat": "Request Size - {{method}} {{path}}",
           "range": true,
           "refId": "A"
@@ -590,7 +590,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "rate(reviewmaps_http_response_size_bytes_sum[5m]) / rate(reviewmaps_http_response_size_bytes_count[5m])",
+          "expr": "(rate(reviewmaps_http_response_size_bytes_sum[5m]) / rate(reviewmaps_http_response_size_bytes_count[5m])) >= 0",
           "hide": false,
           "legendFormat": "Response Size - {{method}} {{path}}",
           "range": true,
@@ -878,7 +878,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.95, sum(rate(reviewmaps_http_request_duration_seconds_bucket[5m])) by (le, method, path))",
+          "expr": "(histogram_quantile(0.95, sum(rate(reviewmaps_http_request_duration_seconds_bucket[5m])) by (le, method, path))) >= 0",
           "format": "table",
           "hide": false,
           "instant": true,

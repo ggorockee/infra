@@ -344,7 +344,7 @@
     },
     {
       "type": "state-timeline",
-      "title": "Job 실행 구간 (실행 중=1)",
+      "title": "Job 실행 구간 (CronJob별, 실행 중=1)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -355,8 +355,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (job_name) (kube_job_status_active{namespace=\"reviewmaps\"})",
-          "legendFormat": "{{job_name}}",
+          "expr": "max by (name) (label_replace(kube_job_status_active{namespace=\"reviewmaps\"}, \"name\", \"$1\", \"job_name\", \"(?:reviewmaps-go-(?:cron-)?)?(.*?)(?:-manual)?-[0-9]+\"))",
+          "legendFormat": "{{name}}",
           "instant": false,
           "range": true,
           "format": "time_series",
@@ -387,14 +387,14 @@
       "options": {
         "showValue": "never",
         "mergeValues": true,
-        "rowHeight": 0.8
+        "rowHeight": 0.7
       },
       "id": 7,
       "gridPos": {
         "x": 0,
         "y": 9,
         "w": 24,
-        "h": 7
+        "h": 12
       },
       "description": "[무엇] Job별 실행 시작~종료 구간을 막대로 보여줍니다.\n\n[보는 법] 매일 같은 시간대에 막대가 나타나야 정상입니다. 막대가 빠진 날은 실행되지 않은 날입니다."
     },
@@ -485,7 +485,7 @@
       "id": 8,
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 21,
         "w": 24,
         "h": 5
       },
@@ -498,7 +498,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 21,
+        "y": 26,
         "w": 24,
         "h": 1
       },
@@ -558,7 +558,7 @@
       "id": 10,
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 27,
         "w": 5,
         "h": 5
       }
@@ -607,7 +607,7 @@
       "id": 11,
       "gridPos": {
         "x": 5,
-        "y": 22,
+        "y": 27,
         "w": 5,
         "h": 5
       },
@@ -674,7 +674,7 @@
       "id": 12,
       "gridPos": {
         "x": 10,
-        "y": 22,
+        "y": 27,
         "w": 5,
         "h": 5
       },
@@ -734,7 +734,7 @@
       "id": 13,
       "gridPos": {
         "x": 15,
-        "y": 22,
+        "y": 27,
         "w": 9,
         "h": 5
       }
@@ -779,7 +779,7 @@
       "id": 14,
       "gridPos": {
         "x": 0,
-        "y": 27,
+        "y": 32,
         "w": 12,
         "h": 12
       },
@@ -848,7 +848,7 @@
       "id": 15,
       "gridPos": {
         "x": 12,
-        "y": 27,
+        "y": 32,
         "w": 12,
         "h": 12
       }
@@ -896,7 +896,7 @@
       "id": 16,
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 44,
         "w": 24,
         "h": 8
       }
