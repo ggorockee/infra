@@ -18,11 +18,14 @@ admob:
 # - stage: 출시 전 플랫폼의 단계 (testing 테스트 중, review 심사 중). 공개되면 released로 옮김
 # - knownIssues: 이미 원인을 아는 알림. 대시보드 알림 목록에 설명이 붙음. 해결되면 지움
 # - googleAds: 이 GA4 속성에 Google Ads 계정이 연결되어 있으면 true
+# - countries: 사용자 지표(활성·신규·세션·비정상 종료·이벤트·잔존·버전)를 셀 나라 (GA4 country 이름). 없으면 전체.
+#   Play 출시 전 보고서 등 자동 테스트 기기(미국·국가 없음)를 빼기 위함 (2026-12-01). 광고 수입·광고비는 나라 구분 없이 셈
 apps:
   - name: 리뷰맵
     platforms: [android, ios]
     released: [android, ios]
     ga4Property: "513036605"
+    countries: [South Korea]
     googleAds: true
     crashlytics: true
     knownIssues:
@@ -47,6 +50,7 @@ apps:
     stage:
       android: testing
     ga4Property: "565832639"
+    countries: [South Korea, Japan]  # 일본 여행 중 쓰는 앱
     googleAds: true
     firebaseProject: yen-back
     admobAppIds:

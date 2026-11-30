@@ -191,7 +191,23 @@ class Token:
 TOKEN = Token()
 
 
-def ga4_report(prop, dims, metrics, window, event_filter=None, currency=None):
+def ga4_filter(event_filter=None, countries=None):
+    """GA4 dimensionFilter. countries가 있으면 그 나라 사용자만 센다.
+
+    Play 출시 전 보고서 같은 자동 테스트 기기(미국·국가 없음, 업로드 날 몰림)가 신규 사용자로 잡혀
+    잔존율이 0이 되던 문제(2026-12-01) 때문에 사용자 지표는 실제 사용자가 있는 나라로 한정한다.
+    """
+    parts = []
+    if event_filter:
+        parts.append({"filter": {"fieldName": "eventName", "inListFilter": {"values": list(event_filter)}}})
+    if countries:
+        parts.append({"filter": {"fieldName": "country", "inListFilter": {"values": list(countries)}}})
+    if not parts:
+        return None
+    return parts[0] if len(parts) == 1 else {"andGroup": {"expressions": parts}}
+
+
+def ga4_report(prop, dims, metrics, window, event_filter=None, currency=None, countries=None):
     """window: WINDOWS 이름 또는 (시작일, 종료일)."""
     start, end = WINDOWS[window] if isinstance(window, str) else window
     body = {
@@ -202,10 +218,9 @@ def ga4_report(prop, dims, metrics, window, event_filter=None, currency=None):
     }
     if currency:
         body["currencyCode"] = currency
-    if event_filter:
-        body["dimensionFilter"] = {
-            "filter": {"fieldName": "eventName", "inListFilter": {"values": event_filter}}
-        }
+    dim_filter = ga4_filter(event_filter, countries)
+    if dim_filter:
+        body["dimensionFilter"] = dim_filter
     _, _, raw = fetch(
         f"https://analyticsdata.googleapis.com/v1beta/properties/{prop}:runReport", body, TOKEN.header()
     )
@@ -677,8 +692,8 @@ def retention_samples(name, platforms, rows):
     return out
 
 
-def ga4_cohort_rows(prop, today):
-    """8~28일 전에 처음 들어온 사용자의 일별 코호트(0~7일째)."""
+def ga4_cohort_rows(prop, today, countries=None):
+    """8~28일 전에 처음 들어온 사용자의 일별 코호트(0~7일째). countries가 있으면 그 나라 사용자만."""
     cohorts = [
         {"name": f"d{k}", "dimension": "firstSessionDate",
          "dateRange": {"startDate": str(today - timedelta(days=k)), "endDate": str(today - timedelta(days=k))}}
@@ -690,6 +705,9 @@ def ga4_cohort_rows(prop, today):
         "cohortSpec": {"cohorts": cohorts, "cohortsRange": {"granularity": "DAILY", "startOffset": 0, "endOffset": 7}},
         "limit": 10000,
     }
+    dim_filter = ga4_filter(countries=countries)
+    if dim_filter:
+        body["dimensionFilter"] = dim_filter
     _, _, raw = fetch(
         f"https://analyticsdata.googleapis.com/v1beta/properties/{prop}:runReport", body, TOKEN.header()
     )
@@ -702,12 +720,14 @@ def ga4_cohort_rows(prop, today):
 def collect_ga4(app):
     prop, name, out = app["ga4Property"], app["name"], []
     platforms = app["platforms"]
+    # 사용자 지표(활성·신규·세션·비정상 종료·이벤트·잔존·버전)만 실제 사용자 나라로 한정. 광고 수입·광고비는 그대로
+    countries = app.get("countries")
 
     for window in ("1d", "7d", "prev7d", "28d"):
         rows = ga4_report(
             prop, ["platform"],
             ["activeUsers", "newUsers", "sessions", "averageSessionDuration", "crashAffectedUsers", "crashFreeUsersRate"],
-            window,
+            window, countries=countries,
         )
         found = {dims[0].lower(): vals for dims, vals in rows}
         for platform in platforms:
@@ -753,7 +773,7 @@ def collect_ga4(app):
                 ("app_ad_revenue_usd", labels, vals[2]),
             ]
 
-        events = ga4_report(prop, ["platform", "eventName"], ["eventCount"], window, EVENTS)
+        events = ga4_report(prop, ["platform", "eventName"], ["eventCount"], window, EVENTS, countries=countries)
         counted = {(p.lower(), e): vals[0] for (p, e), vals in events}
         for platform in platforms:
             for event in EVENTS:
@@ -775,11 +795,11 @@ def collect_ga4(app):
         )
         out += ads_window_samples(name, spend, today)
 
-    out += retention_samples(name, platforms, ga4_cohort_rows(prop, today))
+    out += retention_samples(name, platforms, ga4_cohort_rows(prop, today, countries))
 
     daily_metrics = ["activeUsers", "newUsers"] + (["crashFreeUsersRate"] if app.get("crashlytics") else [])
     names = {"activeUsers": "active_users", "newUsers": "new_users", "crashFreeUsersRate": "crash_free_users_ratio"}
-    for (day, platform), vals in ga4_report(prop, ["date", "platform"], daily_metrics, "28d"):
+    for (day, platform), vals in ga4_report(prop, ["date", "platform"], daily_metrics, "28d", countries=countries):
         platform = platform.lower()
         if platform not in platforms:
             continue
@@ -789,7 +809,7 @@ def collect_ga4(app):
             out.append(("app_daily", labels, value))
 
     newest, by_platform = {}, {}
-    for (platform, version), vals in ga4_report(prop, ["platform", "appVersion"], ["activeUsers"], "7d"):
+    for (platform, version), vals in ga4_report(prop, ["platform", "appVersion"], ["activeUsers"], "7d", countries=countries):
         platform = platform.lower()
         if platform not in platforms:
             continue
