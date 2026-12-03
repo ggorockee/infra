@@ -46,12 +46,13 @@ apps:
       - https://review-maps.com/app-ads.txt
   - name: 돌려받엔
     platforms: [android, ios]
-    released: [ios]
-    stage:
-      android: testing
+    released: [android, ios]
     ga4Property: "565832639"
     countries: [South Korea, Japan]  # 일본 여행 중 쓰는 앱
     googleAds: true
+    knownIssues:
+      - alertname: AdmobNotApproved
+        note: Android 12-03 Play 공개 후 AdMob 스토어 연결·앱 인증 완료, 검토 중(2~3일 소요)
     firebaseProject: yen-back
     admobAppIds:
       android: ca-app-pub-8516861197467665~8757073285
