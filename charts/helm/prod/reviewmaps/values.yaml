@@ -395,7 +395,7 @@ admin:
     repository: ggorockee/reviewmaps-admin
     pullPolicy: IfNotPresent
     # CI(reviewmaps ci-admin.yml)가 ADMIN_AUTO_DEPLOY=true일 때 main 머지마다 갱신
-    tag: "20261204-4642921"
+    tag: "20261205-6eba64c"
 
   imagePullSecrets: []
   nameOverride: ""
