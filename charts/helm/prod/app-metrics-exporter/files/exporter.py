@@ -1086,6 +1086,7 @@ class Collector:
             if samples is not None:
                 self.samples[key] = samples
                 self.last[key] = time.time()
+        return samples is not None
 
     def text(self):
         with self.lock:
@@ -1112,13 +1113,33 @@ class Collector:
         return render(public)
 
 
+RETRY_FIRST_SECONDS = 120
+
+
+def next_delay(interval, failures):
+    """다음 수집까지 기다릴 초. 성공(failures 0)이면 원래 주기, 실패하면 2분부터 두 배씩 늘려 주기를 넘지 않게.
+
+    2026-12-06: 노드 교체로 재시작한 직후 클러스터 DNS가 준비되기 전에 첫 수집이 실패했고,
+    실패해도 원래 주기(GA4·AdMob 1시간)를 기다려 AppMetricsCollectStale [WARN] 3건이 났다.
+    토큰 만료처럼 계속 실패하는 경우에도 호출이 쏟아지지 않게 간격을 늘린다.
+    """
+    if failures <= 0:
+        return interval
+    return min(interval, RETRY_FIRST_SECONDS * 2 ** (failures - 1))
+
+
 def loop(collector, apps, jobs, interval):
+    due, failures = {}, {}
     while True:
         for app in apps:
             for source, needed, func in jobs:
-                if app.get(needed):
-                    collector.run(source, app, func)
-        time.sleep(interval)
+                key = (source, app["name"])
+                if not app.get(needed) or time.time() < due.get(key, 0):
+                    continue
+                failures[key] = 0 if collector.run(source, app, func) else failures.get(key, 0) + 1
+                due[key] = time.time() + next_delay(interval, failures[key])
+        wake = min(due.values(), default=time.time() + interval)
+        time.sleep(max(1, wake - time.time()))
 
 
 def serve(collector, port):
