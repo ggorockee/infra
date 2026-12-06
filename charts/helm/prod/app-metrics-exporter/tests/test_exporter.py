@@ -12,6 +12,44 @@ PUB = "pub-8516861197467665"
 LINE = f"google.com, {PUB}, DIRECT, f08c47fec0942fa0\n"
 
 
+class RetryDelayTest(unittest.TestCase):
+    def test_success_waits_full_interval(self):
+        self.assertEqual(exporter.next_delay(3600, 0), 3600)
+
+    def test_failure_retries_soon_then_backs_off(self):
+        self.assertEqual([exporter.next_delay(3600, n) for n in range(1, 7)], [120, 240, 480, 960, 1920, 3600])
+
+    def test_never_longer_than_interval(self):
+        self.assertEqual(exporter.next_delay(600, 3), 480)
+        self.assertEqual(exporter.next_delay(600, 4), 600)
+
+
+class LoopTest(unittest.TestCase):
+    def test_failed_source_is_retried_before_interval(self):
+        calls = []
+        now = [0.0]
+
+        def flaky(app):
+            calls.append(now[0])
+            if len(calls) == 1:
+                raise OSError("Try again")
+            return []
+
+        def fake_sleep(seconds):
+            now[0] += seconds
+            if now[0] > 4000:
+                raise StopIteration
+
+        original = (exporter.time.time, exporter.time.sleep)
+        exporter.time.time, exporter.time.sleep = (lambda: now[0]), fake_sleep
+        try:
+            with self.assertRaises(StopIteration):
+                exporter.loop(exporter.Collector(), [{"name": "앱", "x": 1}], [("ga4", "x", flaky)], 3600)
+        finally:
+            exporter.time.time, exporter.time.sleep = original
+        self.assertEqual(calls[:3], [0.0, 120.0, 3720.0])
+
+
 class VersionTest(unittest.TestCase):
     def test_orders_by_number_not_text(self):
         self.assertLess(exporter.version_number("2.9.0"), exporter.version_number("2.10.0"))
