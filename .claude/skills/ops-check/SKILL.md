@@ -24,14 +24,15 @@ description: 개발자가 "점검해줘"(또는 "점검", "전체 점검", "점�
 3. `python3 scripts/app-status.py`를 돌려 스토어·AdMob 승인·발생 중 알림·수입·잔존율·ArgoCD 요약을 기준값으로 잡는다 (실패하면 실패 사유만 적고 계속).
 4. 지난 점검 결과 `claudedocs/planning/점검/` 의 가장 최근 파일이 있으면 읽어 "지난번 권고 조치"가 처리됐는지 이번에 함께 본다.
 5. Chrome 도구는 ToolSearch 한 번으로 한꺼번에 불러온다 (tabs_context_mcp, tabs_create_mcp, navigate, computer, read_page, get_page_text, find, javascript_tool, read_console_messages, read_network_requests, tabs_close_mcp). `tabs_context_mcp`로 시작하고 새 탭에서 작업한다.
-6. Google 계정이 여러 개 로그인돼 있다. 화면 오른쪽 위 계정을 반드시 확인한다: GCP = `woohalabs11`, Google Ads·AdMob = `woohalabs@gmail.com`. URL의 `authuser=` 또는 `/u/<번호>/`로 계정을 고르고, 어느 번호인지 이번에 확인한 값을 보고서에 적어 다음 점검에 쓴다.
+6. Chrome이 여러 대 연결돼 있을 수 있다(맥·Windows). 계정이 모두 로그인된 것은 맥 Chrome이므로 `list_connected_browsers`로 macOS 브라우저를 확인하고, 다르면 개발자에게 물어 `select_browser`로 고른다 (2026-12-07 Windows Chrome에 잘못 붙어 시간 낭비).
+7. Google 계정이 여러 개 로그인돼 있다. 화면 오른쪽 위 계정을 반드시 확인한다: GCP = `woohalabs11`, Google Ads·AdMob = `woohalabs@gmail.com`. URL의 `authuser=` 또는 `/u/<번호>/`로 계정을 고르고, 어느 번호인지 이번에 확인한 값을 보고서에 적어 다음 점검에 쓴다.
 
 ## [1] Google Cloud 콘솔 비용 절감 (계정 woohalabs11, 프로젝트 yanggo-514212)
 
 Chrome:
 - 결제 > 개요: 무료 체험 크레딧 잔액·종료일, 이번 달 비용, 하루 평균으로 본 **크레딧 소진 예상일**(맨 위에 보고).
 - 결제 > 보고서: 이번 달 서비스별·SKU별 상위 10개, 지난달 같은 기간 대비 늘어난 항목.
-- 추천(Recommender) 페이지: 유휴 리소스·크기 조정 추천.
+- 추천(Recommender) 페이지: 유휴 리소스·크기 조정 추천 (Recommender API가 꺼져 있어 gcloud 추천 조회는 안 됨, 콘솔에서 본다).
 - 결제 계정에 연결된 프로젝트 목록: yanggo-514212 말고 비용이 나는 프로젝트가 있는지.
 
 kubectl·gcloud 조회로 낭비 후보 찾기 (모두 읽기):
@@ -56,14 +57,14 @@ kubectl·gcloud 조회로 낭비 후보 찾기 (모두 읽기):
 - 캠페인 목록: 리뷰맵-안드로이드·리뷰맵-iOS·돌려받엔-iOS 상태(게재 중·제한·일시중지), 어제·오늘·이번 달 비용, 노출·클릭·전환(설치/first_open), 설치당 비용.
 - 하루 예산 대비 실제 비용: 예산은 Secret `monitoring/app-metrics-ads-budget`과 비교 (`kubectl -n monitoring get secret app-metrics-ads-budget -o jsonpath='{.data}'`를 디코드해 화면에만 쓰고 출력·문서에 금액을 남기지 않는다). Ads 화면에 Secret에 없는 캠페인이 있거나 예산이 다르면 보고.
 - 경고: 계정 보호·정책 위반·결제 문제 배너, 캠페인 "제한됨" 사유, 리뷰맵-iOS 위치 설정(서울로 좁혀져 있던 문제).
-- 도구 > 규칙: "광고비 경고 메일(1.5배)" 켜짐·최근 실행 기록, "자동 중지(2.2배)"는 일시중지 상태 유지(개발자 결정: 중지는 직접).
+- 도구 > 일괄 작업 > 규칙(`/aw/bulk/rules/management`, `/aw/rules`는 404): "광고비 경고 메일(1.5배)" 켜짐·최근 실행 기록, "자동 중지(2.2배)"는 일시중지 상태 유지(개발자 결정: 중지는 직접).
 - Grafana `ads-cost` 대시보드의 같은 날 비용과 Ads 화면 비용이 맞는지 대조 (GA4는 몇 시간 늦음). 금액을 말할 때 하루치인지 누적인지 밝힌다.
 - 예산·캠페인 상태는 절대 바꾸지 않는다. 판단(유지·줄이기·중지)은 근거 숫자와 함께 권고만.
 
 ## [3] AdMob (계정 woohalabs@gmail.com, admob.google.com, 게시자 pub-8516861197467665)
 
 - 앱 목록: 앱별 승인 상태(준비됨·검토 필요·조치 필요), 스토어 연결, app-ads.txt 인증 상태.
-- 정책 센터: 위반·광고 게재 제한.
+- 정책 센터(`/v2/policycenter`): 위반·광고 게재 제한.
 - 보고서: 어제·최근 7일 앱별·광고 단위별 수입, 노출, 요청, 매칭률, eCPM, 표시율. 노출 0인 광고 단위와 갑자기 줄어든 앱.
 - Grafana `app-ads-overview`의 같은 기간 값과 대조 (GA4 기준이라 거의 같아야 함, 크게 다르면 수집기 문제 의심).
 - 개인정보 보호 및 메시지: GDPR·IDFA 설명 메시지 게시 상태, 표시 수.
