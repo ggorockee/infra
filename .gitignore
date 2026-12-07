@@ -129,3 +129,6 @@ claudedocs/PORTFOLIO.md
 .playwright-mcp/
 
 __pycache__/
+
+# 운영 점검 결과 (로컬 전용, 금액 포함) - .claude/skills/ops-check
+claudedocs/planning/점검/
