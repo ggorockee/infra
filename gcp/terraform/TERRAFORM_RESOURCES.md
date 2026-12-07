@@ -1,6 +1,6 @@
 # GCP Terraform 리소스 현황
 
-**최종 업데이트**: 2026-11-26 (앱 지표 읽기 전용 서비스 계정 추가)
+**최종 업데이트**: 2026-12-07 (쓰이지 않던 Cloud Armor 정책 제거)
 **프로젝트**: infra-480802
 **리전**: asia-northeast3 (서울)
 
@@ -66,7 +66,7 @@
 | Load Balancer | `woohalabs-prod-lb` | ⏸️ Pending | High |
 | Cloud DNS | `woohalabs-prod-dns` | ⏸️ Pending | Medium |
 | SSL Certificate | `woohalabs-prod-ssl` | ⏸️ Pending | High |
-| Cloud Armor | `woohalabs-prod-armor` | ⏸️ Pending | Medium |
+| Cloud Armor | `woohalabs-prod-armor` | ⏸️ Pending (2026-12-07 미사용 정책 삭제, L7 LB 도입 전에는 붙일 곳 없음) | Medium |
 
 ### ⏸️ 기타
 
@@ -78,6 +78,19 @@
 ---
 
 ## 📈 리소스 히스토리
+
+### 2026-12-07: 쓰이지 않던 Cloud Armor 정책 제거
+
+**삭제된 리소스**: 1개 (`module.cloud_armor`의 `google_compute_security_policy.gke_istio_policy`, 이름 `prod-gke-istio-security-policy`, 규칙 8개)
+
+**변경 내역**:
+- 운영 점검에서 발견: 정책은 만들어져 있었지만 연결된 백엔드 서비스가 없어 트래픽을 전혀 거르지 않았음. 이 문서에는 "주석 처리"로 적혀 있었으나 `main.tf`에서는 켜져 있었음 (문서와 실제 불일치)
+- Istio ingress는 L4(targetPool) 로드밸런서라 Cloud Armor를 붙일 수 없음
+- `main.tf`에서 `module "cloud_armor"` 주석 처리 → apply 시 정책 삭제
+
+**비용 영향**: 월 약 14,000원 절감 (Cloud Armor 정책·규칙 요금, 2026-12 결제 보고서 기준)
+
+---
 
 ### 2026-11-26: 앱 지표 읽기 전용 서비스 계정 추가
 
