@@ -82,13 +82,15 @@ module "cloud_sql" {
 # }
 
 # Phase 3: Cloud Armor Security Policy
-module "cloud_armor" {
-  source = "../../modules/cloud-armor"
-
-  project_id  = var.project_id
-  region      = var.region
-  environment = var.environment
-}
+# 2026-12-07 비활성화: 정책이 어떤 백엔드 서비스에도 연결되지 않은 채 요금만 발생(약 14,000원/월).
+# Istio ingress는 L4(targetPool) 로드밸런서라 Cloud Armor를 붙일 수 없음. 다시 쓰려면 L7 LB 도입 후 주석 해제.
+# module "cloud_armor" {
+#   source = "../../modules/cloud-armor"
+#
+#   project_id  = var.project_id
+#   region      = var.region
+#   environment = var.environment
+# }
 
 # module "ssl_certificate" {
 #   source = "../../modules/ssl-certificate"
