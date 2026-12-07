@@ -105,6 +105,7 @@ GKE 클러스터·GitOps·모니터링과 세 앱(리뷰맵·돌려받엔·라�
 | 문서 | 내용 |
 |------|------|
 | [.claude/CLAUDE.md](../.claude/CLAUDE.md) | 작업 지침과 운영 현황 (Claude Code가 자동으로 읽음) |
+| [.claude/skills/ops-check/SKILL.md](../.claude/skills/ops-check/SKILL.md) | "점검해줘" 운영 점검 절차: GCP 비용·Google Ads·AdMob·Grafana↔kubectl·관리자 화면 (Claude Code가 스킬로 읽음, 결과는 로컬 `claudedocs/planning/점검/`) |
 | [README.md](../README.md) | 저장소 소개 |
 | [.github/workflows/README.md](../.github/workflows/README.md) | GitHub Actions(Terraform) 설명 |
 | [gcp/terraform/README.md](../gcp/terraform/README.md) | Terraform 사용법 (Terraform 폴더는 고치면 운영 적용이 실행되어 옮기지 않음) |
