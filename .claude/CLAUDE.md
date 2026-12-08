@@ -488,7 +488,7 @@ kube-prometheus-stack 차트에 직접 추가한 파일 (upstream 업그레이�
 | ReviewMaps 수집 서버 | `reviewmaps-scraper` | 지금 수집 중인 Job·키워드·진행률, go-scraper 키워드별 마지막 실행 결과 (Pushgateway) |
 | ReviewMaps HTTP Metrics | `reviewmaps-http-metrics` | Go API 서버 요청 수, P95, 5xx, 관리자 로그인·변경·세션·최근 변경 표(ReviewMaps-DB), 카테고리 매핑(미매핑 원본, 출처별 카테고리 없는 캠페인 비율) |
 | 💰 광고비 관리 | `ads-cost` | 광고비 판정(캠페인별 조치), 📅 하루치·Σ 누적, 추이·등락·월말 예상, 캠페인별, 단가(CPC·CPM·CTR), 알림. 문서 `claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md` |
-| 앱·광고·스토어 현황 | `app-ads-overview` | 세 앱의 사용자·신규, 비정상 종료, 💵 광고 수입 📅 오늘·Σ 누적(AdMob API, 앱별+전체, 2026-12-08), AdMob 광고 단위별 수입·eCPM, 앱 오프닝 표시율, Google Ads 비용·유입, 신규 사용자 1일·7일 잔존율(광고/그 외), 스토어 공개·버전·Remote Config 값, app-ads.txt |
+| 앱·광고·스토어 현황 | `app-ads-overview` | 세 앱의 사용자·신규, 비정상 종료, 💵 광고 수입 📅 오늘·Σ 누적(AdMob API, 앱별+전체, 2026-12-08), 📈 수입 인사이트(날짜별 앱별 쌓은 막대+7일 이동평균선, Σ 누적 추이, 날짜별 eCPM, 앱별 비중, 이번 주 vs 지난 주, 2026-12-09), AdMob 광고 단위별 수입·eCPM, 앱 오프닝 표시율, Google Ads 비용·유입, 신규 사용자 1일·7일 잔존율(광고/그 외), 스토어 공개·버전·Remote Config 값, app-ads.txt |
 | 라익찍스 (like-zzix) | `like-zzix` | API 서버 상태, 촬영 퍼널(프리셋 선택 → Perfect Match → 저장), 앱 버전 분포·업데이트 반응, 저장 실패·카메라 사용 불가 비율, 관리자 콘솔·DB 연결·프리셋 갱신 |
 
 차트 색상 기준값 = 알림 규칙 기준값이므로 한쪽을 바꾸면 다른 쪽도 같이 바꿉니다. 대시보드를 새로 만들거나 고칠 때 아래 작성 규칙을 따릅니다 (사용자가 가독성을 직접 지적해 정한 규칙).
