@@ -1600,31 +1600,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})) or max by (date, series) (label_join(label_replace(sum by (app, platform) (app_admob_earnings_usd{window=\"today\"}) * on() group_left(start) app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \" \", \"app\", \"platform\"))",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "B",
-          "expr": "label_replace(sum by (date) (app_daily{metric=\"ad_revenue_usd\"}) or sum by (date) (max by (date, series) (label_join(label_replace(sum by (app, platform) (app_admob_earnings_usd{window=\"today\"}) * on() group_left(start) app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \" \", \"app\", \"platform\"))), \"series\", \"전체\", \"\", \"\")",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "C",
-          "expr": "max by (date, series) (label_replace(label_replace(app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \"🟧 오늘\", \"\", \"\"))",
+          "expr": "((max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})) or max by (date, series) (label_join(label_replace(sum by (app, platform) (app_admob_earnings_usd{window=\"today\"}) * on() group_left(start) app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \" \", \"app\", \"platform\"))) or (label_replace(sum by (date) (app_daily{metric=\"ad_revenue_usd\"}) or sum by (date) (max by (date, series) (label_join(label_replace(sum by (app, platform) (app_admob_earnings_usd{window=\"today\"}) * on() group_left(start) app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \" \", \"app\", \"platform\"))), \"series\", \"전체\", \"\", \"\")) or (max by (date, series) (label_replace(label_replace(app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \"🟧 오늘\", \"\", \"\")))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1632,10 +1608,6 @@
         }
       ],
       "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
         {
           "id": "groupingToMatrix",
           "options": {
@@ -1982,19 +1954,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "B",
-          "expr": "label_replace(sum by (date) (app_daily{metric=\"ad_revenue_usd\"}), \"series\", \"전체\", \"\", \"\")",
+          "expr": "(max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})) or (label_replace(sum by (date) (app_daily{metric=\"ad_revenue_usd\"}), \"series\", \"전체\", \"\", \"\"))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2002,10 +1962,6 @@
         }
       ],
       "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
         {
           "id": "groupingToMatrix",
           "options": {
@@ -2302,19 +2258,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "1000 * max by (date, series) (app_daily{metric=\"ad_revenue_usd\"}) / (max by (date, series) (app_daily{metric=\"ad_impressions\"}) >= 20)",
-          "legendFormat": "",
-          "instant": true,
-          "range": false,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "refId": "B",
-          "expr": "label_replace(1000 * sum by (date) (app_daily{metric=\"ad_revenue_usd\"}) / (sum by (date) (app_daily{metric=\"ad_impressions\"}) >= 20), \"series\", \"전체\", \"\", \"\")",
+          "expr": "(1000 * max by (date, series) (app_daily{metric=\"ad_revenue_usd\"}) / (max by (date, series) (app_daily{metric=\"ad_impressions\"}) >= 20)) or (label_replace(1000 * sum by (date) (app_daily{metric=\"ad_revenue_usd\"}) / (sum by (date) (app_daily{metric=\"ad_impressions\"}) >= 20), \"series\", \"전체\", \"\", \"\"))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2322,10 +2266,6 @@
         }
       ],
       "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
         {
           "id": "groupingToMatrix",
           "options": {
