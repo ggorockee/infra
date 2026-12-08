@@ -505,7 +505,7 @@ go-scraper:
   image:
     repository: ggorockee/go-scraper
     pullPolicy: IfNotPresent
-    tag: "20261208-bda1f9a"
+    tag: "20261208-91e6fb0"
 
   imagePullSecrets: []
   nameOverride: ""
