@@ -560,6 +560,10 @@ go-scraper:
       PICKLY_ENABLED: "true"
       PICKLY_MAX_DETAIL_FETCH: "60"
       PICKLY_REQUEST_DELAY_MS: "2000"
+      # 체험단닷컴(chehumdan.com) 공개 페이지 직접 수집 (2026-12-08, inflexer 가 2026-04 이후 새 공고를 주지 않음). 중단 요청 시 "false"
+      CHEHUMDAN_ENABLED: "true"
+      CHEHUMDAN_MAX_DETAIL_FETCH: "400"
+      CHEHUMDAN_REQUEST_DELAY_MS: "2500"
 
   secret:
     enabled: true
@@ -606,6 +610,19 @@ go-scraper:
       # 피클리 체험단 (네이버 블로그, 약 30건). 목록 1번 + 새 공고만 상세
       - name: pickly
         schedule: "30 2 * * *"             # 매일 02:30 (리뷰노트 02:00 다음)
+        timeZone: "Asia/Seoul"
+        concurrencyPolicy: "Forbid"
+        startingDeadlineSeconds: 900
+        successfulJobsHistoryLimit: 1
+        failedJobsHistoryLimit: 3
+        backoffLimit: 1
+        ttlSecondsAfterFinished: 3600
+        keywords: []
+        restartPolicy: "Never"
+
+      # 체험단닷컴 (약 230건, 상세 2.5초 간격 → 약 10분). 목록에서 사라진 공고는 soft delete
+      - name: chehumdan
+        schedule: "45 2 * * *"             # 매일 02:45 (피클리 02:30 다음)
         timeZone: "Asia/Seoul"
         concurrencyPolicy: "Forbid"
         startingDeadlineSeconds: 900
