@@ -1,0 +1,75 @@
+{{- /* 관리자 콘솔 (Nuxt 정적 SPA + nginx). 이미지 태그가 비어 있으면(첫 CI 빌드 전) 만들지 않는다 */}}
+{{- if and .Values.admin.enabled .Values.admin.image.tag }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "yen-back.adminName" . }}
+  labels:
+    {{- include "yen-back.adminLabels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.admin.replicaCount }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      {{- include "yen-back.adminSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "yen-back.adminLabels" . | nindent 8 }}
+        app: "yen-back-admin"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: admin
+          image: "{{ .Values.admin.image.repository }}:{{ .Values.admin.image.tag }}"
+          imagePullPolicy: {{ .Values.admin.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: {{ .Values.admin.port }}
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.admin.resources | nindent 12 }}
+          volumeMounts:
+            # nginx 임시 파일·pid (루트 파일시스템은 읽기 전용)
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "yen-back.adminName" . }}
+  labels:
+    {{- include "yen-back.adminLabels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: {{ .Values.admin.port }}
+      targetPort: http
+      protocol: TCP
+  selector:
+    {{- include "yen-back.adminSelectorLabels" . | nindent 4 }}
+{{- end }}
