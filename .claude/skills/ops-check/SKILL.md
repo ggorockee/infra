@@ -1,6 +1,6 @@
 ---
 name: ops-check
-description: 개발자가 "점검해줘"(또는 "점검", "전체 점검", "점검해줘 1,4" 처럼 번호 지정)라고 하면 사용. Chrome에서 [1] Google Cloud 콘솔(woohalabs11) 비용 절감 점검, [2] Google Ads 점검, [3] AdMob 점검, [4] monitoring.ggorockee.com 점검과 kubectl 대조, [5] 관리자 화면(리뷰맵·라익찍스) 점검을 읽기 전용으로 하고 결과를 보고·기록한다.
+description: 개발자가 "점검해줘"(또는 "점검", "전체 점검", "점검해줘 1,4" 처럼 번호 지정)라고 하면 사용. Chrome에서 [1] Google Cloud 콘솔(woohalabs11) 비용 절감 점검, [2] Google Ads 점검, [3] AdMob 점검, [4] monitoring.ggorockee.com 점검과 kubectl 대조, [5] 관리자 화면(리뷰맵·라익찍스·돌려받엔) 점검을 읽기 전용으로 하고 결과를 보고·기록한다.
 ---
 
 # 운영 점검 ("점검해줘")
@@ -99,11 +99,14 @@ Chrome에서 Grafana(Google 로그인 세션 사용, 비밀번호 입력 금지)
 |------|------|------|
 | 리뷰맵 관리자 | https://admin.review-maps.com | `kubectl -n reviewmaps get deploy reviewmaps-admin` |
 | 라익찍스 관리자 | https://like-zzix-admin.woohalabs.com | `kubectl -n like-zzix get deploy like-zzix-admin` |
+| 돌려받엔 관리자 | https://yen-back-admin.woohalabs.com | `kubectl -n yen-back get deploy yen-back-admin` |
 
 - 로그인 상태 확인(Google 로그인, 안 돼 있으면 개발자에게 로그인 요청). 허용 목록 밖 계정이면 거부되는 게 정상.
 - 메뉴를 하나씩 열어 화면이 뜨는지, 콘솔 오류(`read_console_messages`, pattern `error|Error`), 네트워크 4xx·5xx(`read_network_requests`)가 있는지.
 - 리뷰맵: 대시보드 숫자, "여행 상세(요일)" 수집 상태와 세션 만료일(만료 3일 전이면 재로그인 필요 보고), 카테고리 매핑의 미매핑 개수, 최근 변경 기록.
 - 라익찍스: 프리셋 목록·갱신 시각, DB 연결 표시.
+- 돌려받엔: 환율 기준일·"오래됨" 표시, 최근 환율 수집 결과, Places 오늘 사용량. 세션이 서버 메모리라 서버 재시작 뒤에는 다시 로그인이 정상.
+- 휴대폰 폭에서도 메뉴(오른쪽 위 버튼)·주요 버튼이 가로 스크롤 없이 보이는지 한 화면 이상 확인 (창을 최소 폭으로 줄이면 sm 미만 배치가 나옴).
 - 화면 숫자를 Grafana(`reviewmaps-http-metrics` 관리자 행, `like-zzix`)와 대조.
 - 저장·삭제·다시 받기 같은 버튼은 누르지 않는다.
 
