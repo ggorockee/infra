@@ -965,6 +965,33 @@
       "targetBlank": false,
       "keepTime": false,
       "tooltip": "💴 돌려받엔 대시보드로 이동"
+    },
+    {
+      "title": "🛠 리뷰맵 관리자",
+      "type": "link",
+      "url": "https://admin.review-maps.com",
+      "icon": "external link",
+      "targetBlank": true,
+      "keepTime": false,
+      "tooltip": "🛠 리뷰맵 관리자 화면을 새 탭에서 엽니다 (Google 로그인)"
+    },
+    {
+      "title": "🛠 라익찍스 관리자",
+      "type": "link",
+      "url": "https://like-zzix-admin.woohalabs.com",
+      "icon": "external link",
+      "targetBlank": true,
+      "keepTime": false,
+      "tooltip": "🛠 라익찍스 관리자 화면을 새 탭에서 엽니다 (Google 로그인)"
+    },
+    {
+      "title": "🛠 돌려받엔 관리자",
+      "type": "link",
+      "url": "https://yen-back-admin.woohalabs.com",
+      "icon": "external link",
+      "targetBlank": true,
+      "keepTime": false,
+      "tooltip": "🛠 돌려받엔 관리자 화면을 새 탭에서 엽니다 (Google 로그인)"
     }
   ]
 }

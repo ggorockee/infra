@@ -28,9 +28,12 @@ env:
   # Google Places 일일 과금 호출 상한 (KST 자정 초기화). 넘으면 근처 지점 검색만 잠시 꺼짐
   # 160 x 31일 = 4,960회 < 월 무료 5,000회 (Text Search Pro). GCP 쿼터도 160/일로 이중 제한
   PLACES_DAILY_LIMIT: "160"
+  # 관리자 콘솔 주소 (CORS 허용 출처). ADMIN_EMAILS·GOOGLE_CLIENT_ID 는 Secret 에 있음
+  ADMIN_ORIGIN: "https://yen-back-admin.woohalabs.com"
   # 비워두면 메모리 저장소. Postgres를 쓰려면 secret에 DATABASE_URL을 추가하세요.
 # GCP Secret Manager → ExternalSecret → Secret (envFrom)
-# 시크릿 이름: prod-yen-back-credentials (JSON: KOREAEXIM_API_KEY, INTERNAL_TOKEN, GOOGLE_PLACES_API_KEY)
+# 시크릿 이름: prod-yen-back-credentials (JSON: KOREAEXIM_API_KEY, INTERNAL_TOKEN, GOOGLE_PLACES_API_KEY, GOOGLE_CLIENT_ID, ADMIN_EMAILS)
+# ADMIN_EMAILS(관리자 이메일 목록)·GOOGLE_CLIENT_ID(리뷰맵·라익찍스 관리자와 같은 OAuth 웹 클라이언트)는 공개 저장소에 두지 않으려고 Secret 에 보관 (2026-12-08 v4)
 externalSecret:
   enabled: true
   remoteKey: prod-yen-back-credentials
@@ -38,6 +41,8 @@ externalSecret:
     - KOREAEXIM_API_KEY
     - INTERNAL_TOKEN
     - GOOGLE_PLACES_API_KEY
+    - GOOGLE_CLIENT_ID
+    - ADMIN_EMAILS
 metrics:
   serviceMonitor:
     enabled: true # kube-prometheus-stack이 모든 네임스페이스 ServiceMonitor 수집
@@ -75,3 +80,24 @@ readinessProbe:
 nodeSelector: {}
 tolerations: []
 affinity: {}
+#########################################################################
+# 관리자 콘솔 (Nuxt 정적 SPA + nginx) — https://yen-back-admin.woohalabs.com (2026-12-08)
+# 소스: yen-back admin/ · API는 같은 서버의 /admin/v1 (Google 로그인 + ADMIN_EMAILS)
+# 서버에 DB가 없어 로그인 세션은 메모리에 있음 → 서버 재시작·배포 때 다시 로그인
+#########################################################################
+admin:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: ggorockee/yen-back-admin
+    pullPolicy: IfNotPresent
+    # CI(yen-back ci-admin.yml)가 main 머지 시 갱신합니다. 비어 있으면 배포하지 않음
+    tag: ""
+  port: 8080
+  resources:
+    requests:
+      cpu: 5m
+      memory: 16Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi

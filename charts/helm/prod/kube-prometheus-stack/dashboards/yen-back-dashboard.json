@@ -97,6 +97,33 @@
       "targetBlank": false,
       "keepTime": false,
       "tooltip": "📷 라익찍스 대시보드로 이동"
+    },
+    {
+      "title": "🛠 리뷰맵 관리자",
+      "type": "link",
+      "url": "https://admin.review-maps.com",
+      "icon": "external link",
+      "targetBlank": true,
+      "keepTime": false,
+      "tooltip": "🛠 리뷰맵 관리자 화면을 새 탭에서 엽니다 (Google 로그인)"
+    },
+    {
+      "title": "🛠 라익찍스 관리자",
+      "type": "link",
+      "url": "https://like-zzix-admin.woohalabs.com",
+      "icon": "external link",
+      "targetBlank": true,
+      "keepTime": false,
+      "tooltip": "🛠 라익찍스 관리자 화면을 새 탭에서 엽니다 (Google 로그인)"
+    },
+    {
+      "title": "🛠 돌려받엔 관리자",
+      "type": "link",
+      "url": "https://yen-back-admin.woohalabs.com",
+      "icon": "external link",
+      "targetBlank": true,
+      "keepTime": false,
+      "tooltip": "🛠 돌려받엔 관리자 화면을 새 탭에서 엽니다 (Google 로그인)"
     }
   ],
   "liveNow": false,
@@ -120,7 +147,7 @@
           },
           "id": 1,
           "options": {
-            "content": "### 돌려받엔 API 서버 (yen-back)\n\n앱이 호출하는 Go API 서버의 상태, 환율 수집, 앱 사용 현황입니다. 서버 Pod의 /metrics(9090 포트, 외부 비공개)를 30초마다 수집합니다.\n\n| 차트 | 🟢 정상 | 🟡 경고 | 🔴 알람 |\n|---|---|---|---|\n| 서버 상태 | UP | - | DOWN 5분 (YenBackServerDown) |\n| 환율 경과일 | 0~3일 | 4일 초과 1시간 (YenBackRatesStale, 연휴엔 정상) | 환율 없음 30분 (YenBackNoRates) |\n| 마지막 수집 성공 | 30분 이내 | 1시간 이상 | 3시간 연속 실패 (YenBackCollectorFailing) |\n| 5xx 오류율 | 1% 미만 | - | 5% 초과 10분 (YenBackHighErrorRate) |\n| P95 응답 시간 | 0.1초 미만 | 1초 초과 15분 (YenBackSlow) | - |\n| 거부된 활동 이벤트 | 0 | 지속 발생 30분 (YenBackEventsRejected) | - |\n\n- 수집은 서버 안에서 30분마다 실행됩니다. 수출입은행은 영업일 11시 전후 고시하므로 주말·공휴일·오전에는 '새 데이터 없음(empty)'이 정상입니다.\n- 앱 활동 이벤트는 개인 식별 정보 없이 이벤트 이름과 횟수만 집계합니다.",
+            "content": "### 돌려받엔 API 서버 (yen-back)\n\n앱이 호출하는 Go API 서버의 상태, 환율 수집, 앱 사용 현황입니다. 서버 Pod의 /metrics(9090 포트, 외부 비공개)를 30초마다 수집합니다.\n\n| 차트 | 🟢 정상 | 🟡 경고 | 🔴 알람 |\n|---|---|---|---|\n| 서버 상태 | UP | - | DOWN 5분 (YenBackServerDown) |\n| 환율 경과일 | 0~3일 | 4일 초과 1시간 (YenBackRatesStale, 연휴엔 정상) | 환율 없음 30분 (YenBackNoRates) |\n| 마지막 수집 성공 | 30분 이내 | 1시간 이상 | 3시간 연속 실패 (YenBackCollectorFailing) |\n| 5xx 오류율 | 1% 미만 | - | 5% 초과 10분 (YenBackHighErrorRate) |\n| P95 응답 시간 | 0.1초 미만 | 1초 초과 15분 (YenBackSlow) | - |\n| 거부된 활동 이벤트 | 0 | 지속 발생 30분 (YenBackEventsRejected) | - |\n| 관리자 로그인 실패·거부 | 0회 | 10분 10회 초과 (YenBackAdminLoginFailures), 허용 목록 밖 계정 시도는 INFO (YenBackAdminUnauthorizedLogin) | - |\n\n- 수집은 서버 안에서 30분마다 실행됩니다. 수출입은행은 영업일 11시 전후 고시하므로 주말·공휴일·오전에는 '새 데이터 없음(empty)'이 정상입니다.\n- 관리자 콘솔 https://yen-back-admin.woohalabs.com (2026-12-08): Google 로그인 + ADMIN_EMAILS. 세션이 서버 메모리에 있어 서버 재시작·배포 뒤에는 다시 로그인합니다.\n- 앱 활동 이벤트는 개인 식별 정보 없이 이벤트 이름과 횟수만 집계합니다.",
             "mode": "markdown"
           },
           "title": "이 대시보드 보는 법",
@@ -1327,12 +1354,189 @@
       "type": "timeseries"
     },
     {
-      "collapsed": true,
+      "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
         "y": 48
+      },
+      "id": 40,
+      "panels": [],
+      "title": "🛠 관리자 콘솔 (https://yen-back-admin.woohalabs.com)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 관리자 콘솔 Google 로그인 시도 결과(10분 단위 횟수). success=성공, invalid_token=Google 토큰 검증 실패, not_allowed=허용 목록(ADMIN_EMAILS) 밖 계정, rate_limited=1분 5회 초과.\n\n[보는 법] 평소에는 관리자가 들어갈 때만 success가 조금 보입니다. success가 아닌 막대가 늘면 무단 시도이거나 OAuth 설정(승인된 JavaScript 원본·리디렉션 URI, GOOGLE_CLIENT_ID) 문제입니다.\n\n[범위] 🟢 실패 0회 / 🟡 10분 10회 초과 → YenBackAdminLoginFailures (WARN), not_allowed 1회 이상 → YenBackAdminUnauthorizedLogin (INFO)",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            }
+          },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "success"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "not_allowed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "invalid_token"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 49
+      },
+      "id": 41,
+      "interval": "10m",
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (result) (increase(yenback_admin_logins_total[10m])) > 0",
+          "legendFormat": "{{result}}",
+          "refId": "A"
+        }
+      ],
+      "title": "관리자 로그인 결과 (10분당)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 관리자 콘솔에서 누른 작업 수(collect = 환율 지금 수집). 서버가 재시작되면 0부터 다시 셉니다.\n\n[보는 법] 누가 언제 눌렀는지는 서버 로그 'admin action'(이메일 포함)에서 봅니다.\n\n[범위] 알림 없음 (참고용)",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "showPoints": "never"
+          },
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 49
+      },
+      "id": 42,
+      "interval": "10m",
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (action) (increase(yenback_admin_actions_total[10m])) > 0",
+          "legendFormat": "{{action}}",
+          "refId": "A"
+        }
+      ],
+      "title": "관리자 작업 (10분당)",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 58
       },
       "id": 28,
       "panels": [
@@ -1362,7 +1566,7 @@
             "h": 7,
             "w": 8,
             "x": 0,
-            "y": 49
+            "y": 59
           },
           "id": 25,
           "options": {
@@ -1419,7 +1623,7 @@
             "h": 7,
             "w": 8,
             "x": 8,
-            "y": 49
+            "y": 59
           },
           "id": 26,
           "options": {
@@ -1476,7 +1680,7 @@
             "h": 7,
             "w": 8,
             "x": 16,
-            "y": 49
+            "y": 59
           },
           "id": 27,
           "options": {

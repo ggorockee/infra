@@ -245,6 +245,18 @@ virtualServices:
               host: like-zzix-admin
               port: 8080
 
+  # 돌려받엔 관리자 콘솔 (Nuxt 정적 SPA, Google 로그인 + 관리자 이메일 허용 목록은 API 서버가 검사)
+  - name: yen-back-admin-vs
+    namespace: yen-back
+    enabled: true
+    hosts:
+      - "yen-back-admin.woohalabs.com"
+    http:
+      - route:
+          - destination:
+              host: yen-back-admin
+              port: 8080
+
   # Ojeomneo Web (Next.js)
   - name: ojeomneo-web-vs
     namespace: ojeomneo
