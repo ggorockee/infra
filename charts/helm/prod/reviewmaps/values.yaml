@@ -772,7 +772,7 @@ web:
   image:
     repository: ggorockee/reviewmaps-web
     pullPolicy: IfNotPresent
-    tag: "20261115-a5f8736"
+    tag: "20261208-8fa3708"
 
   imagePullSecrets: []
   nameOverride: ""
