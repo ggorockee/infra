@@ -1235,14 +1235,14 @@
         "orientation": "vertical",
         "justifyMode": "auto",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
+          "titleSize": 16,
+          "valueSize": 36
         }
       },
       "gridPos": {
         "x": 0,
         "y": 22,
-        "w": 8,
+        "w": 6,
         "h": 6
       }
     },
@@ -1265,7 +1265,7 @@
           "instant": true,
           "range": false,
           "format": "time_series",
-          "legendFormat": "{{app}} · ~{{end}}",
+          "legendFormat": "{{app}} ~{{end}}",
           "expr": "sum by (app) (app_admob_earnings_usd{window=\"all\"}) * on() group_left(start, end) app_admob_period_info{window=\"all\"}"
         },
         {
@@ -1277,7 +1277,7 @@
           "instant": true,
           "range": false,
           "format": "time_series",
-          "legendFormat": "전체 · ~{{end}}",
+          "legendFormat": "전체 ~{{end}}",
           "expr": "sum(app_admob_earnings_usd{window=\"all\"}) * on() group_left(start, end) app_admob_period_info{window=\"all\"}"
         }
       ],
@@ -1317,12 +1317,12 @@
         "orientation": "vertical",
         "justifyMode": "auto",
         "text": {
-          "titleSize": 22,
-          "valueSize": 40
+          "titleSize": 16,
+          "valueSize": 36
         }
       },
       "gridPos": {
-        "x": 8,
+        "x": 6,
         "y": 22,
         "w": 8,
         "h": 6
@@ -1432,7 +1432,8 @@
           "decimals": 2,
           "noValue": "-",
           "custom": {
-            "align": "auto"
+            "align": "auto",
+            "minWidth": 70
           }
         },
         "overrides": [
@@ -1527,9 +1528,9 @@
         "cellHeight": "md"
       },
       "gridPos": {
-        "x": 16,
+        "x": 14,
         "y": 22,
-        "w": 8,
+        "w": 10,
         "h": 6
       }
     },
