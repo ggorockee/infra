@@ -345,6 +345,10 @@ class AdmobTest(unittest.TestCase):
         self.assertEqual(exporter.admob_dates("7d", today), {
             "startDate": {"year": 2026, "month": 11, "day": 26}, "endDate": {"year": 2026, "month": 12, "day": 2}})
         self.assertEqual(exporter.admob_dates("prev7d", today)["endDate"], {"year": 2026, "month": 11, "day": 25})
+        self.assertEqual(exporter.admob_dates("today", today), {
+            "startDate": {"year": 2026, "month": 12, "day": 3}, "endDate": {"year": 2026, "month": 12, "day": 3}})
+        self.assertEqual(exporter.admob_dates("all", today)["startDate"], {"year": 2025, "month": 1, "day": 1})
+        self.assertEqual(exporter.admob_dates("all", today)["endDate"], {"year": 2026, "month": 12, "day": 3})
 
     def test_rows_to_samples(self):
         rows = [{

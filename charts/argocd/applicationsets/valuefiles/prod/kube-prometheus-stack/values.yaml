@@ -441,13 +441,13 @@ additionalPrometheusRulesMap:
           # 갱신 절차: reviewmaps 레포 claudedocs/2-수집기/2.1-리뷰노트-여행-상세-수집.md "세션 갱신"
           - alert: ReviewnoteSessionExpiringSoon
             expr: |
-              (reviewmaps_scraper_detail_session_expiry_timestamp_seconds{job="reviewmaps_scraper"} - time()) < 3 * 86400
+              (reviewmaps_scraper_detail_session_expiry_timestamp_seconds{job="reviewmaps_scraper"} - time()) / 86400 < 3
               and (reviewmaps_scraper_detail_session_expiry_timestamp_seconds{job="reviewmaps_scraper"} - time()) > 0
             for: 5m
             labels:
               severity: warning
             annotations:
-              summary: "⚠️ 리뷰노트 로그인 세션 {{ $value | humanizeDuration }} 뒤 만료 — 다시 로그인해 갱신하세요"
+              summary: '⚠️ 리뷰노트 로그인 세션 {{ printf "%.1f" $value }}일 뒤 만료 — 다시 로그인해 갱신하세요'
               description: "리뷰노트 상세(여행 이용 요일) 수집용 세션 쿠키가 3일 안에 만료됩니다. 수집 전용 계정으로 selenium-scraper login → session 명령으로 새 쿠키를 받아 GSM prod-reviewmaps-reviewnote-session 새 버전으로 등록하세요. 만료되면 새 여행 캠페인의 요일 정보가 들어오지 않습니다 (기존 값·목록 수집은 유지)."
           - alert: ReviewnoteSessionExpired
             expr: |

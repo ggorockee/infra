@@ -106,7 +106,8 @@ HELP = {
     "app_admob_matched": "AdMob 매칭된 요청 수",
     "app_admob_impressions": "AdMob 노출 수",
     "app_admob_clicks": "AdMob 클릭 수",
-    "app_admob_earnings_usd": "AdMob 예상 수입 (USD)",
+    "app_admob_earnings_usd": "AdMob 예상 수입 (USD). window: 1d·7d·prev7d·28d(어제까지), today(오늘, 집계 중), all(AdMob 기록 전체 누적)",
+    "app_admob_period_info": "AdMob 기간 window의 실제 날짜 (start·end 라벨, 값은 항상 1). 대시보드 이름에 날짜를 붙일 때 쓴다",
     "app_metrics_collect_ok": "마지막 수집 성공 여부",
     "app_metrics_last_success_timestamp_seconds": "마지막 수집 성공 시각",
 }
@@ -969,14 +970,26 @@ class UserToken:
 USER_TOKEN = UserToken(os.environ.get("ADMOB_OAUTH_PATH", ""))
 
 
-def admob_dates(window, today):
-    """AdMob 보고서 기간. 오늘은 집계 중이라 어제까지만 본다."""
-    start, end = {"1d": (1, 1), "7d": (7, 1), "prev7d": (14, 8), "28d": (28, 1)}[window]
+# AdMob 보고서 기간. 보고 시간대는 계정 설정 Asia/Seoul(2026-12-08 API로 확인)이라 한국 날짜와 같다.
+# GA4와 맞춘 window(1d·7d·prev7d·28d)는 어제까지, today는 오늘(집계 중), all은 기록 전체 누적.
+ADMOB_WINDOWS = ("1d", "7d", "prev7d", "28d", "today", "all")
+# 누적 시작일. 첫 수입은 2025-11, 이보다 앞서면 빈 기간일 뿐 값은 같다.
+ADMOB_ALL_START = date(2025, 1, 1)
 
-    def part(days):
-        day = today - timedelta(days=days)
+
+def admob_period(window, today):
+    """window → (시작일, 끝일)"""
+    if window == "all":
+        return ADMOB_ALL_START, today
+    start, end = {"1d": (1, 1), "7d": (7, 1), "prev7d": (14, 8), "28d": (28, 1), "today": (0, 0)}[window]
+    return today - timedelta(days=start), today - timedelta(days=end)
+
+
+def admob_dates(window, today):
+    def part(day):
         return {"year": day.year, "month": day.month, "day": day.day}
 
+    start, end = admob_period(window, today)
     return {"startDate": part(start), "endDate": part(end)}
 
 
@@ -1018,7 +1031,9 @@ def collect_admob(account):
             out.append(("app_admob_approval", {"app": app[0], "platform": app[1]}, APPROVAL.get(state, 0)))
 
     today = datetime.now(KST).date()
-    for window in WINDOWS:
+    for window in ADMOB_WINDOWS:
+        start, end = admob_period(window, today)
+        out.append(("app_admob_period_info", {"window": window, "start": start.isoformat(), "end": end.isoformat()}, 1))
         spec = {
             "dateRange": admob_dates(window, today),
             "dimensions": ["APP", "AD_UNIT"],

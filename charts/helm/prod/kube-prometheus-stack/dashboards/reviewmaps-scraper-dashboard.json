@@ -397,8 +397,8 @@
     },
     {
       "type": "stat",
-      "title": "세션 만료까지",
-      "description": "[무엇] 리뷰노트 상세(로그인 필요) 수집용 세션 쿠키가 만료될 때까지 남은 시간입니다. 쿠키는 약 15일짜리라 사람이 다시 로그인해 갱신해야 합니다.\n\n[보는 법] 3일 아래로 내려가면 갱신하세요 (selenium-scraper login → session → GSM prod-reviewmaps-reviewnote-session 새 버전). 값이 없으면 만료일을 모르는 상태입니다.\n\n[범위] 🟢 3일 이상 / 🟠 3일 미만 → [WARN] 메일 / 🔴 만료 → [ERROR] 메일 / 값 없음 1시간 → [ERROR] 메일",
+      "title": "세션 만료까지 (일)",
+      "description": "[무엇] 리뷰노트 상세(로그인 필요) 수집용 세션 쿠키가 만료될 때까지 남은 일수입니다 (소수 첫째 자리, 0.5일 = 12시간). 0 아래(음수)면 이미 만료. 쿠키는 약 15일짜리라 사람이 다시 로그인해 갱신해야 합니다.\n\n[보는 법] 3.0일 아래로 내려가면 갱신하세요 (selenium-scraper login → session → GSM prod-reviewmaps-reviewnote-session 새 버전). 값이 없으면 만료일을 모르는 상태입니다.\n\n[범위] 🟢 3일 이상 / 🟠 3일 미만 → [WARN] 메일 / 🔴 만료 → [ERROR] 메일 / 값 없음 1시간 → [ERROR] 메일",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -413,13 +413,13 @@
           "instant": true,
           "range": false,
           "format": "time_series",
-          "legendFormat": "남은 시간",
-          "expr": "reviewmaps_scraper_detail_session_expiry_timestamp_seconds{job=\"reviewmaps_scraper\", scraper=\"reviewnote-detail\"} - time()"
+          "legendFormat": "남은 일수",
+          "expr": "(reviewmaps_scraper_detail_session_expiry_timestamp_seconds{job=\"reviewmaps_scraper\", scraper=\"reviewnote-detail\"} - time()) / 86400"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "dtdurations",
+          "unit": "suffix:일",
           "noValue": "만료일 정보 없음",
           "color": {
             "mode": "thresholds"
@@ -433,16 +433,16 @@
               },
               {
                 "color": "orange",
-                "value": 1
+                "value": 0
               },
               {
                 "color": "green",
-                "value": 259200
+                "value": 3
               }
             ]
           },
           "mappings": [],
-          "decimals": 0
+          "decimals": 1
         },
         "overrides": []
       },
