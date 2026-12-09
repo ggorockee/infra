@@ -1075,15 +1075,19 @@ additionalPrometheusRulesMap:
               summary: 'ℹ️ 어제 하루 Google Ads 광고비 {{ printf "%.0f" $value }}원 (누적 아님, 부가세 별도)'
               description: "GA4 집계 기준입니다. 캠페인별 하루치·누적·추이는 https://monitoring.ggorockee.com/d/ads-cost (광고비 관리), 잔액·결제는 Google Ads 결제 화면에서 확인하세요."
           - alert: AdsSpendWithoutInstalls
+            # 판정은 달러($3)로 하고, 메일 금액만 원화로 바꾼다 (환율: 돌려받엔 서버의 수출입은행 USD 매매기준율).
+            # 환율 지표가 없어도 알림은 울리고 금액만 NaN으로 보인다 (곱하기는 판정 뒤).
             expr: |
-              app_ads_cost{window="7d", campaign="전체"} > 3
-              and on (app) app_ads_new_users{window="7d"} == 0
+              (
+                app_ads_cost{window="7d", campaign="전체"} > 3
+                and on (app) app_ads_new_users{window="7d"} == 0
+              ) * scalar(max(yenback_exchange_rate_krw{currency="USD"}) or max(last_over_time(yenback_exchange_rate_krw{currency="USD"}[7d])))
             for: 6h
             labels:
               severity: warning
             annotations:
-              summary: "⚠️ {{ $labels.app }} Google Ads 7일 비용 ${{ $value | humanize }}인데 설치 0"
-              description: "광고비가 나가는데 광고로 들어온 신규 사용자가 없습니다. 설치 전환 연결(first_open)과 캠페인 대상을 확인하고 필요하면 중지하세요. 정상: 신규 1명당 $1 이하."
+              summary: '⚠️ {{ $labels.app }} Google Ads 7일 비용 약 {{ printf "%.0f" $value }}원인데 설치 0'
+              description: "광고비가 나가는데 광고로 들어온 신규 사용자가 없습니다. 설치 전환 연결(first_open)과 캠페인 대상을 확인하고 필요하면 중지하세요. 기준: 7일 $3(약 4,000원) 초과. 정상: 신규 1명당 약 1,300원 이하."
 
 
   #########################################################################
