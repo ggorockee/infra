@@ -189,7 +189,7 @@
           },
           "options": {
             "mode": "markdown",
-            "content": "### 세 앱(리뷰맵·돌려받엔·라익찍스)의 사용자, 품질, 광고 수입, 광고비, 버전, 스토어 상태\n\n**모니터링되지 않는 것은 관리할 수 없다.** 위에서 아래로 '지금 문제 → 광고비 요약 → 광고 수입(오늘·누적) → 📈 수입 인사이트(날짜별·앱별 차트) → 최근 7일 요약 → 광고 → 유입 → 버전 → 추이' 순서로 봅니다.\n\n**광고비 읽기:** 📅 파란색은 그날 **하루치**, Σ 보라색은 여러 날을 **더한 누적**입니다. 판정·추이·캠페인·단가는 [💰 광고비 관리](/d/ads-cost) 대시보드에서 봅니다.\n\n| 차트 | 🟢 정상 | 🟡 경고 | 🔴 조치 | 알림 (등급) | 조치 방법 |\n|---|---|---|---|---|---|\n| 스토어 공개 | 공개 | 공개됐는데 목록 미갱신 | 공개여야 하는데 안 보임 30분 | AppStoreListingMissing (CRITICAL) | 스토어 콘솔의 정책 위반·판매 중지 확인 |\n| 강제 업데이트 최소 버전 | 스토어 버전 이하 | - | 스토어 버전보다 높음 10분 | AppForceUpdateLockout (CRITICAL) | Remote Config min_version을 즉시 내림 |\n| app-ads.txt | 정상 | - | 이상 1시간 | AppAdsTxtInvalid (ERROR) | 서버 응답·Content-Type·게시자 줄 확인 |\n| 캠페인 하루 광고비 ÷ 예산 | 150% 이하 | 150% 초과 | 220% 초과 | AdsCostOverBudget (WARN) / AdsCostOverDailyLimit (CRITICAL) | Google Ads에서 직접 일시중지(자동 중지 없음), 예산·변경 내역 확인 |\n| 예산 밖 비용 | 없음 | - | 예산 목록에 없는 캠페인·월 상한 초과 | AdsCostUnbudgetedCampaign / AdsCostOverMonthlyLimit (CRITICAL) | Google Ads에서 바로 일시중지 |\n| 광고비 수집 | 30분 이내 | 30분 초과 | 1시간 초과·예산 기준 없음 | AdsCostCollectFailing / AdsBudgetNotConfigured (ERROR), AdsCostZeroWithBudget (WARN) | 결제 화면에서 직접 확인, 수집기 로그 |\n| 광고비 발생 | - | - | - | AdsCostIncurred (INFO, 어제 비용 발생) | 금액 확인 |\n| AdMob 앱 승인 | 준비됨 | 공개 앱이 준비됨이 아닌 상태 24시간 | 준비됨에서 벗어남 1시간 | AdmobNotApproved (WARN) / AdmobApprovalLost (ERROR) | AdMob 앱 목록의 앱 인증·스토어 연결, 정책 센터 |\n| AdMob 매칭률 (7일) | 80% 이상 | 50~80% | 50% 미만 | AdmobMatchRateLow (WARN) | 차단 설정, 하한 단가, 정책 센터 |\n| 어제 광고 노출 | 1회 이상 | - | 사용자 5명 이상인데 0회 | AdImpressionsZero (ERROR) | AdMob 앱 승인, 정책 센터, 광고 스위치 확인 |\n| 비정상 종료 없는 사용자 (7일) | 95% 이상 (목표 99%) | 85~95% | 85% 미만 | AppCrashFreeLow (WARN) / AppCrashFreeCritical (ERROR) | Crashlytics 상위 문제 수정, 핫픽스 |\n| 앱 오프닝 광고 표시율 (7일) | 60% 이상 | 40~60% | 40% 미만 | AppOpenAdShowRateLow (WARN) | 로드 시점과 표시 조건 확인 |\n| 광고 수입 (이전 7일 대비) | 80% 이상 | 50~80% | 50% 미만 | AdRevenueDropped (WARN) | 사용자 감소인지 1인당 수입 감소인지 구분 |\n| Google Ads 비용 대비 설치 | 신규 1명당 $1 이하 | $1~2 | $2 초과, 또는 $3 넘게 쓰고 설치 0 | AdsSpendWithoutInstalls (WARN) | 전환 연결·대상 확인, 필요하면 중지 |\n| 최근 7일 신규 사용자 | 35명 이상 | 7~35명 | 7명 미만 | 없음 (대시보드만) | 광고·스토어 문구·블로그 유입 점검 |\n| 세션당 광고 수입 (7일) | $0.010 이상 | $0.005~0.010 | $0.005 미만 | 없음 (대시보드만) | 광고 단위별 eCPM·노출 수 확인 |\n| 구버전 사용자 비율 (7일) | 10% 미만 | 10~30% | 30% 초과 7일 | AppOutdatedUsersHigh (WARN) | 선택 업데이트 안내 확인, 필요 시 min_version |\n| Remote Config 선택 업데이트 기준 | 스토어 버전 이상 | 하루 넘게 낮음 | - | AppRemoteConfigLatestBehind (INFO) | latest_version을 올림 |\n| Remote Config 변경 | - | - | - | AppRemoteConfigChanged (INFO) | 의도한 변경인지 확인 |\n| 지표 수집 | 최근 성공 | GA4 4시간, 그 밖 1시간 초과 | 수집기 중단 10분 | AppMetricsCollectStale (WARN) / AppMetricsExporterDown (ERROR) | app-metrics-exporter 로그, 권한 확인 |\n| 신규 사용자 잔존율 (1일·7일째) | 1일 20%↑ · 7일 10%↑ | 1일 10~20% · 7일 5~10% | 1일 10%↓ · 7일 5%↓ | 없음 (대시보드만) | 광고 유입(ads)이 낮으면 광고비 증액 보류, 첫 화면·온보딩 개선 |\n\n- 앱·광고 경고(WARN·ERROR)는 하루 1통으로 묶어 메일을 보냅니다. CRITICAL은 즉시 보냅니다.\n- 원인을 이미 아는 알림은 '발생 중 알림 목록'의 '알려진 원인'에 설명이 붙습니다.\n- 등급: CRITICAL 서비스 중단(즉시), ERROR 기능 실패(당일 조치), WARN 정상 범위 벗어남(추이 확인), INFO 참고.\n- **GA4는 하루 단위로 집계되고 최대 48시간 동안 값이 바뀔 수 있습니다.** 그래서 '어제까지'의 값만 씁니다.\n- 사용자가 적어 비율이 크게 흔들립니다. 알림은 최소 건수 조건을 함께 봅니다.\n- AdMob 정책 센터와 지급 정보는 API가 없어 콘솔에서 확인해야 합니다. AdMob 패널이 '토큰 설정 필요'면 scripts/admob-oauth-setup.py를 실행합니다.\n- 라익찍스는 App Store 심사 통과 뒤 GA4를 연결합니다. 그 전에는 자체 서버 이벤트만 봅니다.\n\n**💵 광고 수입 (오늘·누적, 2026-12-08 추가)**: 📅 오늘(파랑)은 한국 시간 0시~지금 AdMob 예상 수입(집계 중, 몇 시간 늦음), Σ 누적(보라)은 AdMob 기록 전체 합계. 앱별 + 전체. **전체 = 이 대시보드의 세 앱 합계**이고 중지한 오점너 수입은 넣지 않습니다(2026-12-08 결정) → AdMob 콘솔 계정 합계보다 조금 적을 수 있습니다. 알림 없음(참고용)."
+            "content": "### 세 앱(리뷰맵·돌려받엔·라익찍스)의 사용자, 품질, 광고 수입, 광고비, 버전, 스토어 상태\n\n**모니터링되지 않는 것은 관리할 수 없다.** 위에서 아래로 '지금 문제 → 광고비 요약 → 광고 수입(오늘·누적) → 📈 수입 인사이트(날짜별·앱별 차트) → 최근 7일 요약 → 광고 → 유입 → 버전 → 추이' 순서로 봅니다.\n\n**광고비 읽기:** 📅 파란색은 그날 **하루치**, Σ 보라색은 여러 날을 **더한 누적**입니다. 판정·추이·캠페인·단가는 [💰 광고비 관리](/d/ads-cost) 대시보드에서 봅니다.\n\n| 차트 | 🟢 정상 | 🟡 경고 | 🔴 조치 | 알림 (등급) | 조치 방법 |\n|---|---|---|---|---|---|\n| 스토어 공개 | 공개 | 공개됐는데 목록 미갱신 | 공개여야 하는데 안 보임 30분 | AppStoreListingMissing (CRITICAL) | 스토어 콘솔의 정책 위반·판매 중지 확인 |\n| 강제 업데이트 최소 버전 | 스토어 버전 이하 | - | 스토어 버전보다 높음 10분 | AppForceUpdateLockout (CRITICAL) | Remote Config min_version을 즉시 내림 |\n| app-ads.txt | 정상 | - | 이상 1시간 | AppAdsTxtInvalid (ERROR) | 서버 응답·Content-Type·게시자 줄 확인 |\n| 캠페인 하루 광고비 ÷ 예산 | 150% 이하 | 150% 초과 | 220% 초과 | AdsCostOverBudget (WARN) / AdsCostOverDailyLimit (CRITICAL) | Google Ads에서 직접 일시중지(자동 중지 없음), 예산·변경 내역 확인 |\n| 예산 밖 비용 | 없음 | - | 예산 목록에 없는 캠페인·월 상한 초과 | AdsCostUnbudgetedCampaign / AdsCostOverMonthlyLimit (CRITICAL) | Google Ads에서 바로 일시중지 |\n| 광고비 수집 | 30분 이내 | 30분 초과 | 1시간 초과·예산 기준 없음 | AdsCostCollectFailing / AdsBudgetNotConfigured (ERROR), AdsCostZeroWithBudget (WARN) | 결제 화면에서 직접 확인, 수집기 로그 |\n| 광고비 발생 | - | - | - | AdsCostIncurred (INFO, 어제 비용 발생) | 금액 확인 |\n| AdMob 앱 승인 | 준비됨 | 공개 앱이 준비됨이 아닌 상태 24시간 | 준비됨에서 벗어남 1시간 | AdmobNotApproved (WARN) / AdmobApprovalLost (ERROR) | AdMob 앱 목록의 앱 인증·스토어 연결, 정책 센터 |\n| AdMob 매칭률 (7일) | 80% 이상 | 50~80% | 50% 미만 | AdmobMatchRateLow (WARN) | 차단 설정, 하한 단가, 정책 센터 |\n| 어제 광고 노출 | 1회 이상 | - | 사용자 5명 이상인데 0회 | AdImpressionsZero (ERROR) | AdMob 앱 승인, 정책 센터, 광고 스위치 확인 |\n| 비정상 종료 없는 사용자 (7일) | 95% 이상 (목표 99%) | 85~95% | 85% 미만 | AppCrashFreeLow (WARN) / AppCrashFreeCritical (ERROR) | Crashlytics 상위 문제 수정, 핫픽스 |\n| 앱 오프닝 광고 표시율 (7일) | 60% 이상 | 40~60% | 40% 미만 | AppOpenAdShowRateLow (WARN) | 로드 시점과 표시 조건 확인 |\n| 광고 수입 (이전 7일 대비) | 80% 이상 | 50~80% | 50% 미만 | AdRevenueDropped (WARN) | 사용자 감소인지 1인당 수입 감소인지 구분 |\n| Google Ads 비용 대비 설치 | 신규 1명당 1,300원 이하 | 1,300~2,600원 | 2,600원 초과, 또는 약 4,000원($3) 넘게 쓰고 설치 0 | AdsSpendWithoutInstalls (WARN) | 전환 연결·대상 확인, 필요하면 중지 |\n| 최근 7일 신규 사용자 | 35명 이상 | 7~35명 | 7명 미만 | 없음 (대시보드만) | 광고·스토어 문구·블로그 유입 점검 |\n| 세션당 광고 수입 (7일) | 13원 이상 | 6.5~13원 | 6.5원 미만 | 없음 (대시보드만) | 광고 단위별 eCPM·노출 수 확인 |\n| 구버전 사용자 비율 (7일) | 10% 미만 | 10~30% | 30% 초과 7일 | AppOutdatedUsersHigh (WARN) | 선택 업데이트 안내 확인, 필요 시 min_version |\n| Remote Config 선택 업데이트 기준 | 스토어 버전 이상 | 하루 넘게 낮음 | - | AppRemoteConfigLatestBehind (INFO) | latest_version을 올림 |\n| Remote Config 변경 | - | - | - | AppRemoteConfigChanged (INFO) | 의도한 변경인지 확인 |\n| 지표 수집 | 최근 성공 | GA4 4시간, 그 밖 1시간 초과 | 수집기 중단 10분 | AppMetricsCollectStale (WARN) / AppMetricsExporterDown (ERROR) | app-metrics-exporter 로그, 권한 확인 |\n| 신규 사용자 잔존율 (1일·7일째) | 1일 20%↑ · 7일 10%↑ | 1일 10~20% · 7일 5~10% | 1일 10%↓ · 7일 5%↓ | 없음 (대시보드만) | 광고 유입(ads)이 낮으면 광고비 증액 보류, 첫 화면·온보딩 개선 |\n\n- 앱·광고 경고(WARN·ERROR)는 하루 1통으로 묶어 메일을 보냅니다. CRITICAL은 즉시 보냅니다.\n- 원인을 이미 아는 알림은 '발생 중 알림 목록'의 '알려진 원인'에 설명이 붙습니다.\n- 등급: CRITICAL 서비스 중단(즉시), ERROR 기능 실패(당일 조치), WARN 정상 범위 벗어남(추이 확인), INFO 참고.\n- **GA4는 하루 단위로 집계되고 최대 48시간 동안 값이 바뀔 수 있습니다.** 그래서 '어제까지'의 값만 씁니다.\n- 사용자가 적어 비율이 크게 흔들립니다. 알림은 최소 건수 조건을 함께 봅니다.\n- AdMob 정책 센터와 지급 정보는 API가 없어 콘솔에서 확인해야 합니다. AdMob 패널이 '토큰 설정 필요'면 scripts/admob-oauth-setup.py를 실행합니다.\n- 라익찍스는 App Store 심사 통과 뒤 GA4를 연결합니다. 그 전에는 자체 서버 이벤트만 봅니다.\n\n**💵 광고 수입 (오늘·누적, 2026-12-08 추가)**: 📅 오늘(파랑)은 한국 시간 0시~지금 AdMob 예상 수입(집계 중, 몇 시간 늦음), Σ 누적(보라)은 AdMob 기록 전체 합계. 앱별 + 전체. **전체 = 이 대시보드의 세 앱 합계**이고 중지한 오점너 수입은 넣지 않습니다(2026-12-08 결정) → AdMob 콘솔 계정 합계보다 조금 적을 수 있습니다. 알림 없음(참고용)."
           }
         }
       ]
@@ -1198,7 +1198,7 @@
       "type": "stat",
       "id": 63,
       "title": "📅 하루치 · 오늘 광고 수입 (한국 시간 0시~지금, 집계 중)",
-      "description": "[무엇] 오늘(한국 시간 0시부터 지금까지) AdMob 예상 수입입니다. 앱별(안드로이드+iOS 합) 칸과 '전체' 칸이 있고, 이름 뒤 날짜가 오늘 날짜입니다. 수집기가 10분마다 AdMob API로 가져옵니다.\n\n[보는 법] 하루치(파랑)입니다. 하루 동안 계속 늘어나고 AdMob 집계가 몇 시간 늦어 저녁까지도 낮게 보일 수 있습니다. 어제·7일과 비교는 오른쪽 표를 보세요. 확정값은 다음 날 이후입니다.\n\n[전체]전체 = 이 대시보드의 세 앱 합계이고 중지한 오점너 수입은 넣지 않습니다(2026-12-08 결정) → AdMob 콘솔 계정 합계보다 조금 적을 수 있습니다.\n\n[범위] 알림 없음 (참고용). 값이 없으면 수집 실패 또는 아직 오늘 집계가 없는 상태입니다.",
+      "description": "[무엇] 오늘(한국 시간 0시부터 지금까지) AdMob 예상 수입입니다. 앱별(안드로이드+iOS 합) 칸과 '전체' 칸이 있고, 이름 뒤 날짜가 오늘 날짜입니다. 수집기가 10분마다 AdMob API로 가져옵니다.\n\n[보는 법] 하루치(파랑)입니다. 하루 동안 계속 늘어나고 AdMob 집계가 몇 시간 늦어 저녁까지도 낮게 보일 수 있습니다. 어제·7일과 비교는 오른쪽 표를 보세요. 확정값은 다음 날 이후입니다.\n\n[전체]전체 = 이 대시보드의 세 앱 합계이고 중지한 오점너 수입은 넣지 않습니다(2026-12-08 결정) → AdMob 콘솔 계정 합계보다 조금 적을 수 있습니다.\n\n[범위] 알림 없음 (참고용). 값이 없으면 수집 실패 또는 아직 오늘 집계가 없는 상태입니다.\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1214,7 +1214,7 @@
           "range": false,
           "format": "time_series",
           "legendFormat": "{{app}} · {{start}}",
-          "expr": "sum by (app) (app_admob_earnings_usd{window=\"today\"}) * on() group_left(start, end) app_admob_period_info{window=\"today\"}"
+          "expr": "(sum by (app) (app_admob_earnings_usd{window=\"today\"}) * on() group_left(start, end) app_admob_period_info{window=\"today\"}) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))"
         },
         {
           "datasource": {
@@ -1226,13 +1226,13 @@
           "range": false,
           "format": "time_series",
           "legendFormat": "전체 · {{start}}",
-          "expr": "sum(app_admob_earnings_usd{window=\"today\"}) * on() group_left(start, end) app_admob_period_info{window=\"today\"}"
+          "expr": "(sum(app_admob_earnings_usd{window=\"today\"}) * on() group_left(start, end) app_admob_period_info{window=\"today\"}) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
-          "decimals": 2,
+          "unit": "currency:financial:₩",
+          "decimals": 0,
           "noValue": "오늘 수입 아직 집계 없음",
           "color": {
             "mode": "fixed",
@@ -1280,7 +1280,7 @@
       "type": "stat",
       "id": 64,
       "title": "Σ 누적 · 전체 기간 광고 수입 (AdMob 기록 전부, 오늘 포함)",
-      "description": "[무엇] AdMob에 기록된 전체 기간의 예상 수입 합계(첫 수입 2025-11부터 오늘까지)입니다. 앱별(안드로이드+iOS 합) 칸과 '전체' 칸이 있고, 이름 뒤 날짜가 마지막 날(오늘)입니다.\n\n[보는 법] 누적(보라)입니다. 하루치와 섞어 읽지 마세요. 지급액은 AdMob 지급 화면 기준이며 무효 트래픽 공제로 조금 다를 수 있습니다.\n\n[전체]전체 = 이 대시보드의 세 앱 합계이고 중지한 오점너 수입은 넣지 않습니다(2026-12-08 결정) → AdMob 콘솔 계정 합계보다 조금 적을 수 있습니다.\n\n[범위] 알림 없음 (참고용).",
+      "description": "[무엇] AdMob에 기록된 전체 기간의 예상 수입 합계(첫 수입 2025-11부터 오늘까지)입니다. 앱별(안드로이드+iOS 합) 칸과 '전체' 칸이 있고, 이름 뒤 날짜가 마지막 날(오늘)입니다.\n\n[보는 법] 누적(보라)입니다. 하루치와 섞어 읽지 마세요. 지급액은 AdMob 지급 화면 기준이며 무효 트래픽 공제로 조금 다를 수 있습니다.\n\n[전체]전체 = 이 대시보드의 세 앱 합계이고 중지한 오점너 수입은 넣지 않습니다(2026-12-08 결정) → AdMob 콘솔 계정 합계보다 조금 적을 수 있습니다.\n\n[범위] 알림 없음 (참고용).\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1296,7 +1296,7 @@
           "range": false,
           "format": "time_series",
           "legendFormat": "{{app}} ~{{end}}",
-          "expr": "sum by (app) (app_admob_earnings_usd{window=\"all\"}) * on() group_left(start, end) app_admob_period_info{window=\"all\"}"
+          "expr": "(sum by (app) (app_admob_earnings_usd{window=\"all\"}) * on() group_left(start, end) app_admob_period_info{window=\"all\"}) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))"
         },
         {
           "datasource": {
@@ -1308,13 +1308,13 @@
           "range": false,
           "format": "time_series",
           "legendFormat": "전체 ~{{end}}",
-          "expr": "sum(app_admob_earnings_usd{window=\"all\"}) * on() group_left(start, end) app_admob_period_info{window=\"all\"}"
+          "expr": "(sum(app_admob_earnings_usd{window=\"all\"}) * on() group_left(start, end) app_admob_period_info{window=\"all\"}) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
-          "decimals": 2,
+          "unit": "currency:financial:₩",
+          "decimals": 0,
           "noValue": "누적 수입 정보 없음",
           "color": {
             "mode": "fixed",
@@ -1354,15 +1354,15 @@
       "gridPos": {
         "x": 6,
         "y": 22,
-        "w": 8,
+        "w": 6,
         "h": 6
       }
     },
     {
       "type": "table",
       "id": 65,
-      "title": "앱별 비교 — 📅 오늘 / 📅 어제 / Σ 7일 / Σ 누적 (달러, 맨 위 '전체'=합)",
-      "description": "[무엇] 앱별(안드로이드+iOS 합)과 전체의 AdMob 예상 수입을 기간별로 한 표에 놓았습니다. 파랑 글자 = 하루치(오늘·어제), 보라 글자 = 합계(7일·누적).\n\n[보는 법] 같은 열끼리 위아래로 비교하세요. 오늘은 집계 중이라 어제보다 작게 보이는 것이 보통입니다. 맨 위 '전체' 행이 모든 앱의 합입니다 (누적 큰 순 정렬).\n\n[전체]전체 = 이 대시보드의 세 앱 합계이고 중지한 오점너 수입은 넣지 않습니다(2026-12-08 결정) → AdMob 콘솔 계정 합계보다 조금 적을 수 있습니다.\n\n[범위] 알림 없음. 수입 급감 알림은 AdRevenueDropped(7일이 이전 7일의 50% 미만, WARN).",
+      "title": "앱별 비교 — 📅 오늘 / 📅 어제 / Σ 7일 / Σ 누적 (원, 맨 위 '전체'=합)",
+      "description": "[무엇] 앱별(안드로이드+iOS 합)과 전체의 AdMob 예상 수입을 기간별로 한 표에 놓았습니다. 파랑 글자 = 하루치(오늘·어제), 보라 글자 = 합계(7일·누적).\n\n[보는 법] 같은 열끼리 위아래로 비교하세요. 오늘은 집계 중이라 어제보다 작게 보이는 것이 보통입니다. 맨 위 '전체' 행이 모든 앱의 합입니다 (누적 큰 순 정렬).\n\n[전체]전체 = 이 대시보드의 세 앱 합계이고 중지한 오점너 수입은 넣지 않습니다(2026-12-08 결정) → AdMob 콘솔 계정 합계보다 조금 적을 수 있습니다.\n\n[범위] 알림 없음. 수입 급감 알림은 AdRevenueDropped(7일이 이전 7일의 50% 미만, WARN).\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1378,7 +1378,7 @@
           "range": false,
           "format": "table",
           "legendFormat": "",
-          "expr": "sum by (app) (app_admob_earnings_usd{window=\"today\"}) or label_replace(sum(app_admob_earnings_usd{window=\"today\"}), \"app\", \"전체\", \"\", \"\")"
+          "expr": "(sum by (app) (app_admob_earnings_usd{window=\"today\"}) or label_replace(sum(app_admob_earnings_usd{window=\"today\"}), \"app\", \"전체\", \"\", \"\")) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))"
         },
         {
           "datasource": {
@@ -1390,7 +1390,7 @@
           "range": false,
           "format": "table",
           "legendFormat": "",
-          "expr": "sum by (app) (app_admob_earnings_usd{window=\"1d\"}) or label_replace(sum(app_admob_earnings_usd{window=\"1d\"}), \"app\", \"전체\", \"\", \"\")"
+          "expr": "(sum by (app) (app_admob_earnings_usd{window=\"1d\"}) or label_replace(sum(app_admob_earnings_usd{window=\"1d\"}), \"app\", \"전체\", \"\", \"\")) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))"
         },
         {
           "datasource": {
@@ -1402,7 +1402,7 @@
           "range": false,
           "format": "table",
           "legendFormat": "",
-          "expr": "sum by (app) (app_admob_earnings_usd{window=\"7d\"}) or label_replace(sum(app_admob_earnings_usd{window=\"7d\"}), \"app\", \"전체\", \"\", \"\")"
+          "expr": "(sum by (app) (app_admob_earnings_usd{window=\"7d\"}) or label_replace(sum(app_admob_earnings_usd{window=\"7d\"}), \"app\", \"전체\", \"\", \"\")) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))"
         },
         {
           "datasource": {
@@ -1414,7 +1414,7 @@
           "range": false,
           "format": "table",
           "legendFormat": "",
-          "expr": "sum by (app) (app_admob_earnings_usd{window=\"all\"}) or label_replace(sum(app_admob_earnings_usd{window=\"all\"}), \"app\", \"전체\", \"\", \"\")"
+          "expr": "(sum by (app) (app_admob_earnings_usd{window=\"all\"}) or label_replace(sum(app_admob_earnings_usd{window=\"all\"}), \"app\", \"전체\", \"\", \"\")) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))"
         }
       ],
       "transformations": [
@@ -1458,8 +1458,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
-          "decimals": 2,
+          "unit": "currency:financial:₩",
+          "decimals": 0,
           "noValue": "-",
           "custom": {
             "align": "auto",
@@ -1558,10 +1558,95 @@
         "cellHeight": "md"
       },
       "gridPos": {
-        "x": 14,
+        "x": 12,
         "y": 22,
-        "w": 10,
+        "w": 9,
         "h": 6
+      }
+    },
+    {
+      "id": 73,
+      "type": "stat",
+      "title": "💱 적용 환율 (1달러)",
+      "description": "[무엇] 이 대시보드의 달러 금액(AdMob 수입·GA4 광고비)을 원화로 바꿀 때 곱하는 값입니다. 돌려받엔 서버가 한국수출입은행 API에서 받는 USD 매매기준율(영업일 11시 무렵 갱신)이고, 아래 날짜가 기준일입니다.\n\n[보는 법] 주말·공휴일에는 직전 영업일 값이 그대로입니다. 비어 있으면 돌려받엔 서버가 7일 넘게 지표를 내지 못한 것이라 금액 칸도 비어 보입니다.\n\n[범위] 색 기준 없음. 기준일이 4일 넘게 지나면 YenBackRatesStale, 환율이 없으면 YenBackNoRates 알림 (돌려받엔 대시보드).",
+      "gridPos": {
+        "x": 21,
+        "y": 22,
+        "w": 3,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d]))",
+          "instant": true,
+          "legendFormat": "원",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "max(last_over_time(yenback_rate_base_date_timestamp_seconds[7d])) * 1000",
+          "instant": true,
+          "legendFormat": "기준일",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency:financial:₩",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "noValue": "환율 없음 — 돌려받엔 서버 확인"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 20
+        }
       }
     },
     {
@@ -1591,8 +1676,8 @@
         "uid": "prometheus"
       },
       "timeFrom": "29d",
-      "title": "📅 하루치 · 날짜별 광고 수입 — 앱별 쌓은 막대 + 전체 7일 이동평균선 (최근 28일 + 오늘, 달러)",
-      "description": "[무엇] 날마다 AdMob 예상 수입을 앱(플랫폼)별로 쌓은 막대입니다. 막대 전체 높이 = 그날 전체 수입. 흰 선은 전체 수입의 7일 이동평균(그날 포함 최근 7일 평균)입니다. 맨 오른쪽 🟧 칸은 오늘(한국 시간)이고 아직 집계 중이라 작게 보입니다.\n\n[보는 법] ① 선이 오르면 수입이 실제로 늘고 있는 것, 막대 하나만 튀면 그날만의 일입니다. ② 막대 색 비율로 어느 앱이 수입을 내는지 봅니다. ③ 오른쪽 표의 합계(Σ 28일+오늘)·평균(📅 하루)·최대로 앱끼리 비교합니다. 수입이 바뀐 이유가 단가인지 노출인지는 아래 'eCPM' 차트와 맨 아래 '일별 광고 노출'로 나눠 봅니다.\n\n[범위] 색 기준 없음 (참고용). 오늘 칸은 몇 시간 늦게 채워지고, 이동평균선의 마지막 점은 오늘 집계 중인 값이 섞여 낮게 보일 수 있습니다.",
+      "title": "📅 하루치 · 날짜별 광고 수입 — 앱별 쌓은 막대 + 전체 7일 이동평균선 (최근 28일 + 오늘, 원)",
+      "description": "[무엇] 날마다 AdMob 예상 수입을 앱(플랫폼)별로 쌓은 막대입니다. 막대 전체 높이 = 그날 전체 수입. 흰 선은 전체 수입의 7일 이동평균(그날 포함 최근 7일 평균)입니다. 맨 오른쪽 🟧 칸은 오늘(한국 시간)이고 아직 집계 중이라 작게 보입니다.\n\n[보는 법] ① 선이 오르면 수입이 실제로 늘고 있는 것, 막대 하나만 튀면 그날만의 일입니다. ② 막대 색 비율로 어느 앱이 수입을 내는지 봅니다. ③ 오른쪽 표의 합계(Σ 28일+오늘)·평균(📅 하루)·최대로 앱끼리 비교합니다. 수입이 바뀐 이유가 단가인지 노출인지는 아래 'eCPM' 차트와 맨 아래 '일별 광고 노출'로 나눠 봅니다.\n\n[범위] 색 기준 없음 (참고용). 오늘 칸은 몇 시간 늦게 채워지고, 이동평균선의 마지막 점은 오늘 집계 중인 값이 섞여 낮게 보일 수 있습니다.\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "targets": [
         {
           "datasource": {
@@ -1600,7 +1685,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "((max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})) or max by (date, series) (label_join(label_replace(sum by (app, platform) (app_admob_earnings_usd{window=\"today\"}) * on() group_left(start) app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \" \", \"app\", \"platform\"))) or (label_replace(sum by (date) (app_daily{metric=\"ad_revenue_usd\"}) or sum by (date) (max by (date, series) (label_join(label_replace(sum by (app, platform) (app_admob_earnings_usd{window=\"today\"}) * on() group_left(start) app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \" \", \"app\", \"platform\"))), \"series\", \"전체\", \"\", \"\")) or (max by (date, series) (label_replace(label_replace(app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \"🟧 오늘\", \"\", \"\")))",
+          "expr": "(((max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})) or max by (date, series) (label_join(label_replace(sum by (app, platform) (app_admob_earnings_usd{window=\"today\"}) * on() group_left(start) app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \" \", \"app\", \"platform\"))) or (label_replace(sum by (date) (app_daily{metric=\"ad_revenue_usd\"}) or sum by (date) (max by (date, series) (label_join(label_replace(sum by (app, platform) (app_admob_earnings_usd{window=\"today\"}) * on() group_left(start) app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \" \", \"app\", \"platform\"))), \"series\", \"전체\", \"\", \"\"))) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d]))) or (max by (date, series) (label_replace(label_replace(app_admob_period_info{window=\"today\"}, \"date\", \"$1\", \"start\", \"(.*)\"), \"series\", \"🟧 오늘\", \"\", \"\")))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -1657,8 +1742,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
-          "decimals": 3,
+          "unit": "currency:financial:₩",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "palette-classic"
@@ -1945,8 +2030,8 @@
         "uid": "prometheus"
       },
       "timeFrom": "29d",
-      "title": "Σ 누적 · 28일 전부터 쌓인 광고 수입 — 앱별 + 전체 (어제까지, 달러)",
-      "description": "[무엇] 28일 전 0에서 시작해 날마다 수입을 더해 간 누적 금액입니다(어제까지). 흰 굵은 선 = 전체, 나머지 = 앱(플랫폼)별. 전체 기간 누적(AdMob 기록 전부)은 위 '💵 광고 수입' 행의 Σ 누적 칸에 있습니다.\n\n[보는 법] 기울기가 가파를수록 그 기간에 많이 번 것입니다. 기울기가 꺾이는 날을 찾고 그날 앱 업데이트·광고 설정·사용자 수 변화를 확인합니다. 선끼리 벌어지는 정도로 어느 앱이 수입을 이끄는지 봅니다.\n\n[범위] 색 기준 없음 (참고용)",
+      "title": "Σ 누적 · 28일 전부터 쌓인 광고 수입 — 앱별 + 전체 (어제까지, 원)",
+      "description": "[무엇] 28일 전 0에서 시작해 날마다 수입을 더해 간 누적 금액입니다(어제까지). 흰 굵은 선 = 전체, 나머지 = 앱(플랫폼)별. 전체 기간 누적(AdMob 기록 전부)은 위 '💵 광고 수입' 행의 Σ 누적 칸에 있습니다.\n\n[보는 법] 기울기가 가파를수록 그 기간에 많이 번 것입니다. 기울기가 꺾이는 날을 찾고 그날 앱 업데이트·광고 설정·사용자 수 변화를 확인합니다. 선끼리 벌어지는 정도로 어느 앱이 수입을 이끄는지 봅니다.\n\n[범위] 색 기준 없음 (참고용)\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "targets": [
         {
           "datasource": {
@@ -1954,7 +2039,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})) or (label_replace(sum by (date) (app_daily{metric=\"ad_revenue_usd\"}), \"series\", \"전체\", \"\", \"\"))",
+          "expr": "((max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})) or (label_replace(sum by (date) (app_daily{metric=\"ad_revenue_usd\"}), \"series\", \"전체\", \"\", \"\"))) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2088,8 +2173,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
-          "decimals": 2,
+          "unit": "currency:financial:₩",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "palette-classic"
@@ -2249,8 +2334,8 @@
         "uid": "prometheus"
       },
       "timeFrom": "29d",
-      "title": "📅 날짜별 eCPM (노출 1,000회당 수입) — 수입 변화가 단가 때문인지 (어제까지, 달러)",
-      "description": "[무엇] 날마다 수입 ÷ 노출 × 1,000 입니다. 노출이 20회 미만인 날은 값이 크게 흔들려 빼고 그립니다. 흰 굵은 선 = 전체.\n\n[보는 법] 위 막대(수입)가 줄었는데 eCPM이 그대로면 노출(사용자) 감소, eCPM이 같이 떨어졌으면 광고 단가 하락입니다. 단가는 계절(월말·연말 상승, 월초 하락)과 광고 형식에 따라 바뀝니다. 앱별 차이는 광고 단위 구성(배너·네이티브·앱 오프닝) 차이입니다.\n\n[범위] 색 기준 없음 (참고용). 광고 단위별 eCPM은 '광고 단위별 실적 (7일)' 표",
+      "title": "📅 날짜별 eCPM (노출 1,000회당 수입) — 수입 변화가 단가 때문인지 (어제까지, 원)",
+      "description": "[무엇] 날마다 수입 ÷ 노출 × 1,000 입니다. 노출이 20회 미만인 날은 값이 크게 흔들려 빼고 그립니다. 흰 굵은 선 = 전체.\n\n[보는 법] 위 막대(수입)가 줄었는데 eCPM이 그대로면 노출(사용자) 감소, eCPM이 같이 떨어졌으면 광고 단가 하락입니다. 단가는 계절(월말·연말 상승, 월초 하락)과 광고 형식에 따라 바뀝니다. 앱별 차이는 광고 단위 구성(배너·네이티브·앱 오프닝) 차이입니다.\n\n[범위] 색 기준 없음 (참고용). 광고 단위별 eCPM은 '광고 단위별 실적 (7일)' 표\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "targets": [
         {
           "datasource": {
@@ -2258,7 +2343,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(1000 * max by (date, series) (app_daily{metric=\"ad_revenue_usd\"}) / (max by (date, series) (app_daily{metric=\"ad_impressions\"}) >= 20)) or (label_replace(1000 * sum by (date) (app_daily{metric=\"ad_revenue_usd\"}) / (sum by (date) (app_daily{metric=\"ad_impressions\"}) >= 20), \"series\", \"전체\", \"\", \"\"))",
+          "expr": "((1000 * max by (date, series) (app_daily{metric=\"ad_revenue_usd\"}) / (max by (date, series) (app_daily{metric=\"ad_impressions\"}) >= 20)) or (label_replace(1000 * sum by (date) (app_daily{metric=\"ad_revenue_usd\"}) / (sum by (date) (app_daily{metric=\"ad_impressions\"}) >= 20), \"series\", \"전체\", \"\", \"\"))) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2301,8 +2386,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
-          "decimals": 2,
+          "unit": "currency:financial:₩",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "palette-classic"
@@ -2463,7 +2548,7 @@
         "uid": "prometheus"
       },
       "title": "한눈에 보는 수입 인사이트 (최근 28일, 어제까지)",
-      "description": "[무엇] 최근 28일 일별 수입(AdMob)에서 뽑은 숫자입니다. 📅 파랑 = 하루치, Σ 보라 = 합계, 마지막 칸 = 최근 7일 합이 그 전 7일보다 몇 % 변했는지(전체).\n\n[보는 법] 하루 평균이 기준선입니다. 최고 날이 평균보다 훨씬 크면 그날 무슨 일이 있었는지(업데이트·광고 유입) 위 막대에서 확인합니다. 주간 변화가 -50% 아래면 AdRevenueDropped 알림 기준(이전 7일의 50% 미만)에 가깝습니다.\n\n[범위] 주간 변화: 🟢 -20% 이상, 🟡 -50~-20%, 🔴 -50% 미만",
+      "description": "[무엇] 최근 28일 일별 수입(AdMob)에서 뽑은 숫자입니다. 📅 파랑 = 하루치, Σ 보라 = 합계, 마지막 칸 = 최근 7일 합이 그 전 7일보다 몇 % 변했는지(전체).\n\n[보는 법] 하루 평균이 기준선입니다. 최고 날이 평균보다 훨씬 크면 그날 무슨 일이 있었는지(업데이트·광고 유입) 위 막대에서 확인합니다. 주간 변화가 -50% 아래면 AdRevenueDropped 알림 기준(이전 7일의 50% 미만)에 가깝습니다.\n\n[범위] 주간 변화: 🟢 -20% 이상, 🟡 -50~-20%, 🔴 -50% 미만\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "targets": [
         {
           "datasource": {
@@ -2471,7 +2556,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum(sum by (date) (app_daily{metric=\"ad_revenue_usd\"})) / count(sum by (date) (app_daily{metric=\"ad_revenue_usd\"}))",
+          "expr": "(sum(sum by (date) (app_daily{metric=\"ad_revenue_usd\"})) / count(sum by (date) (app_daily{metric=\"ad_revenue_usd\"}))) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "📅 하루 평균",
           "instant": true,
           "range": false,
@@ -2483,7 +2568,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "topk(1, sum by (date) (app_daily{metric=\"ad_revenue_usd\"}))",
+          "expr": "(topk(1, sum by (date) (app_daily{metric=\"ad_revenue_usd\"}))) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "📅 최고 날 {{date}}",
           "instant": true,
           "range": false,
@@ -2495,7 +2580,7 @@
             "uid": "prometheus"
           },
           "refId": "C",
-          "expr": "topk(1, sum by (series) (app_daily{metric=\"ad_revenue_usd\"}))",
+          "expr": "(topk(1, sum by (series) (app_daily{metric=\"ad_revenue_usd\"}))) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "Σ 1위 {{series}}",
           "instant": true,
           "range": false,
@@ -2516,8 +2601,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
-          "decimals": 2,
+          "unit": "currency:financial:₩",
+          "decimals": 0,
           "noValue": "AdMob 수입 없음",
           "color": {
             "mode": "fixed",
@@ -2618,7 +2703,7 @@
         "uid": "prometheus"
       },
       "title": "Σ 앱별 수입 비중 (최근 28일 합계, 어제까지)",
-      "description": "[무엇] 최근 28일 수입 합계를 앱(플랫폼)별로 나눈 비중입니다. 오른쪽 표에 금액과 %.\n\n[보는 법] 한 앱이 대부분이면 그 앱의 사용자·광고 설정 변화가 전체 수입을 좌우합니다. 새 앱의 비중이 늘어나는지로 포트폴리오가 넓어지는지 봅니다.\n\n[범위] 색 기준 없음 (참고용)",
+      "description": "[무엇] 최근 28일 수입 합계를 앱(플랫폼)별로 나눈 비중입니다. 오른쪽 표에 금액과 %.\n\n[보는 법] 한 앱이 대부분이면 그 앱의 사용자·광고 설정 변화가 전체 수입을 좌우합니다. 새 앱의 비중이 늘어나는지로 포트폴리오가 넓어지는지 봅니다.\n\n[범위] 색 기준 없음 (참고용)\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "targets": [
         {
           "datasource": {
@@ -2626,7 +2711,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum by (series) (app_daily{metric=\"ad_revenue_usd\"})",
+          "expr": "(sum by (series) (app_daily{metric=\"ad_revenue_usd\"})) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "{{series}}",
           "instant": true,
           "range": false,
@@ -2635,8 +2720,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
-          "decimals": 2,
+          "unit": "currency:financial:₩",
+          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
@@ -2776,8 +2861,8 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "title": "Σ 앱별 이번 주 vs 지난 주 — 최근 7일 합 / 그 전 7일 합 (어제까지, 달러)",
-      "description": "[무엇] 앱별로 최근 7일(어제까지) 수입 합계와 그 전 7일 합계를 나란히 놓은 막대입니다. 앱별은 안드로이드+iOS 합, 맨 앞 '전체'는 모든 앱 합.\n\n[보는 법] 보라(최근 7일)가 회색(그 전 7일)보다 짧으면 수입이 줄고 있습니다. 어느 앱이 전체 변화를 만드는지 막대 차이로 봅니다. 정확한 날짜는 위 '📅 날짜별' 차트.\n\n[범위] 그 전 7일의 50% 미만이면 AdRevenueDropped (WARN, GA4 기준)",
+      "title": "Σ 앱별 이번 주 vs 지난 주 — 최근 7일 합 / 그 전 7일 합 (어제까지, 원)",
+      "description": "[무엇] 앱별로 최근 7일(어제까지) 수입 합계와 그 전 7일 합계를 나란히 놓은 막대입니다. 앱별은 안드로이드+iOS 합, 맨 앞 '전체'는 모든 앱 합.\n\n[보는 법] 보라(최근 7일)가 회색(그 전 7일)보다 짧으면 수입이 줄고 있습니다. 어느 앱이 전체 변화를 만드는지 막대 차이로 봅니다. 정확한 날짜는 위 '📅 날짜별' 차트.\n\n[범위] 그 전 7일의 50% 미만이면 AdRevenueDropped (WARN, GA4 기준)\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "targets": [
         {
           "datasource": {
@@ -2785,7 +2870,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum by (app) (app_admob_earnings_usd{window=\"prev7d\"}) or label_replace(sum(app_admob_earnings_usd{window=\"prev7d\"}), \"app\", \"전체\", \"\", \"\")",
+          "expr": "(sum by (app) (app_admob_earnings_usd{window=\"prev7d\"}) or label_replace(sum(app_admob_earnings_usd{window=\"prev7d\"}), \"app\", \"전체\", \"\", \"\")) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2797,7 +2882,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "sum by (app) (app_admob_earnings_usd{window=\"7d\"}) or label_replace(sum(app_admob_earnings_usd{window=\"7d\"}), \"app\", \"전체\", \"\", \"\")",
+          "expr": "(sum by (app) (app_admob_earnings_usd{window=\"7d\"}) or label_replace(sum(app_admob_earnings_usd{window=\"7d\"}), \"app\", \"전체\", \"\", \"\")) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -2845,8 +2930,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
-          "decimals": 2,
+          "unit": "currency:financial:₩",
+          "decimals": 0,
           "min": 0,
           "noValue": "AdMob 수입 없음",
           "custom": {
@@ -3157,7 +3242,7 @@
     {
       "type": "stat",
       "title": "광고 수입 (7일)",
-      "description": "[무엇] AdMob 예상 광고 수입(미국 달러)입니다.\n\n[보는 법] AdMob 콘솔 값과 조금 다를 수 있습니다. 돌려받엔은 AdMob 앱 인증 전이라 0입니다.\n\n[범위] 색 기준 없음 (감소율은 오른쪽)",
+      "description": "[무엇] AdMob 예상 광고 수입(달러)을 원화로 바꾼 값입니다.\n\n[보는 법] AdMob 콘솔 값과 조금 다를 수 있습니다. 돌려받엔은 AdMob 앱 인증 전이라 0입니다.\n\n[범위] 색 기준 없음 (감소율은 오른쪽)\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -3169,7 +3254,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum by (app) (app_ad_revenue_usd{window=\"7d\", ad_unit=\"전체\"})",
+          "expr": "(sum by (app) (app_ad_revenue_usd{window=\"7d\", ad_unit=\"전체\"})) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "{{app}}",
           "instant": true,
           "range": false,
@@ -3178,7 +3263,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
+          "unit": "currency:financial:₩",
           "noValue": "데이터 없음",
           "color": {
             "mode": "thresholds"
@@ -3193,7 +3278,7 @@
             ]
           },
           "mappings": [],
-          "decimals": 2
+          "decimals": 0
         },
         "overrides": []
       },
@@ -3227,7 +3312,7 @@
     {
       "type": "stat",
       "title": "광고 수입 (이전 7일 대비)",
-      "description": "[무엇] 최근 7일 수입을 그 전 7일 수입으로 나눈 비율입니다.\n\n[보는 법] 활성 사용자도 같은 비율로 줄었다면 유입 문제, 사용자는 그대로인데 줄었다면 광고 문제입니다.\n\n[범위] 🟢 80% 이상 / 🟡 50~80% / 🔴 50% 미만 (이전 7일이 $0.3 이상이면 WARN)",
+      "description": "[무엇] 최근 7일 수입을 그 전 7일 수입으로 나눈 비율입니다.\n\n[보는 법] 활성 사용자도 같은 비율로 줄었다면 유입 문제, 사용자는 그대로인데 줄었다면 광고 문제입니다.\n\n[범위] 🟢 80% 이상 / 🟡 50~80% / 🔴 50% 미만 (이전 7일이 약 400원($0.3) 이상이면 WARN)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -3396,7 +3481,7 @@
     {
       "type": "table",
       "title": "광고 단위별 실적 (7일)",
-      "description": "[무엇] 광고 단위마다 최근 7일 노출·클릭·수입·eCPM(1,000회 노출당 수입)입니다.\n\n[보는 법] eCPM이 높은데 노출이 적은 단위(앱 오프닝)의 노출을 늘리는 것이 가장 효과가 큽니다.\n\n[범위] eCPM 🟢 $1 이상 / 🟡 $0.5~1 / 🔴 $0.5 미만",
+      "description": "[무엇] 광고 단위마다 최근 7일 노출·클릭·수입·eCPM(1,000회 노출당 수입)입니다.\n\n[보는 법] eCPM이 높은데 노출이 적은 단위(앱 오프닝)의 노출을 늘리는 것이 가장 효과가 큽니다.\n\n[범위] eCPM 🟢 1,300원 이상 / 🟡 650~1,300원 / 🔴 650원 미만\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -3432,7 +3517,7 @@
             "uid": "prometheus"
           },
           "refId": "C",
-          "expr": "max by (app, platform, ad_unit) (app_ad_revenue_usd{window=\"7d\", ad_unit!=\"전체\"})",
+          "expr": "(max by (app, platform, ad_unit) (app_ad_revenue_usd{window=\"7d\", ad_unit!=\"전체\"})) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3444,7 +3529,7 @@
             "uid": "prometheus"
           },
           "refId": "D",
-          "expr": "1000 * max by (app, platform, ad_unit) (app_ad_revenue_usd{window=\"7d\", ad_unit!=\"전체\"}) / (max by (app, platform, ad_unit) (app_ad_impressions{window=\"7d\", ad_unit!=\"전체\"}) > 0)",
+          "expr": "(1000 * max by (app, platform, ad_unit) (app_ad_revenue_usd{window=\"7d\", ad_unit!=\"전체\"}) / (max by (app, platform, ad_unit) (app_ad_impressions{window=\"7d\", ad_unit!=\"전체\"}) > 0)) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -3507,11 +3592,11 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "currencyUSD"
+                "value": "currency:financial:₩"
               },
               {
                 "id": "decimals",
-                "value": 3
+                "value": 0
               }
             ]
           },
@@ -3523,11 +3608,11 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "currencyUSD"
+                "value": "currency:financial:₩"
               },
               {
                 "id": "decimals",
-                "value": 2
+                "value": 0
               },
               {
                 "id": "thresholds",
@@ -3540,11 +3625,11 @@
                     },
                     {
                       "color": "yellow",
-                      "value": 0.5
+                      "value": 650
                     },
                     {
                       "color": "green",
-                      "value": 1
+                      "value": 1300
                     }
                   ]
                 }
@@ -3584,7 +3669,7 @@
     {
       "type": "stat",
       "title": "세션당 광고 수입 (7일)",
-      "description": "[무엇] 최근 7일 광고 수입 ÷ 세션 수입니다.\n\n[보는 법] 설치 1건 비용(Google Ads 화면 기준 약 755원 ≈ $0.5)을 회수하려면 몇 번 접속해야 하는지 가늠할 수 있습니다.\n\n[범위] 🟢 $0.010 이상 / 🟡 $0.005~0.010 / 🔴 $0.005 미만",
+      "description": "[무엇] 최근 7일 광고 수입 ÷ 세션 수입니다.\n\n[보는 법] 설치 1건 비용(Google Ads 화면 기준 약 755원)을 회수하려면 몇 번 접속해야 하는지 가늠할 수 있습니다.\n\n[범위] 🟢 13원 이상 / 🟡 6.5~13원 / 🔴 6.5원 미만\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -3596,7 +3681,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum by (app, platform) (app_ad_revenue_usd{window=\"7d\", ad_unit=\"전체\"}) / (sum by (app, platform) (app_sessions{window=\"7d\"}) > 0)",
+          "expr": "(sum by (app, platform) (app_ad_revenue_usd{window=\"7d\", ad_unit=\"전체\"}) / (sum by (app, platform) (app_sessions{window=\"7d\"}) > 0)) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "{{app}} {{platform}}",
           "instant": true,
           "range": false,
@@ -3605,7 +3690,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
+          "unit": "currency:financial:₩",
           "noValue": "데이터 없음",
           "color": {
             "mode": "thresholds"
@@ -3619,16 +3704,16 @@
               },
               {
                 "color": "yellow",
-                "value": 0.005
+                "value": 6.5
               },
               {
                 "color": "green",
-                "value": 0.01
+                "value": 13
               }
             ]
           },
           "mappings": [],
-          "decimals": 4
+          "decimals": 1
         },
         "overrides": []
       },
@@ -3744,7 +3829,7 @@
     {
       "type": "timeseries",
       "title": "광고 수입 추이 (7일 합계)",
-      "description": "[무엇] 매시간 갱신한 '최근 7일 광고 수입'의 변화입니다.\n\n[보는 법] 선이 계속 내려가면 유입이나 광고에 문제가 있습니다.\n\n[범위] 이전 7일의 50% 미만이면 WARN",
+      "description": "[무엇] 매시간 갱신한 '최근 7일 광고 수입'의 변화입니다.\n\n[보는 법] 선이 계속 내려가면 유입이나 광고에 문제가 있습니다.\n\n[범위] 이전 7일의 50% 미만이면 WARN\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -3756,7 +3841,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum by (app, platform) (app_ad_revenue_usd{window=\"7d\", ad_unit=\"전체\"})",
+          "expr": "(sum by (app, platform) (app_ad_revenue_usd{window=\"7d\", ad_unit=\"전체\"})) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "{{app}} {{platform}}",
           "instant": false,
           "range": true,
@@ -3765,7 +3850,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
+          "unit": "currency:financial:₩",
           "noValue": "데이터 없음",
           "min": 0,
           "color": {
@@ -3781,7 +3866,7 @@
               "mode": "off"
             }
           },
-          "decimals": 2
+          "decimals": 0
         },
         "overrides": [
           {
@@ -4669,7 +4754,7 @@
     {
       "type": "table",
       "title": "광고 단위별 요청 → 매칭 → 노출 (7일, AdMob 콘솔 기준)",
-      "description": "[무엇] 광고 단위마다 요청이 매칭되고 실제로 보여지기까지의 비율입니다.\n\n[보는 법] 매칭률이 낮으면 광고가 없는 것이고, 노출률이 낮으면 앱이 받은 광고를 보여주지 못한 것입니다.\n\n[범위] 매칭률 🟢 80% / 🟡 50~80% / 🔴 50% 미만, 노출률 🟢 60% / 🟡 40~60% / 🔴 40% 미만",
+      "description": "[무엇] 광고 단위마다 요청이 매칭되고 실제로 보여지기까지의 비율입니다.\n\n[보는 법] 매칭률이 낮으면 광고가 없는 것이고, 노출률이 낮으면 앱이 받은 광고를 보여주지 못한 것입니다.\n\n[범위] 매칭률 🟢 80% / 🟡 50~80% / 🔴 50% 미만, 노출률 🟢 60% / 🟡 40~60% / 🔴 40% 미만\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4729,7 +4814,7 @@
             "uid": "prometheus"
           },
           "refId": "E",
-          "expr": "max by (app, platform, ad_unit) (app_admob_earnings_usd{window=\"7d\"})",
+          "expr": "(max by (app, platform, ad_unit) (app_admob_earnings_usd{window=\"7d\"})) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4741,7 +4826,7 @@
             "uid": "prometheus"
           },
           "refId": "F",
-          "expr": "1000 * max by (app, platform, ad_unit) (app_admob_earnings_usd{window=\"7d\"}) / (max by (app, platform, ad_unit) (app_admob_impressions{window=\"7d\"}) > 0)",
+          "expr": "(1000 * max by (app, platform, ad_unit) (app_admob_earnings_usd{window=\"7d\"}) / (max by (app, platform, ad_unit) (app_admob_impressions{window=\"7d\"}) > 0)) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -4894,11 +4979,11 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "currencyUSD"
+                "value": "currency:financial:₩"
               },
               {
                 "id": "decimals",
-                "value": 3
+                "value": 0
               }
             ]
           },
@@ -4910,11 +4995,11 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "currencyUSD"
+                "value": "currency:financial:₩"
               },
               {
                 "id": "decimals",
-                "value": 2
+                "value": 0
               },
               {
                 "id": "thresholds",
@@ -4927,11 +5012,11 @@
                     },
                     {
                       "color": "yellow",
-                      "value": 0.5
+                      "value": 650
                     },
                     {
                       "color": "green",
-                      "value": 1
+                      "value": 1300
                     }
                   ]
                 }
@@ -4983,8 +5068,8 @@
     },
     {
       "type": "stat",
-      "title": "Σ 누적 · 최근 7일 광고비 (달러, 어제까지)",
-      "description": "[무엇] 어제까지 7일 동안의 Google Ads 비용을 **더한** 값(달러 환산)입니다. 하루치가 아닙니다.\n\n[보는 법] 0이면 게재되지 않은 것입니다. 원화 하루치·누적은 '광고비 관리' 대시보드를 봅니다.\n\n[범위] 색 기준 없음. $3 넘게 쓰고 설치 0이면 WARN",
+      "title": "Σ 누적 · 최근 7일 광고비 (원, 어제까지)",
+      "description": "[무엇] 어제까지 7일 동안의 Google Ads 비용을 **더한** 값(GA4 달러 값 × 환율)입니다. 하루치가 아닙니다.\n\n[보는 법] 0이면 게재되지 않은 것입니다. 원화 하루치·누적은 '광고비 관리' 대시보드를 봅니다.\n\n[범위] 색 기준 없음. 약 4,000원($3) 넘게 쓰고 설치 0이면 WARN\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4996,7 +5081,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "app_ads_cost{window=\"7d\", campaign=\"전체\"}",
+          "expr": "(app_ads_cost{window=\"7d\", campaign=\"전체\"}) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "{{app}}",
           "instant": true,
           "range": false,
@@ -5005,7 +5090,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
+          "unit": "currency:financial:₩",
           "noValue": "데이터 없음",
           "color": {
             "mode": "fixed",
@@ -5021,7 +5106,7 @@
             ]
           },
           "mappings": [],
-          "decimals": 2
+          "decimals": 0
         },
         "overrides": []
       },
@@ -5207,7 +5292,7 @@
     {
       "type": "stat",
       "title": "Σ 28일 합산 기준 · 신규 1명당 광고비",
-      "description": "[무엇] 최근 28일 광고비 ÷ 광고로 들어온 신규 사용자입니다.\n\n[보는 법] Google Ads 화면의 지역 평균은 약 755원($0.5)입니다.\n\n[범위] 🔵 광고 유입 없음 / 🟢 $1 이하 / 🟡 $1~2 / 🔴 $2 초과",
+      "description": "[무엇] 최근 28일 광고비 ÷ 광고로 들어온 신규 사용자입니다.\n\n[보는 법] Google Ads 화면의 지역 평균은 약 755원입니다.\n\n[범위] 🔵 광고 유입 없음 / 🟢 1,300원 이하 / 🟡 1,300~2,600원 / 🔴 2,600원 초과\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -5219,7 +5304,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "app_ads_cost{window=\"28d\", campaign=\"전체\"} / on (app) (app_ads_new_users{window=\"28d\"} > 0)",
+          "expr": "(app_ads_cost{window=\"28d\", campaign=\"전체\"} / on (app) (app_ads_new_users{window=\"28d\"} > 0)) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d])))",
           "legendFormat": "{{app}}",
           "instant": true,
           "range": false,
@@ -5228,7 +5313,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
+          "unit": "currency:financial:₩",
           "noValue": "광고 유입 없음",
           "color": {
             "mode": "thresholds"
@@ -5246,16 +5331,16 @@
               },
               {
                 "color": "yellow",
-                "value": 1
+                "value": 1300
               },
               {
                 "color": "red",
-                "value": 2
+                "value": 2600
               }
             ]
           },
           "mappings": [],
-          "decimals": 2
+          "decimals": 0
         },
         "overrides": []
       },
@@ -6435,7 +6520,7 @@
       "type": "timeseries",
       "id": 42,
       "title": "일별 광고 수입 (AdMob)",
-      "description": "[무엇] 날마다 AdMob 예상 수입입니다 (AdMob API).\n\n[보는 법] 사용자 수 막대와 모양이 같으면 수입 변화는 사용자 수 때문입니다. 옅은 주황 배경(🟧)이 깔린 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 색 기준 없음",
+      "description": "[무엇] 날마다 AdMob 예상 수입입니다 (AdMob API).\n\n[보는 법] 사용자 수 막대와 모양이 같으면 수입 변화는 사용자 수 때문입니다. 옅은 주황 배경(🟧)이 깔린 칸이 **가장 최근 값**입니다. GA4는 어제까지만 들어오므로 보통 어제입니다.\n\n[범위] 색 기준 없음\n\n[환율] AdMob·GA4의 달러 값에 돌려받엔 서버가 수집하는 한국수출입은행 매매기준율(위 💱 적용 환율)을 곱한 원화입니다. 지난 날짜도 지금 환율로 바꾸므로 AdMob 실제 지급액과 조금 다를 수 있습니다. 환율이 없으면 비어 보입니다(돌려받엔 서버 확인).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -6447,7 +6532,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "(max by (date, series) (app_daily{metric=\"ad_revenue_usd\"})) or label_replace(max by (date) (app_daily_latest_info{metric=\"ad_revenue_usd\"}), \"series\", \"🟧 가장 최근 값\", \"\", \"\")",
+          "expr": "((max by (date, series) (app_daily{metric=\"ad_revenue_usd\"}))) * scalar(max(yenback_exchange_rate_krw{currency=\"USD\"}) or max(last_over_time(yenback_exchange_rate_krw{currency=\"USD\"}[7d]))) or label_replace(max by (date) (app_daily_latest_info{metric=\"ad_revenue_usd\"}), \"series\", \"🟧 가장 최근 값\", \"\", \"\")",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -6490,8 +6575,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "currencyUSD",
-          "decimals": 3,
+          "unit": "currency:financial:₩",
+          "decimals": 0,
           "min": 0,
           "color": {
             "mode": "palette-classic"
