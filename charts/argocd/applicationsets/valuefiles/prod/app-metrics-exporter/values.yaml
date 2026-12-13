@@ -66,7 +66,9 @@ apps:
   - name: 라익찍스
     platforms: [android, ios]
     released: [android, ios]  # iOS 1.0 App Store 공개, Android 1.0.0 Play 공개 (2026-12-11)
-    # GA4는 App Store 심사 통과 뒤에 연결 (claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md)
+    ga4Property: "569518043"  # 2026-12-13 Firebase like-zzix에 연결, Google Ads·AdMob 링크
+    countries: [South Korea]
+    googleAds: true
     firebaseProject: like-zzix
     admobAppIds:
       android: ca-app-pub-8516861197467665~4570324371
