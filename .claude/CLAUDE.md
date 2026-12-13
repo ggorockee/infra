@@ -647,7 +647,7 @@ kube-prometheus-stack 차트에 직접 추가한 파일 (upstream 업그레이�
 | AdMob IDFA 설명 메시지 | 리뷰맵 iOS에 게시(2026-11-27). UMP가 ATT 시스템 창 전에 설명 화면을 띄우므로 앱 업데이트 불필요(2.2.0+는 UMP를 ATT보다 먼저 실행). 표시 수·ATT 동의 비율은 AdMob 개인 정보 보호 및 메시지 > IDFA 설명 |
 | AdMob 앱 인증 (신규 공개 앱) | 스토어 연결 직후 "app-ads.txt 확인 불가"로 실패할 수 있음. 파일이 정상이면 크롤링 대기(최대 24시간) 후 "업데이트 확인". App Store 검색은 국가별로 늦게 반영되어 AdMob에서 ID로 안 찾아지면 `https://apps.apple.com/us/app/id<ID>`로 검색 |
 | App Store 검색 API 지연 | 출시 직후 `itunes.apple.com/lookup?country=kr`는 몇 시간~하루 늦게 나옴. 수집기 `released`는 이 API에 나온 뒤 바꿔야 AppStoreListingMissing 오탐이 없음 |
-| Crashlytics | 리뷰맵 iOS·Android, 돌려받엔 iOS(1.1.1부터, yen-back #20). 돌려받엔 Android는 Firebase에 앱 미등록. 수집기 `crashlytics: true`는 수집이 시작된 뒤에만 |
+| Crashlytics | 리뷰맵 iOS·Android, 돌려받엔 iOS(1.1.1부터, yen-back #20). 돌려받엔 Android는 1.0.2까지 Firebase 설정 파일·플러그인이 없어 Firebase가 시작되지 않음(Remote Config·GA4·Crashlytics 없음) → 1.1.0+5(yen-back #28)에서 연결, 2026-12-13 Play 검토 제출. 공개 후 Remote Config `android_latest_version` 1.1.0. 라익찍스는 처음부터 Firebase 연결(GA4 속성은 12-13 연결). 수집기 `crashlytics: true`는 수집이 시작된 뒤에만 |
 | 라익찍스 카메라 이벤트 | `camera_permission_denied`(권한 거부) / `camera_failed`(열기 실패) / `camera_unavailable`(카메라 없음, 1.0.0+6 이하는 전부 이 이름). 알림은 권한 거부 제외 (like-zzix #30, infra #1213) |
 | 신규 사용자 잔존율 | 수집기가 GA4 코호트로 `app_retention_ratio{day=1|7, source=ads|other}` 수집(8~28일 전 첫 방문). 광고 증액 판단 기준 (#1211) |
 | Remote Config 배포 | 각 앱 레포 `firebase/remoteconfig.template.json`이 원본, `firebase deploy --only remoteconfig --project <프로젝트>` |
