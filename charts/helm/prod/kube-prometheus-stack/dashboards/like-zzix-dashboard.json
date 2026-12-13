@@ -75,7 +75,7 @@
           },
           "options": {
             "mode": "markdown",
-            "content": "### 라익찍스 API 서버 (like-zzix)\n\n앱이 호출하는 Go API 서버의 상태와 **앱 사용 현황(촬영 퍼널)** 입니다. 서버 Pod의 /metrics(9090 포트, 외부 비공개)를 30초마다 수집합니다. 앱 이벤트는 개인 식별 정보 없이 이벤트 이름·횟수·프리셋 이름만 집계합니다.\n\n| 차트 | 🟢 정상 | 🟡 경고 | 🔴 알람 |\n|---|---|---|---|\n| 서버 상태 | UP | - | DOWN 5분 (LikeZzixServerDown, CRITICAL) |\n| 5xx 오류율 | 1% 미만 | 1~5% | 5% 초과 10분 (LikeZzixHighErrorRate, ERROR) |\n| P95 응답 시간 | 0.1초 미만 | 1초 초과 15분 (LikeZzixSlow, WARN) | - |\n| 사진 저장 실패율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 시도 5회 이상 (LikeZzixPhotoSaveFailing, WARN) |\n| 카메라 사용 불가 비율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 실행 5회 이상 (LikeZzixCameraUnavailableHigh, WARN) |\n| 거부된 이벤트 | 0 | 지속 발생 30분 (LikeZzixEventsRejected, WARN) | - |\n| Perfect Match 전환율 | 참고 지표 (알림 없음) | - | - |\n| DB 연결 | 연결됨 | - | 끊김 5분 (LikeZzixDatabaseDown, ERROR) |\n| 프리셋 마지막 갱신 | 1분 이내 | 10분 초과 5분 (LikeZzixCatalogStale, WARN) | - |\n| 관리자 로그인 거부 (30분) | 0~2회 | 10회 이상 (LikeZzixAdminLoginDenied, WARN) | - |\n\n- **촬영 퍼널**: 프리셋 선택 → Perfect Match(\"지금 찍으세요!\") → 저장. 전환율이 유난히 낮은 프리셋은 판정 기준이 너무 엄격하거나 레퍼런스 구도가 어려운 것입니다.\n- **앱 버전 분포**: Remote Config `android_min_version`/`ios_min_version`을 올려 강제 업데이트한 뒤 구버전 요청이 줄어드는지 확인합니다.\n- **관리자 콘솔**(https://like-zzix-admin.woohalabs.com): 프리셋은 Cloud SQL에 있고 서버가 30초마다 다시 읽습니다. DB가 끊겨도 앱은 마지막 정상 목록으로 계속 동작하며, 편집·로그인만 멈춥니다.\n- 이벤트는 앱이 30초마다 모아서 보내므로 최대 30초 늦게 보입니다. 앱 출시 전에는 개발 기기 이벤트만 있습니다.\n"
+            "content": "### 라익찍스 API 서버 (like-zzix)\n\n앱이 호출하는 Go API 서버의 상태와 **앱 사용 현황(촬영 퍼널)** 입니다. 서버 Pod의 /metrics(9090 포트, 외부 비공개)를 30초마다 수집합니다. 앱 이벤트는 개인 식별 정보 없이 이벤트 이름·횟수·프리셋 이름만 집계합니다.\n\n| 차트 | 🟢 정상 | 🟡 경고 | 🔴 알람 |\n|---|---|---|---|\n| 서버 상태 | UP | - | DOWN 5분 (LikeZzixServerDown, CRITICAL) |\n| 5xx 오류율 | 1% 미만 | 1~5% | 5% 초과 10분 (LikeZzixHighErrorRate, ERROR) |\n| P95 응답 시간 | 0.1초 미만 | 1초 초과 15분 (LikeZzixSlow, WARN) | - |\n| 사진 저장 실패율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 시도 5회 이상 (LikeZzixPhotoSaveFailing, WARN) |\n| 카메라 사용 불가 비율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 실행 5회 이상 (LikeZzixCameraUnavailableHigh, WARN) |\n| 거부된 이벤트 | 0 | 지속 발생 30분 (LikeZzixEventsRejected, WARN) | - |\n| Perfect Match 전환율 | 참고 지표 (알림 없음) | - | - |\n| DB 연결 | 연결됨 | - | 끊김 5분 (LikeZzixDatabaseDown, ERROR) |\n| 프리셋 마지막 갱신 | 1분 이내 | 10분 초과 5분 (LikeZzixCatalogStale, WARN) | - |\n| 관리자 로그인 거부 (30분) | 0~2회 | 10회 이상 (LikeZzixAdminLoginDenied, WARN) | - |\n| 인증 메일 실패 | 0 | - | 30분에 2회 이상 (LikeZzixEmailCodeSendFailing, ERROR) |\n| 로그인 결과 invalid_token | 가끔 | 1시간 5회 이상이고 그 방법 성공 0 (LikeZzixSocialLoginBroken, WARN) | - |\n| 로그인 결과 error | 0 | - | 30분에 3회 이상 (LikeZzixAccountErrors, ERROR) |\n\n- **촬영 퍼널**: 프리셋 선택 → Perfect Match(\"지금 찍으세요!\") → 저장. 전환율이 유난히 낮은 프리셋은 판정 기준이 너무 엄격하거나 레퍼런스 구도가 어려운 것입니다.\n- **앱 버전 분포**: Remote Config `android_min_version`/`ios_min_version`을 올려 강제 업데이트한 뒤 구버전 요청이 줄어드는지 확인합니다.\n- **관리자 콘솔**(https://like-zzix-admin.woohalabs.com): 프리셋은 Cloud SQL에 있고 서버가 30초마다 다시 읽습니다. DB가 끊겨도 앱은 마지막 정상 목록으로 계속 동작하며, 편집·로그인만 멈춥니다.\n- **회원**: 로그인은 선택. 스태프(관리자 콘솔 회원 화면에서 지정)와 관리자 이메일로 로그인한 회원은 광고가 보이지 않습니다. 같은 확인된 이메일은 한 계정으로 연결됩니다 (like-zzix 문서 2.6).\n- 이벤트는 앱이 30초마다 모아서 보내므로 최대 30초 늦게 보입니다. 앱 출시 전에는 개발 기기 이벤트만 있습니다.\n"
           }
         }
       ]
@@ -2180,6 +2180,535 @@
     },
     {
       "type": "row",
+      "title": "👤 회원 (로그인 · 스태프 광고 없음)",
+      "id": 42,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 75
+      },
+      "panels": []
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 앱에 가입한 일반 회원 수 (광고 보임)\n[보는 법] 로그인은 선택이라 앱 사용자보다 적음\n[범위] 참고 값",
+      "type": "stat",
+      "title": "일반 회원",
+      "id": 43,
+      "gridPos": {
+        "x": 0,
+        "y": 76,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "서버가 아직 세지 않음"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(likezzix_users{role=\"member\"}) >= 0",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 관리자 콘솔 회원 화면에서 스태프로 지정한 회원 수. 스태프와 관리자 이메일로 로그인한 회원은 앱에 광고가 보이지 않음\n[보는 법] 지정한 인원과 같은지 확인\n[범위] 참고 값",
+      "type": "stat",
+      "title": "스태프 (광고 없음)",
+      "id": 44,
+      "gridPos": {
+        "x": 4,
+        "y": 76,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "서버가 아직 세지 않음"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(likezzix_users{role=\"staff\"}) >= 0",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 최근 24시간 새로 만들어진 계정 (Google·Apple·카카오·이메일 합)\n[보는 법] 아래 '로그인 결과'에서 방법별로 나눠 봄\n[범위] 참고 값",
+      "type": "stat",
+      "title": "신규 가입 (24시간)",
+      "id": 45,
+      "gridPos": {
+        "x": 8,
+        "y": 76,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(likezzix_account_logins_total{result=\"created\"}[24h])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 최근 24시간 성공한 로그인 (가입·기존 계정 연결 포함)\n[보는 법] 앱을 다시 열 때는 저장된 로그인을 쓰므로 로그인 화면을 거친 횟수만 셈\n[범위] 참고 값",
+      "type": "stat",
+      "title": "로그인 (24시간)",
+      "id": 46,
+      "gridPos": {
+        "x": 12,
+        "y": 76,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(likezzix_account_logins_total{result=~\"login|created|linked\"}[24h])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 이메일 가입·비밀번호 찾기 인증 코드 메일을 보내지 못한 횟수\n[보는 법] 0이 아니면 SMTP 계정(Gmail 앱 비밀번호)·발송 한도 확인. kubectl -n like-zzix logs deploy/like-zzix | grep 'email code'\n[범위] 🟢 0 / 🔴 30분에 2회 이상 = ERROR (LikeZzixEmailCodeSendFailing)",
+      "type": "stat",
+      "title": "인증 메일 실패 (24시간)",
+      "id": 47,
+      "gridPos": {
+        "x": 16,
+        "y": 76,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(likezzix_account_email_codes_total{result=\"send_failed\"}[24h])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 최근 7일 앱 MY에서 회원 탈퇴한 수\n[보는 법] 갑자기 늘면 로그인 경험 문제 의심\n[범위] 참고 값",
+      "type": "stat",
+      "title": "회원 탈퇴 (7일)",
+      "id": 48,
+      "gridPos": {
+        "x": 20,
+        "y": 76,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(likezzix_account_deletions_total[7d])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 로그인 방법(provider)·결과(result)별 횟수\n[보는 법] created = 새 계정, linked = 같은 이메일 계정에 연결, login = 기존 로그인, invalid_token = 토큰 검증 실패(앱·서버의 클라이언트 ID 불일치 의심), wrong_password·locked = 이메일 비밀번호 틀림·잠금, error = 서버·DB 오류\n[범위] invalid_token만 1시간 5회 이상이고 성공 0 = WARN (LikeZzixSocialLoginBroken), error 30분 3회 이상 = ERROR (LikeZzixAccountErrors)",
+      "type": "timeseries",
+      "title": "로그인 결과 (시간당)",
+      "id": 49,
+      "gridPos": {
+        "x": 0,
+        "y": 80,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "short",
+          "noValue": "로그인 없음",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (provider, result) (increase(likezzix_account_logins_total[1h])) > 0",
+          "legendFormat": "{{provider}} · {{result}}",
+          "refId": "A",
+          "interval": "1h"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 이메일 인증 코드 처리 결과\n[보는 법] sent = 보냄, verified = 맞게 입력, wrong_code = 틀림, too_many_attempts = 5번 틀려 폐기, resend_too_soon = 1분 안 재요청, send_failed = 메일 발송 실패\n[범위] send_failed 30분 2회 이상 = ERROR",
+      "type": "timeseries",
+      "title": "이메일 인증 코드 (시간당)",
+      "id": 50,
+      "gridPos": {
+        "x": 12,
+        "y": 80,
+        "w": 12,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "short",
+          "noValue": "이메일 가입 시도 없음",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (result) (increase(likezzix_account_email_codes_total[1h])) > 0",
+          "legendFormat": "{{result}}",
+          "refId": "A",
+          "interval": "1h"
+        }
+      ]
+    },
+    {
+      "type": "row",
       "title": "⚙️ 런타임",
       "id": 41,
       "collapsed": true,
@@ -2187,7 +2716,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 75
+        "y": 87
       },
       "panels": [
         {
@@ -2201,7 +2730,7 @@
           "id": 38,
           "gridPos": {
             "x": 0,
-            "y": 69,
+            "y": 88,
             "w": 8,
             "h": 7
           },
@@ -2258,7 +2787,7 @@
           "id": 39,
           "gridPos": {
             "x": 8,
-            "y": 69,
+            "y": 88,
             "w": 8,
             "h": 7
           },
@@ -2315,7 +2844,7 @@
           "id": 40,
           "gridPos": {
             "x": 16,
-            "y": 69,
+            "y": 88,
             "w": 8,
             "h": 7
           },
