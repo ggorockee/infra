@@ -91,7 +91,7 @@ admin:
     repository: ggorockee/like-zzix-admin
     pullPolicy: IfNotPresent
     # CI(like-zzix ci-admin.yml)가 main 머지 시 갱신합니다.
-    tag: "20261208-d7363f8"
+    tag: "20261213-20d4f89"
   port: 8080
   resources:
     requests:
