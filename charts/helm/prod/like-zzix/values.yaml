@@ -29,6 +29,8 @@ env:
   ADMIN_ORIGIN: "https://like-zzix-admin.woohalabs.com"
   # 앱 회원 로그인 (like-zzix 문서 2.6). 값이 없는 방법은 꺼짐
   APPLE_BUNDLE_ID: "com.woohalabs.likezzix"
+  # 카카오 디벨로퍼스 앱 ID (공개 값, 2026-12-13 생성). Google 클라이언트 ID는 GSM ACCOUNT_GOOGLE_CLIENT_IDS
+  KAKAO_APP_ID: "1692097"
 # 비밀 환경 변수: GSM prod-like-zzix-credentials (JSON) → ESO → Secret like-zzix-credentials
 # ADMIN_EMAILS(관리자 이메일 목록)·GOOGLE_CLIENT_ID도 공개 저장소에 두지 않으려고 같은 Secret에 보관합니다.
 # ADMIN_LOGIN_ID·ADMIN_PASSWORD_HASH(bcrypt): Google 로그인을 못 쓸 때의 예비 아이디/비밀번호 계정
@@ -45,6 +47,8 @@ externalSecret:
     - GOOGLE_CLIENT_ID
     - ADMIN_LOGIN_ID
     - ADMIN_PASSWORD_HASH
+    # 앱 Google 로그인 ID 토큰의 aud (like-zzix 프로젝트 웹·iOS OAuth 클라이언트, 쉼표 구분)
+    - ACCOUNT_GOOGLE_CLIENT_IDS
   # 다른 GSM 비밀에서 가져오는 값: 인증 코드 메일은 모니터링 메일과 같은 Gmail 계정으로 보냄
   # (발신 주소는 SPF 때문에 계정 자신 = SMTP_FROM 비움, DEFAULT_FROM_EMAIL은 쓰지 않음)
   extraKeys:
