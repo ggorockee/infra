@@ -727,6 +727,31 @@ additionalPrometheusRulesMap:
             annotations:
               summary: "⚠️ 라익찍스 앱 이벤트 거부 증가"
               description: "앱이 보낸 사용 이벤트가 계속 거부되고 있습니다. 앱(AppEvent)과 서버 허용 목록(telemetry.AllowedEvents)이 어긋났거나 비정상 요청입니다. reason 라벨을 확인하세요. 정상: 0."
+      - name: like-zzix.accounts
+        rules:
+          - alert: LikeZzixEmailCodeSendFailing
+            expr: sum(increase(likezzix_account_email_codes_total{result="send_failed"}[30m])) >= 2
+            labels:
+              severity: error
+            annotations:
+              summary: "❌ 라익찍스 인증 메일 발송 실패 ({{ $value | humanize }}회/30분)"
+              description: "이메일 가입·비밀번호 찾기 인증 코드 메일을 보내지 못하고 있습니다. 이메일 가입이 막힌 상태입니다. SMTP 계정(GSM prod-monitoring-smtp-credentials의 Gmail 앱 비밀번호)·Gmail 발송 한도를 확인하세요: kubectl -n like-zzix logs deploy/like-zzix | grep 'email code'. 정상: 0. 대시보드: https://monitoring.ggorockee.com/d/like-zzix"
+          - alert: LikeZzixAccountErrors
+            expr: sum(increase(likezzix_account_logins_total{result="error"}[30m])) >= 3
+            labels:
+              severity: error
+            annotations:
+              summary: "❌ 라익찍스 로그인 서버 오류 ({{ $value | humanize }}회/30분)"
+              description: "앱 로그인이 서버·DB 오류로 실패하고 있습니다. kubectl -n like-zzix logs deploy/like-zzix | grep 'account' 로 확인하세요. 정상: 0."
+          - alert: LikeZzixSocialLoginBroken
+            expr: |
+              sum by (provider) (increase(likezzix_account_logins_total{result="invalid_token"}[1h])) >= 5
+              and sum by (provider) (increase(likezzix_account_logins_total{result=~"login|created|linked"}[1h])) == 0
+            labels:
+              severity: warning
+            annotations:
+              summary: "⚠️ 라익찍스 {{ $labels.provider }} 로그인이 모두 실패"
+              description: "최근 1시간 {{ $labels.provider }} 로그인 토큰 검증이 계속 실패하고 성공은 0입니다. 앱의 클라이언트 ID(Google 웹 클라이언트·Apple 번들 ID·카카오 앱 키)와 서버 설정(ACCOUNT_GOOGLE_CLIENT_IDS·APPLE_BUNDLE_ID·KAKAO_APP_ID)이 맞는지 확인하세요. 정상: 가끔 1~2회."
       - name: like-zzix.admin
         rules:
           - alert: LikeZzixDatabaseDown
