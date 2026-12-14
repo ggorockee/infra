@@ -25,6 +25,11 @@ admob:
   # 키 oauth.json (client_id, client_secret, refresh_token). 없으면 AdMob API 수집을 건너뜀
   oauthSecret: app-metrics-admob-oauth
 
+# GCP 무료 크레딧 (결제 예산 알림 → Pub/Sub 구독). 비우면 수집하지 않음
+# 설명: claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md
+gcpCredit:
+  subscription: ""
+
 # 수집 대상 앱. 예시는 prod override 참고
 apps: []
 

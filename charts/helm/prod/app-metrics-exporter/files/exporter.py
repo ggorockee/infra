@@ -5,6 +5,7 @@
 설명 문서: claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md
 """
 
+import base64
 import json
 import os
 import re
@@ -108,6 +109,11 @@ HELP = {
     "app_admob_clicks": "AdMob 클릭 수",
     "app_admob_earnings_usd": "AdMob 예상 수입 (USD). window: 1d·7d·prev7d·28d(어제까지), today(오늘, 집계 중), all(AdMob 기록 전체 누적)",
     "app_admob_period_info": "AdMob 기간 window의 실제 날짜 (start·end 라벨, 값은 항상 1). 대시보드 이름에 날짜를 붙일 때 쓴다",
+    "gcp_credit_total_krw": "GCP 무료 크레딧 총액 (원, 결제 예산 금액)",
+    "gcp_credit_spent_krw": "크레딧 기간 시작부터 쓴 GCP 비용 (원, 크레딧 차감 전, 결제 예산 알림)",
+    "gcp_credit_remaining_krw": "남은 GCP 무료 크레딧 (원, 총액 − 쓴 비용, 대략값)",
+    "gcp_credit_start_timestamp_seconds": "크레딧 기간 시작 시각",
+    "gcp_credit_notification_timestamp_seconds": "마지막 결제 예산 알림 발행 시각",
     "app_metrics_collect_ok": "마지막 수집 성공 여부",
     "app_metrics_last_success_timestamp_seconds": "마지막 수집 성공 시각",
 }
@@ -1079,6 +1085,59 @@ def daily_latest_samples(public):
     return [("app_daily_latest_info", {"metric": metric, "date": day}, 1) for metric, day in sorted(latest.items())]
 
 
+PUBSUB_URL = "https://pubsub.googleapis.com/v1/"
+# 마지막으로 받은 예산 알림 (Pub/Sub 는 새 알림만 주므로 빈 응답이면 이 값을 다시 낸다)
+CREDIT_LAST = {}
+
+
+def credit_samples(note, published):
+    """GCP 결제 예산 알림(JSON) → 크레딧 지표.
+
+    예산 금액 = 무료 크레딧 총액, 비용은 크레딧을 빼기 전 금액(EXCLUDE_ALL_CREDITS)이므로
+    예산 − 비용 = 남은 크레딧(대략)이다. 설명: claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md
+    """
+    budget = float(note["budgetAmount"])
+    spent = float(note["costAmount"])
+    if budget <= 0:
+        raise ValueError("예산 금액이 0 이하")
+    start = datetime.fromisoformat(note["costIntervalStart"].replace("Z", "+00:00"))
+    labels = {"budget": note.get("budgetDisplayName", ""), "currency": note.get("currencyCode", "")}
+    return [
+        ("gcp_credit_total_krw", labels, budget),
+        ("gcp_credit_spent_krw", labels, spent),
+        ("gcp_credit_remaining_krw", labels, max(budget - spent, 0.0)),
+        ("gcp_credit_start_timestamp_seconds", labels, start.timestamp()),
+        ("gcp_credit_notification_timestamp_seconds", labels, published),
+    ]
+
+
+def latest_budget_note(received):
+    """Pub/Sub pull 결과에서 가장 최근에 발행된 예산 알림 (없으면 None)."""
+    best = None
+    for item in received:
+        message = item.get("message", {})
+        raw = message.get("data")
+        if not raw:
+            continue
+        published = datetime.fromisoformat(message["publishTime"].replace("Z", "+00:00")).timestamp()
+        if best is None or published > best[1]:
+            best = (json.loads(base64.b64decode(raw)), published)
+    return best
+
+
+def collect_gcp_credit(account):
+    subscription = account["creditSubscription"]
+    _, _, raw = fetch(PUBSUB_URL + subscription + ":pull", {"maxMessages": 100}, TOKEN.header())
+    received = json.loads(raw or b"{}").get("receivedMessages", [])
+    latest = latest_budget_note(received)
+    if latest:
+        samples = credit_samples(*latest)  # 형식이 틀리면 확인 응답 전에 실패시켜 메시지를 다시 받게 한다
+        CREDIT_LAST["samples"] = samples
+    if received:
+        fetch(PUBSUB_URL + subscription + ":acknowledge", {"ackIds": [r["ackId"] for r in received]}, TOKEN.header())
+    return CREDIT_LAST.get("samples", [])
+
+
 class Collector:
     """수집원마다 마지막 성공 결과를 보관한다. 실패하면 이전 값을 유지하고 실패 사실만 노출한다."""
 
@@ -1204,6 +1263,12 @@ def main():
         target=loop, args=(collector, [budget], [("ads_budget", "adsBudget", collect_ads_budget)], config["intervals"]["fast"]),
         daemon=True,
     ).start()
+    if config.get("gcpCredit", {}).get("subscription"):
+        credit = {"name": "GCP", "creditSubscription": config["gcpCredit"]["subscription"]}
+        threading.Thread(
+            target=loop, args=(collector, [credit], [("gcp_credit", "creditSubscription", collect_gcp_credit)], config["intervals"]["fast"]),
+            daemon=True,
+        ).start()
     for jobs, interval in ((ga4, config["intervals"]["ga4"]), (fast, config["intervals"]["fast"])):
         threading.Thread(target=loop, args=(collector, config["apps"], jobs, interval), daemon=True).start()
     serve(collector, config["port"])

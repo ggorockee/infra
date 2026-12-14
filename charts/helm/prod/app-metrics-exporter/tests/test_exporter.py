@@ -479,5 +479,39 @@ class DailyLatestTest(unittest.TestCase):
             ("app_daily_latest_info", {"metric": "new_users", "date": "2026-11-28"}, 1),
         ])
 
+
+
+class GcpCreditTest(unittest.TestCase):
+    NOTE = {
+        "budgetDisplayName": "gcp-free-credit",
+        "costAmount": 300.5,
+        "costIntervalStart": "2026-11-09T08:00:00Z",
+        "budgetAmount": 1000,
+        "budgetAmountType": "SPECIFIED_AMOUNT",
+        "currencyCode": "KRW",
+    }
+
+    def message(self, note, published):
+        import base64
+        import json
+        return {"ackId": published, "message": {"data": base64.b64encode(json.dumps(note).encode()).decode(), "publishTime": published}}
+
+    def test_remaining_is_budget_minus_spent(self):
+        values = {name: value for name, _, value in exporter.credit_samples(self.NOTE, 1.0)}
+        self.assertEqual(values["gcp_credit_total_krw"], 1000)
+        self.assertAlmostEqual(values["gcp_credit_remaining_krw"], 1000 - 300.5)
+        self.assertEqual(values["gcp_credit_notification_timestamp_seconds"], 1.0)
+
+    def test_remaining_never_negative(self):
+        values = {name: value for name, _, value in exporter.credit_samples({**self.NOTE, "costAmount": 5000}, 1.0)}
+        self.assertEqual(values["gcp_credit_remaining_krw"], 0)
+
+    def test_picks_latest_published(self):
+        old = self.message({**self.NOTE, "costAmount": 1}, "2026-12-14T10:00:00.123Z")
+        new = self.message({**self.NOTE, "costAmount": 2}, "2026-12-14T11:00:00Z")
+        note, _ = exporter.latest_budget_note([new, old])
+        self.assertEqual(note["costAmount"], 2)
+        self.assertIsNone(exporter.latest_budget_note([]))
+
 if __name__ == "__main__":
     unittest.main()

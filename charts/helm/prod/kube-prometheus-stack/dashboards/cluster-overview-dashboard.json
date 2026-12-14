@@ -153,7 +153,7 @@
           },
           "options": {
             "mode": "markdown",
-            "content": "### 클러스터 전체 현황 (woohalabs-prod-gke)\n\n\"모니터링할 수 없는 것은 관리할 수 없다.\" 클러스터에서 돌아가는 모든 서비스(리뷰맵, yangobot, woohalabs app-ads, ArgoCD, 모니터링, Istio, cert-manager, External Secrets, Cloud SQL, Redis)를 한 화면에서 봅니다. 위에서부터 **지금 상황 → 노드·용량 → 워크로드 → 서비스 트래픽 → 외부 접속 → 플랫폼 → DB** 순서입니다. 빨강/주황이 보이면 해당 행으로 내려가 원인을 찾으세요.\n\n| 항목 | 🟢 정상 | 🟠 경고 ([WARN] 메일) | 🔴 알람 ([ERROR]/[CRITICAL] 메일) |\n|---|---|---|---|\n| Ready 노드 | 2대 | - | 2대 미만 [CRITICAL] |\n| 노드 CPU | 5~50% | 50~80% (80% 15분 → [WARN]) | - |\n| 노드 메모리 | 20~60% | 60~80% (80% 15분 → [WARN]) | 95% 초과 [CRITICAL] |\n| 노드 디스크 | 75% 미만 (평소 55~72%) | 75~80% (80% 30분 → [WARN]) | - |\n| 클러스터 CPU/메모리 예약률 | 75% 미만 | 75~85% (85% → [WARN]) | - |\n| 사용 불가 Deployment/StatefulSet | 0 | - | 1개 이상 3분 [CRITICAL] |\n| 컨테이너 재시작 (1시간) | 0회 | 1회 [INFO], 3회 이상 [WARN] | OOMKilled [ERROR] |\n| 메모리 limit 대비 | 70% 미만 | 70~90% (90% 15분 → [WARN]) | - |\n| PVC 사용률 | 70% 미만 | 70~85% (85% 30분 → [WARN]) | - |\n| 외부 접속 검사 | 성공 | - | 3분 실패 [CRITICAL] |\n| 외부 접속 시간 | 0.5초 미만 | 0.5~2초 (2초 10분 → [WARN]) | - |\n| HTTPS 인증서 남은 일수 | 30~90일 | 7~21일 [WARN] | 7일 미만 [CRITICAL] |\n| 서비스 5xx 비율 | 1% 미만 | 1~5% | 5% 초과 10분 [ERROR] |\n| 서비스 응답 P95 | 300ms 미만 | 300ms~1초 (1초 15분 → [WARN]) | - |\n| 트래픽 (어제 같은 시각 대비) | 50~200% | 30% 미만 또는 5배 초과 [WARN] | - |\n| ArgoCD 앱 | 전부 Synced·Healthy | OutOfSync 30분 [WARN] | Degraded·sync 실패 [ERROR] |\n| ExternalSecret 동기화 실패 | 0 | - | 1개 이상 10분 [ERROR] |\n| DB 접속 | 성공 | - | 실패 2분 [CRITICAL] |\n| DB 연결 수 (최대 100) | 50 미만 | 50~80 (80 → [WARN]) | - |\n| DB 캐시 적중률 | 99% 이상 | 90~99% | 90% 미만 [INFO] |\n| Cloud SQL CPU | 50% 미만 (평소 11~48%) | 50~80% (80% 15분 → [WARN]) | - |\n| Cloud SQL 메모리 | 65% 미만 (평소 51~55%) | 65~80% (80% 15분 → [WARN]) | 95% 초과 [CRITICAL] |\n| Cloud SQL 디스크 | 50% 미만 (평소 약 4%) | 50~80% (80% 30분 → [WARN]) | 자동 확장 시 [INFO] |\n\n**메일 등급** (woohaen88@gmail.com): [CRITICAL] 서비스 중단·즉시 조치 / [ERROR] 기능 실패·조치 필요 / [WARN] 정상 범위 벗어남 / [INFO] 참고용 (현재 INFO까지 전부 발송). 해제되면 [RESOLVED] 메일 (INFO는 해제 메일 없음).\n\n**4xx 비율은 알림 없음**: 봇이 없는 경로를 많이 요청해서(리뷰맵 웹 4xx 약 60%) 알림 기준으로 쓰지 않고 표에서만 봅니다. 서비스 이름 `unknown`은 어떤 도메인에도 매칭되지 않는 요청(IP로 직접 들어오는 스캐너)입니다.\n\n각 차트 제목 옆 ⓘ 에 마우스를 올리면 차트별 설명이 나옵니다."
+            "content": "### 클러스터 전체 현황 (woohalabs-prod-gke)\n\n\"모니터링할 수 없는 것은 관리할 수 없다.\" 클러스터에서 돌아가는 모든 서비스(리뷰맵, yangobot, woohalabs app-ads, ArgoCD, 모니터링, Istio, cert-manager, External Secrets, Cloud SQL, Redis)를 한 화면에서 봅니다. 위에서부터 **지금 상황 → GCP 크레딧 → 노드·용량 → 워크로드 → 서비스 트래픽 → 외부 접속 → 플랫폼 → DB** 순서입니다. 빨강/주황이 보이면 해당 행으로 내려가 원인을 찾으세요.\n\n| 항목 | 🟢 정상 | 🟠 경고 ([WARN] 메일) | 🔴 알람 ([ERROR]/[CRITICAL] 메일) |\n|---|---|---|---|\n| Ready 노드 | 2대 | - | 2대 미만 [CRITICAL] |\n| 노드 CPU | 5~50% | 50~80% (80% 15분 → [WARN]) | - |\n| 노드 메모리 | 20~60% | 60~80% (80% 15분 → [WARN]) | 95% 초과 [CRITICAL] |\n| 노드 디스크 | 75% 미만 (평소 55~72%) | 75~80% (80% 30분 → [WARN]) | - |\n| 클러스터 CPU/메모리 예약률 | 75% 미만 | 75~85% (85% → [WARN]) | - |\n| 사용 불가 Deployment/StatefulSet | 0 | - | 1개 이상 3분 [CRITICAL] |\n| 컨테이너 재시작 (1시간) | 0회 | 1회 [INFO], 3회 이상 [WARN] | OOMKilled [ERROR] |\n| 메모리 limit 대비 | 70% 미만 | 70~90% (90% 15분 → [WARN]) | - |\n| PVC 사용률 | 70% 미만 | 70~85% (85% 30분 → [WARN]) | - |\n| 외부 접속 검사 | 성공 | - | 3분 실패 [CRITICAL] |\n| 외부 접속 시간 | 0.5초 미만 | 0.5~2초 (2초 10분 → [WARN]) | - |\n| HTTPS 인증서 남은 일수 | 30~90일 | 7~21일 [WARN] | 7일 미만 [CRITICAL] |\n| 서비스 5xx 비율 | 1% 미만 | 1~5% | 5% 초과 10분 [ERROR] |\n| 서비스 응답 P95 | 300ms 미만 | 300ms~1초 (1초 15분 → [WARN]) | - |\n| 트래픽 (어제 같은 시각 대비) | 50~200% | 30% 미만 또는 5배 초과 [WARN] | - |\n| ArgoCD 앱 | 전부 Synced·Healthy | OutOfSync 30분 [WARN] | Degraded·sync 실패 [ERROR] |\n| ExternalSecret 동기화 실패 | 0 | - | 1개 이상 10분 [ERROR] |\n| DB 접속 | 성공 | - | 실패 2분 [CRITICAL] |\n| DB 연결 수 (최대 100) | 50 미만 | 50~80 (80 → [WARN]) | - |\n| DB 캐시 적중률 | 99% 이상 | 90~99% | 90% 미만 [INFO] |\n| Cloud SQL CPU | 50% 미만 (평소 11~48%) | 50~80% (80% 15분 → [WARN]) | - |\n| Cloud SQL 메모리 | 65% 미만 (평소 51~55%) | 65~80% (80% 15분 → [WARN]) | 95% 초과 [CRITICAL] |\n| Cloud SQL 디스크 | 50% 미만 (평소 약 4%) | 50~80% (80% 30분 → [WARN]) | 자동 확장 시 [INFO] |\n| GCP 크레딧 남은 일수 | 14일 이상 | 7~14일 [WARN] | 7일 미만 [ERROR], 3일 미만 [CRITICAL], 잔액 12시간 미갱신 [ERROR] |\n\n**메일 등급** (woohaen88@gmail.com): [CRITICAL] 서비스 중단·즉시 조치 / [ERROR] 기능 실패·조치 필요 / [WARN] 정상 범위 벗어남 / [INFO] 참고용 (현재 INFO까지 전부 발송). 해제되면 [RESOLVED] 메일 (INFO는 해제 메일 없음).\n\n**4xx 비율은 알림 없음**: 봇이 없는 경로를 많이 요청해서(리뷰맵 웹 4xx 약 60%) 알림 기준으로 쓰지 않고 표에서만 봅니다. 서비스 이름 `unknown`은 어떤 도메인에도 매칭되지 않는 요청(IP로 직접 들어오는 스캐너)입니다.\n\n각 차트 제목 옆 ⓘ 에 마우스를 올리면 차트별 설명이 나옵니다."
           }
         }
       ]
@@ -552,12 +552,384 @@
     },
     {
       "type": "row",
+      "id": 45,
+      "title": "💳 GCP 무료 크레딧 (떨어지면 GKE·Cloud SQL 전부 멈춤)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "id": 46,
+      "title": "Σ 남은 크레딧 (원)",
+      "description": "[무엇] 무료 체험 크레딧 총액에서 크레딧 기간 시작(2026-11-09)부터 쓴 GCP 비용을 뺀 남은 금액입니다. 결제 콘솔 > 크레딧의 '잔액'과 거의 같아야 합니다(몇 시간 늦을 수 있음). 결제 예산 gcp-free-credit 알림(Pub/Sub, 하루 여러 번)을 app-metrics-exporter가 받아 만든 값입니다. 문서 claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md\n\n[보는 법] 누적으로 줄어드는 값입니다. 0이 되는 날은 옆 '소진 예상일'에서 봅니다.\n\n[범위] 색은 남은 일수 칸에서 판단합니다 (이 칸은 참고용).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "max(gcp_credit_remaining_krw)",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyKRW",
+          "noValue": "크레딧 알림 대기 중 (예산 알림이 아직 안 옴)",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "horizontal",
+        "justifyMode": "auto",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 5,
+        "h": 7
+      }
+    },
+    {
+      "type": "stat",
+      "id": 47,
+      "title": "⏳ 남은 일수",
+      "description": "[무엇] 남은 크레딧 ÷ 하루 평균 사용액. 지금 속도로 쓰면 며칠 뒤에 크레딧이 떨어지는지입니다. 하루 평균은 지표가 2일 넘게 쌓이면 최근 7일 기울기, 그 전에는 크레딧 시작일부터의 평균(실제보다 낮게 나와 남은 일수가 길게 보일 수 있음)입니다.\n\n[보는 법] 주황이면 새 무료 계정 이전 준비(4.8 이관 가이드), 빨강이면 이번 주 안에 이전하세요.\n\n[범위] 🟢 14일 이상 / 🟠 7~14일 ([WARN] 메일) / 🔴 7일 미만 ([ERROR], 3일 미만 [CRITICAL])",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "min(gcp_credit:days_left)",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: 일",
+          "noValue": "크레딧 알림 대기 중 (예산 알림이 아직 안 옴)",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 7
+              },
+              {
+                "color": "green",
+                "value": 14
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "horizontal",
+        "justifyMode": "auto",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        }
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 19,
+        "w": 4,
+        "h": 7
+      }
+    },
+    {
+      "type": "stat",
+      "id": 48,
+      "title": "📅 소진 예상일",
+      "description": "[무엇] 오늘 + 남은 일수. 지금 속도가 그대로일 때 크레딧이 0이 되는 날(한국 시간)입니다.\n\n[보는 법] 이 날짜 전에 새 계정으로 옮겨야 합니다. 사용량이 바뀌면 날짜도 바뀝니다.\n\n[범위] 색 판단은 '남은 일수' 칸 기준 (이 칸은 날짜 표시용).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "min(gcp_credit:runout_timestamp_seconds) * 1000",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "time:YYYY-MM-DD (ddd)",
+          "noValue": "크레딧 알림 대기 중 (예산 알림이 아직 안 옴)",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "horizontal",
+        "justifyMode": "auto",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        }
+      },
+      "gridPos": {
+        "x": 9,
+        "y": 19,
+        "w": 5,
+        "h": 7
+      }
+    },
+    {
+      "type": "stat",
+      "id": 49,
+      "title": "📅 하루 평균 사용 (원)",
+      "description": "[무엇] 하루에 쓰는 GCP 비용 평균 (크레딧 차감 전). 최근 7일 기울기, 지표가 2일 미만이면 크레딧 시작일부터의 평균입니다. 하루치 값이며 누적이 아닙니다.\n\n[보는 법] 갑자기 늘면 결제 콘솔 > 보고서에서 SKU별로 원인을 찾으세요.\n\n[범위] 참고용 (알림은 남은 일수 기준).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "max(gcp_credit:daily_spend_krw)",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyKRW",
+          "noValue": "크레딧 알림 대기 중 (예산 알림이 아직 안 옴)",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "horizontal",
+        "justifyMode": "auto",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        }
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 19,
+        "w": 5,
+        "h": 7
+      }
+    },
+    {
+      "type": "stat",
+      "id": 50,
+      "title": "잔액 갱신 경과",
+      "description": "[무엇] 마지막 결제 예산 알림을 받은 뒤 지난 시간입니다. 갱신이 멈추면 위 값들이 오래된 값입니다.\n\n[보는 법] 빨강이면 예산(gcloud billing budgets list)·Pub/Sub 구독·수집기 로그를 확인하세요.\n\n[범위] 🟢 6시간 미만 / 🟠 6~12시간 / 🔴 12시간 이상 ([ERROR] GcpCreditNotificationStale)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "time() - max(gcp_credit_notification_timestamp_seconds)",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "크레딧 알림 대기 중 (예산 알림이 아직 안 옴)",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 21600
+              },
+              {
+                "color": "red",
+                "value": 43200
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "horizontal",
+        "justifyMode": "auto",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        }
+      },
+      "gridPos": {
+        "x": 19,
+        "y": 19,
+        "w": 5,
+        "h": 7
+      }
+    },
+    {
+      "type": "row",
       "id": 7,
       "title": "노드 · 클러스터 용량",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 26,
         "w": 24,
         "h": 1
       },
@@ -630,7 +1002,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 19,
+        "y": 27,
         "w": 4,
         "h": 6
       }
@@ -707,7 +1079,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 19,
+        "y": 27,
         "w": 5,
         "h": 6
       }
@@ -784,7 +1156,7 @@
       },
       "gridPos": {
         "x": 9,
-        "y": 19,
+        "y": 27,
         "w": 5,
         "h": 6
       }
@@ -861,7 +1233,7 @@
       },
       "gridPos": {
         "x": 14,
-        "y": 19,
+        "y": 27,
         "w": 5,
         "h": 6
       }
@@ -950,7 +1322,7 @@
       },
       "gridPos": {
         "x": 19,
-        "y": 19,
+        "y": 27,
         "w": 5,
         "h": 6
       }
@@ -962,7 +1334,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 33,
         "w": 24,
         "h": 1
       },
@@ -1047,7 +1419,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 34,
         "w": 6,
         "h": 6
       }
@@ -1119,7 +1491,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 26,
+        "y": 34,
         "w": 4,
         "h": 6
       }
@@ -1196,7 +1568,7 @@
       },
       "gridPos": {
         "x": 10,
-        "y": 26,
+        "y": 34,
         "w": 4,
         "h": 6
       }
@@ -1309,7 +1681,7 @@
       },
       "gridPos": {
         "x": 14,
-        "y": 26,
+        "y": 34,
         "w": 10,
         "h": 6
       }
@@ -1390,7 +1762,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 32,
+        "y": 40,
         "w": 12,
         "h": 15
       }
@@ -1471,7 +1843,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 32,
+        "y": 40,
         "w": 12,
         "h": 15
       }
@@ -1483,7 +1855,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 47,
+        "y": 55,
         "w": 24,
         "h": 1
       },
@@ -1728,7 +2100,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 48,
+        "y": 56,
         "w": 24,
         "h": 9
       }
@@ -1799,7 +2171,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 57,
+        "y": 65,
         "w": 8,
         "h": 8
       }
@@ -1878,7 +2250,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 57,
+        "y": 65,
         "w": 8,
         "h": 8
       }
@@ -1957,7 +2329,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 57,
+        "y": 65,
         "w": 8,
         "h": 8
       }
@@ -1969,7 +2341,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 65,
+        "y": 73,
         "w": 24,
         "h": 1
       },
@@ -2050,7 +2422,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 66,
+        "y": 74,
         "w": 12,
         "h": 15
       }
@@ -2131,7 +2503,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 66,
+        "y": 74,
         "w": 12,
         "h": 15
       }
@@ -2143,7 +2515,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 81,
+        "y": 89,
         "w": 24,
         "h": 1
       },
@@ -2253,7 +2625,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 82,
+        "y": 90,
         "w": 5,
         "h": 7
       }
@@ -2408,7 +2780,7 @@
       },
       "gridPos": {
         "x": 5,
-        "y": 82,
+        "y": 90,
         "w": 9,
         "h": 7
       }
@@ -2504,7 +2876,7 @@
       },
       "gridPos": {
         "x": 14,
-        "y": 82,
+        "y": 90,
         "w": 10,
         "h": 7
       }
@@ -2516,7 +2888,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 89,
+        "y": 97,
         "w": 24,
         "h": 1
       },
@@ -2603,7 +2975,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 90,
+        "y": 98,
         "w": 4,
         "h": 7
       }
@@ -2691,7 +3063,7 @@
       },
       "gridPos": {
         "x": 4,
-        "y": 90,
+        "y": 98,
         "w": 7,
         "h": 7
       }
@@ -2767,7 +3139,7 @@
       },
       "gridPos": {
         "x": 11,
-        "y": 90,
+        "y": 98,
         "w": 6,
         "h": 7
       }
@@ -2844,7 +3216,7 @@
       },
       "gridPos": {
         "x": 17,
-        "y": 90,
+        "y": 98,
         "w": 7,
         "h": 7
       }
@@ -2974,7 +3346,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 97,
+        "y": 105,
         "w": 12,
         "h": 7
       }
@@ -3078,7 +3450,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 97,
+        "y": 105,
         "w": 12,
         "h": 7
       }
@@ -3157,7 +3529,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 104,
+        "y": 112,
         "w": 12,
         "h": 8
       }
@@ -3240,7 +3612,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 104,
+        "y": 112,
         "w": 12,
         "h": 8
       }
@@ -3252,7 +3624,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 112,
+        "y": 120,
         "w": 24,
         "h": 1
       },
@@ -3333,7 +3705,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 113,
+        "y": 121,
         "w": 8,
         "h": 8
       }
@@ -3413,7 +3785,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 113,
+        "y": 121,
         "w": 8,
         "h": 8
       }
@@ -3484,7 +3856,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 113,
+        "y": 121,
         "w": 8,
         "h": 8
       }
