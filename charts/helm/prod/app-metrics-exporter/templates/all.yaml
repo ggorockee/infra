@@ -1,6 +1,6 @@
 {{- $name := .Release.Name }}
 {{- $labels := printf "app.kubernetes.io/name: %s\napp.kubernetes.io/instance: %s" .Chart.Name $name }}
-{{- $config := dict "apps" .Values.apps "port" .Values.port "intervals" .Values.intervals "admobPublisher" .Values.admob.publisher }}
+{{- $config := dict "apps" .Values.apps "port" .Values.port "intervals" .Values.intervals "admobPublisher" .Values.admob.publisher "gcpCredit" .Values.gcpCredit }}
 apiVersion: v1
 kind: ServiceAccount
 metadata:

@@ -57,3 +57,54 @@ resource "google_service_account_iam_member" "app_metrics_reader_workload_identi
   role               = "roles/iam.workloadIdentityUser"
   member             = "serviceAccount:${var.project_id}.svc.id.goog[${var.namespace}/${var.app_metrics_kubernetes_service_account}]"
 }
+
+# GCP 무료 크레딧 잔액 감시 (2026-12-14)
+# - 결제 계정의 예산 "gcp-free-credit"이 이 토픽으로 사용 금액을 보내고(하루 여러 번),
+#   app-metrics-exporter가 구독에서 받아 gcp_credit_* 지표로 만든다.
+# - 예산 자체는 결제 계정 리소스라 Terraform 서비스 계정(결제 권한 없음)이 아니라 gcloud로 만든다.
+# - 문서: claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md
+resource "google_project_service" "credit_apis" {
+  for_each = toset(["pubsub.googleapis.com", "billingbudgets.googleapis.com"])
+
+  project            = var.project_id
+  service            = each.value
+  disable_on_destroy = false
+}
+
+resource "google_pubsub_topic" "credit_budget" {
+  name    = "gcp-credit-budget"
+  project = var.project_id
+
+  message_retention_duration = "86400s"
+
+  depends_on = [google_project_service.credit_apis]
+}
+
+# 결제 예산 알림 발신 계정이 토픽에 쓸 수 있게 한다
+resource "google_pubsub_topic_iam_member" "credit_budget_publisher" {
+  project = var.project_id
+  topic   = google_pubsub_topic.credit_budget.name
+  role    = "roles/pubsub.publisher"
+  member  = "serviceAccount:billing-budget-alert@system.gserviceaccount.com"
+}
+
+resource "google_pubsub_subscription" "credit_budget_exporter" {
+  name    = "gcp-credit-budget-exporter"
+  project = var.project_id
+  topic   = google_pubsub_topic.credit_budget.id
+
+  # 수집기가 10분마다 가져간다. 오래 멈춰 있어도 하루치만 남기면 된다 (가장 최근 값만 씀)
+  ack_deadline_seconds       = 60
+  message_retention_duration = "86400s"
+  expiration_policy {
+    ttl = ""
+  }
+}
+
+# app-metrics-exporter GSA: 이 구독만 읽기·확인 가능
+resource "google_pubsub_subscription_iam_member" "credit_budget_exporter_subscriber" {
+  project      = var.project_id
+  subscription = google_pubsub_subscription.credit_budget_exporter.name
+  role         = "roles/pubsub.subscriber"
+  member       = "serviceAccount:${google_service_account.app_metrics_reader.email}"
+}

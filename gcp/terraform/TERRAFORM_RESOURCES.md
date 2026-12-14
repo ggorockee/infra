@@ -1,6 +1,6 @@
 # GCP Terraform 리소스 현황
 
-**최종 업데이트**: 2026-12-07 (쓰이지 않던 Cloud Armor 정책 제거)
+**최종 업데이트**: 2026-12-14 (GCP 크레딧 소진 감시용 Pub/Sub 토픽·구독 추가)
 **프로젝트**: infra-480802
 **리전**: asia-northeast3 (서울)
 
@@ -37,7 +37,7 @@
 - Network: woohalabs-prod-vpc
 - Subnet: woohalabs-prod-private-subnet
 
-### ✅ 모니터링 IAM (5개 리소스, `module.monitoring`)
+### ✅ 모니터링 IAM·Pub/Sub (11개 리소스, `module.monitoring`)
 
 | 리소스 유형 | 이름 | 상태 | 설명 |
 |------------|------|------|------|
@@ -46,6 +46,11 @@
 | Service Account IAM Member | `roles/iam.workloadIdentityUser` → `yanggo-514212.svc.id.goog[monitoring/prometheus-stackdriver-exporter]` | 🟢 Active | Workload Identity (키 파일 없음) |
 | Service Account | `app-metrics-reader-prod@yanggo-514212.iam.gserviceaccount.com` | 🟢 Active | 앱 지표(GA4, Firebase Remote Config) 읽기 전용 계정. 이 프로젝트 권한 없음, GA4 뷰어와 `roles/firebaseremoteconfig.viewer`는 대상 쪽에서 부여 |
 | Service Account IAM Member | `roles/iam.workloadIdentityUser` → `yanggo-514212.svc.id.goog[monitoring/app-metrics-exporter]` | 🟢 Active | Workload Identity (키 파일 없음) |
+| Project Service (2) | `pubsub.googleapis.com`, `billingbudgets.googleapis.com` | 🟢 Active | 크레딧 감시용 API (끌 때 비활성화하지 않음) |
+| Pub/Sub Topic | `gcp-credit-budget` | 🟢 Active | 결제 예산 `gcp-free-credit`(gcloud로 만듦)이 사용 금액을 보냄 |
+| Pub/Sub Topic IAM Member | `roles/pubsub.publisher` → `billing-budget-alert@system.gserviceaccount.com` | 🟢 Active | 예산 알림 발신 권한 |
+| Pub/Sub Subscription | `gcp-credit-budget-exporter` (pull, 1일 보관) | 🟢 Active | app-metrics-exporter가 10분마다 가져감 |
+| Pub/Sub Subscription IAM Member | `roles/pubsub.subscriber` → app-metrics-reader-prod | 🟢 Active | 이 구독만 읽기·확인 |
 
 **용도**: Cloud SQL CPU·메모리·디스크 사용률을 prometheus-stackdriver-exporter가 읽어 Prometheus 알림·대시보드에 사용. 상세는 `claudedocs/cloudsql-monitoring.md`.
 
@@ -89,6 +94,21 @@
 - `main.tf`에서 `module "cloud_armor"` 주석 처리 → apply 시 정책 삭제
 
 **비용 영향**: 월 약 14,000원 절감 (Cloud Armor 정책·규칙 요금, 2026-12 결제 보고서 기준)
+
+---
+
+### 2026-12-14: GCP 무료 크레딧 소진 감시
+
+**배포된 리소스**: 6개 (`module.monitoring`)
+
+**변경 내역**:
+- API 활성화 `pubsub.googleapis.com`(이미 켜져 있음), `billingbudgets.googleapis.com`
+- Pub/Sub 토픽 `gcp-credit-budget`, 구독 `gcp-credit-budget-exporter`, 발신·구독 권한
+- 결제 예산 `gcp-free-credit`은 결제 계정 리소스라 Terraform이 아니라 gcloud로 만듦 (Terraform 서비스 계정에 결제 권한 없음)
+- 출력 `credit_budget_topic` 추가
+- 문서 `claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md`
+
+**비용 영향**: 사실상 없음 (Pub/Sub 월 10GiB 무료, 예산 알림은 하루 수십 건·건당 1KB 미만, 결제 예산 무료)
 
 ---
 
