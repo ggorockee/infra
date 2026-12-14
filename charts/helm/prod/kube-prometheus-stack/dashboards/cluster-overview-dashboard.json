@@ -567,7 +567,7 @@
       "type": "stat",
       "id": 46,
       "title": "Σ 남은 크레딧 (원)",
-      "description": "[무엇] 무료 체험 크레딧 총액에서 크레딧 기간 시작(2026-11-09)부터 쓴 GCP 비용을 뺀 남은 금액입니다. 결제 콘솔 > 크레딧의 '잔액'과 거의 같아야 합니다(몇 시간 늦을 수 있음). 결제 예산 gcp-free-credit 알림(Pub/Sub, 하루 여러 번)을 app-metrics-exporter가 받아 만든 값입니다. 문서 claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md\n\n[보는 법] 누적으로 줄어드는 값입니다. 0이 되는 날은 옆 '소진 예상일'에서 봅니다.\n\n[범위] 색은 남은 일수 칸에서 판단합니다 (이 칸은 참고용).",
+      "description": "[무엇] 무료 체험 크레딧 총액에서 크레딧 기간 시작(2026-11-09)부터 쓴 GCP 비용을 뺀 남은 금액입니다. 결제 콘솔 > 크레딧의 '잔액'과 거의 같아야 합니다(몇 시간 늦을 수 있음). 결제 예산 gcp-free-credit 알림(Pub/Sub, 하루 여러 번)을 app-metrics-exporter가 받아 만든 값입니다. 문서 claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md\n\n[보는 법] 누적으로 줄어드는 값입니다. 0이 되는 날은 옆 '소진 예상일'에서 봅니다.\n\n[범위] 색은 남은 일수 칸에서 판단합니다 (이 칸은 참고용).\n\n회색 '알림 대기 중'은 결제 예산 알림을 아직 받지 못한 상태입니다 (값 없음, 0 아님).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -579,7 +579,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max(gcp_credit_remaining_krw)",
+          "expr": "(max(gcp_credit_remaining_krw)) or vector(-1)",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -589,7 +589,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyKRW",
-          "noValue": "크레딧 알림 대기 중 (예산 알림이 아직 안 옴)",
+          "noValue": "크레딧 알림 대기 중",
           "color": {
             "mode": "thresholds"
           },
@@ -602,7 +602,20 @@
               }
             ]
           },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": -1000000000000000.0,
+                "to": -0.5,
+                "result": {
+                  "text": "알림 대기 중",
+                  "color": "#808080",
+                  "index": 0
+                }
+              }
+            }
+          ],
           "decimals": 0
         },
         "overrides": []
@@ -636,7 +649,7 @@
       "type": "stat",
       "id": 47,
       "title": "⏳ 남은 일수",
-      "description": "[무엇] 남은 크레딧 ÷ 하루 평균 사용액. 지금 속도로 쓰면 며칠 뒤에 크레딧이 떨어지는지입니다. 하루 평균은 지표가 2일 넘게 쌓이면 최근 7일 기울기, 그 전에는 크레딧 시작일부터의 평균(실제보다 낮게 나와 남은 일수가 길게 보일 수 있음)입니다.\n\n[보는 법] 주황이면 새 무료 계정 이전 준비(4.8 이관 가이드), 빨강이면 이번 주 안에 이전하세요.\n\n[범위] 🟢 14일 이상 / 🟠 7~14일 ([WARN] 메일) / 🔴 7일 미만 ([ERROR], 3일 미만 [CRITICAL])",
+      "description": "[무엇] 남은 크레딧 ÷ 하루 평균 사용액. 지금 속도로 쓰면 며칠 뒤에 크레딧이 떨어지는지입니다. 하루 평균은 지표가 2일 넘게 쌓이면 최근 7일 기울기, 그 전에는 크레딧 시작일부터의 평균(실제보다 낮게 나와 남은 일수가 길게 보일 수 있음)입니다.\n\n[보는 법] 주황이면 새 무료 계정 이전 준비(4.8 이관 가이드), 빨강이면 이번 주 안에 이전하세요.\n\n[범위] 🟢 14일 이상 / 🟠 7~14일 ([WARN] 메일) / 🔴 7일 미만 ([ERROR], 3일 미만 [CRITICAL])\n\n회색 '알림 대기 중'은 결제 예산 알림을 아직 받지 못한 상태입니다 (값 없음, 0 아님).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -648,7 +661,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "min(gcp_credit:days_left)",
+          "expr": "(min(gcp_credit:days_left)) or vector(-1)",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -658,7 +671,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "suffix: 일",
-          "noValue": "크레딧 알림 대기 중 (예산 알림이 아직 안 옴)",
+          "noValue": "크레딧 알림 대기 중",
           "color": {
             "mode": "thresholds"
           },
@@ -679,7 +692,20 @@
               }
             ]
           },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": -1000000000000000.0,
+                "to": -0.5,
+                "result": {
+                  "text": "알림 대기 중",
+                  "color": "#808080",
+                  "index": 0
+                }
+              }
+            }
+          ],
           "decimals": 1
         },
         "overrides": []
@@ -713,7 +739,7 @@
       "type": "stat",
       "id": 48,
       "title": "📅 소진 예상일",
-      "description": "[무엇] 오늘 + 남은 일수. 지금 속도가 그대로일 때 크레딧이 0이 되는 날(한국 시간)입니다.\n\n[보는 법] 이 날짜 전에 새 계정으로 옮겨야 합니다. 사용량이 바뀌면 날짜도 바뀝니다.\n\n[범위] 색 판단은 '남은 일수' 칸 기준 (이 칸은 날짜 표시용).",
+      "description": "[무엇] 오늘 + 남은 일수. 지금 속도가 그대로일 때 크레딧이 0이 되는 날(한국 시간)입니다.\n\n[보는 법] 이 날짜 전에 새 계정으로 옮겨야 합니다. 사용량이 바뀌면 날짜도 바뀝니다.\n\n[범위] 색 판단은 '남은 일수' 칸 기준 (이 칸은 날짜 표시용).\n\n회색 '알림 대기 중'은 결제 예산 알림을 아직 받지 못한 상태입니다 (값 없음, 0 아님).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -725,7 +751,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "min(gcp_credit:runout_timestamp_seconds) * 1000",
+          "expr": "(min(gcp_credit:runout_timestamp_seconds) * 1000) or vector(-1)",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -735,7 +761,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "time:YYYY-MM-DD (ddd)",
-          "noValue": "크레딧 알림 대기 중 (예산 알림이 아직 안 옴)",
+          "noValue": "크레딧 알림 대기 중",
           "color": {
             "mode": "thresholds"
           },
@@ -748,7 +774,20 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": -1000000000000000.0,
+                "to": -0.5,
+                "result": {
+                  "text": "알림 대기 중",
+                  "color": "#808080",
+                  "index": 0
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -781,7 +820,7 @@
       "type": "stat",
       "id": 49,
       "title": "📅 하루 평균 사용 (원)",
-      "description": "[무엇] 하루에 쓰는 GCP 비용 평균 (크레딧 차감 전). 최근 7일 기울기, 지표가 2일 미만이면 크레딧 시작일부터의 평균입니다. 하루치 값이며 누적이 아닙니다.\n\n[보는 법] 갑자기 늘면 결제 콘솔 > 보고서에서 SKU별로 원인을 찾으세요.\n\n[범위] 참고용 (알림은 남은 일수 기준).",
+      "description": "[무엇] 하루에 쓰는 GCP 비용 평균 (크레딧 차감 전). 최근 7일 기울기, 지표가 2일 미만이면 크레딧 시작일부터의 평균입니다. 하루치 값이며 누적이 아닙니다.\n\n[보는 법] 갑자기 늘면 결제 콘솔 > 보고서에서 SKU별로 원인을 찾으세요.\n\n[범위] 참고용 (알림은 남은 일수 기준).\n\n회색 '알림 대기 중'은 결제 예산 알림을 아직 받지 못한 상태입니다 (값 없음, 0 아님).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -793,7 +832,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "max(gcp_credit:daily_spend_krw)",
+          "expr": "(max(gcp_credit:daily_spend_krw)) or vector(-1)",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -803,7 +842,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyKRW",
-          "noValue": "크레딧 알림 대기 중 (예산 알림이 아직 안 옴)",
+          "noValue": "크레딧 알림 대기 중",
           "color": {
             "mode": "thresholds"
           },
@@ -816,7 +855,20 @@
               }
             ]
           },
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": -1000000000000000.0,
+                "to": -0.5,
+                "result": {
+                  "text": "알림 대기 중",
+                  "color": "#808080",
+                  "index": 0
+                }
+              }
+            }
+          ],
           "decimals": 0
         },
         "overrides": []
@@ -850,7 +902,7 @@
       "type": "stat",
       "id": 50,
       "title": "잔액 갱신 경과",
-      "description": "[무엇] 마지막 결제 예산 알림을 받은 뒤 지난 시간입니다. 갱신이 멈추면 위 값들이 오래된 값입니다.\n\n[보는 법] 빨강이면 예산(gcloud billing budgets list)·Pub/Sub 구독·수집기 로그를 확인하세요.\n\n[범위] 🟢 6시간 미만 / 🟠 6~12시간 / 🔴 12시간 이상 ([ERROR] GcpCreditNotificationStale)",
+      "description": "[무엇] 마지막 결제 예산 알림을 받은 뒤 지난 시간입니다. 갱신이 멈추면 위 값들이 오래된 값입니다.\n\n[보는 법] 빨강이면 예산(gcloud billing budgets list)·Pub/Sub 구독·수집기 로그를 확인하세요.\n\n[범위] 🟢 6시간 미만 / 🟠 6~12시간 / 🔴 12시간 이상 ([ERROR] GcpCreditNotificationStale)\n\n회색 '알림 대기 중'은 결제 예산 알림을 아직 받지 못한 상태입니다 (값 없음, 0 아님).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -862,7 +914,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "time() - max(gcp_credit_notification_timestamp_seconds)",
+          "expr": "(time() - max(gcp_credit_notification_timestamp_seconds)) or vector(-1)",
           "legendFormat": "",
           "instant": true,
           "range": false,
@@ -872,7 +924,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "s",
-          "noValue": "크레딧 알림 대기 중 (예산 알림이 아직 안 옴)",
+          "noValue": "크레딧 알림 대기 중",
           "color": {
             "mode": "thresholds"
           },
@@ -893,7 +945,20 @@
               }
             ]
           },
-          "mappings": []
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": -1000000000000000.0,
+                "to": -0.5,
+                "result": {
+                  "text": "알림 대기 중",
+                  "color": "#808080",
+                  "index": 0
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
