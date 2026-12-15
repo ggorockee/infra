@@ -1136,8 +1136,8 @@ additionalPrometheusRulesMap:
           # 하루 평균 사용액: 2일 넘게 쌓이면 최근 7일 기울기, 그 전에는 크레딧 시작일부터의 평균
           - record: gcp_credit:daily_spend_krw
             expr: |
-              (deriv(gcp_credit_spent_krw[7d]) * 86400 and count_over_time(gcp_credit_spent_krw[7d]) > 2880)
-              or gcp_credit_spent_krw / ((time() - gcp_credit_start_timestamp_seconds) / 86400)
+              (deriv(gcp_credit_used_krw[7d]) * 86400 and count_over_time(gcp_credit_used_krw[7d]) > 2880)
+              or gcp_credit_used_krw / ((time() - gcp_credit_start_timestamp_seconds) / 86400)
           - record: gcp_credit:days_left
             expr: gcp_credit_remaining_krw / clamp_min(gcp_credit:daily_spend_krw, 1)
           - record: gcp_credit:runout_timestamp_seconds

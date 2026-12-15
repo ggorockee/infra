@@ -110,7 +110,9 @@ HELP = {
     "app_admob_earnings_usd": "AdMob 예상 수입 (USD). window: 1d·7d·prev7d·28d(어제까지), today(오늘, 집계 중), all(AdMob 기록 전체 누적)",
     "app_admob_period_info": "AdMob 기간 window의 실제 날짜 (start·end 라벨, 값은 항상 1). 대시보드 이름에 날짜를 붙일 때 쓴다",
     "gcp_credit_total_krw": "GCP 무료 크레딧 총액 (원, 결제 예산 금액)",
-    "gcp_credit_spent_krw": "크레딧 기간 시작부터 무료 체험 크레딧으로 낼 GCP 비용 (원, 무료 등급 등 다른 크레딧은 뺀 금액, 결제 예산 알림)",
+    "gcp_credit_gross_krw": "크레딧 기간 시작부터 쓴 GCP 비용 총액 (원, 모든 크레딧 차감 전, 결제 예산 알림 그대로)",
+    "gcp_credit_net_ratio": "총액 중 무료 체험 크레딧이 내는 비율 (설정값, 콘솔 예산 지출 ÷ 총액)",
+    "gcp_credit_used_krw": "무료 체험 크레딧 사용액 추정 (원, 총액 × net_ratio)",
     "gcp_credit_remaining_krw": "남은 GCP 무료 크레딧 (원, 총액 − 쓴 비용, 대략값)",
     "gcp_credit_start_timestamp_seconds": "크레딧 기간 시작 시각",
     "gcp_credit_notification_timestamp_seconds": "마지막 결제 예산 알림 발행 시각",
@@ -1090,21 +1092,28 @@ PUBSUB_URL = "https://pubsub.googleapis.com/v1/"
 CREDIT_LAST = {}
 
 
-def credit_samples(note, published):
+def credit_samples(note, published, net_ratio=1.0):
     """GCP 결제 예산 알림(JSON) → 크레딧 지표.
 
-    예산 금액 = 무료 크레딧 총액, 비용은 무료 체험(PROMOTION)만 빼지 않은 금액(INCLUDE_SPECIFIED_CREDITS)이므로
-    예산 − 비용 = 남은 크레딧(대략)이다. 설명: claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md
+    예산 금액 = 무료 크레딧 총액. 알림의 costAmount 는 예산의 크레딧 설정과 상관없이 크레딧을 빼기 전 총액이다
+    (2026-12-15 확인: 콘솔 예산 지출 + 절감액과 정확히 같음). GKE 무료 등급 같은 절감액은 알림에 없으므로
+    총액 × net_ratio(콘솔 예산 지출 ÷ 총액, 사람이 맞춘 값)로 무료 체험 크레딧 사용액을 추정한다.
+    설명: claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md
     """
     budget = float(note["budgetAmount"])
-    spent = float(note["costAmount"])
+    gross = float(note["costAmount"])
+    if not 0 < net_ratio <= 1:
+        raise ValueError("netRatio 는 0보다 크고 1 이하")
+    spent = gross * net_ratio
     if budget <= 0:
         raise ValueError("예산 금액이 0 이하")
     start = datetime.fromisoformat(note["costIntervalStart"].replace("Z", "+00:00"))
     labels = {"budget": note.get("budgetDisplayName", ""), "currency": note.get("currencyCode", "")}
     return [
         ("gcp_credit_total_krw", labels, budget),
-        ("gcp_credit_spent_krw", labels, spent),
+        ("gcp_credit_gross_krw", labels, gross),
+        ("gcp_credit_net_ratio", labels, net_ratio),
+        ("gcp_credit_used_krw", labels, spent),
         ("gcp_credit_remaining_krw", labels, max(budget - spent, 0.0)),
         ("gcp_credit_start_timestamp_seconds", labels, start.timestamp()),
         ("gcp_credit_notification_timestamp_seconds", labels, published),
@@ -1131,7 +1140,7 @@ def collect_gcp_credit(account):
     received = json.loads(raw or b"{}").get("receivedMessages", [])
     latest = latest_budget_note(received)
     if latest:
-        samples = credit_samples(*latest)  # 형식이 틀리면 확인 응답 전에 실패시켜 메시지를 다시 받게 한다
+        samples = credit_samples(*latest, account["netRatio"])  # 형식이 틀리면 확인 응답 전에 실패시켜 메시지를 다시 받게 한다
         CREDIT_LAST["samples"] = samples
     if received:
         fetch(PUBSUB_URL + subscription + ":acknowledge", {"ackIds": [r["ackId"] for r in received]}, TOKEN.header())
@@ -1264,7 +1273,11 @@ def main():
         daemon=True,
     ).start()
     if config.get("gcpCredit", {}).get("subscription"):
-        credit = {"name": "GCP", "creditSubscription": config["gcpCredit"]["subscription"]}
+        credit = {
+            "name": "GCP",
+            "creditSubscription": config["gcpCredit"]["subscription"],
+            "netRatio": float(config["gcpCredit"].get("netRatio", 1.0)),
+        }
         threading.Thread(
             target=loop, args=(collector, [credit], [("gcp_credit", "creditSubscription", collect_gcp_credit)], config["intervals"]["fast"]),
             daemon=True,

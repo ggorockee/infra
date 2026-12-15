@@ -502,6 +502,14 @@ class GcpCreditTest(unittest.TestCase):
         self.assertAlmostEqual(values["gcp_credit_remaining_krw"], 1000 - 300.5)
         self.assertEqual(values["gcp_credit_notification_timestamp_seconds"], 1.0)
 
+    def test_net_ratio_scales_spent(self):
+        values = {name: value for name, _, value in exporter.credit_samples(self.NOTE, 1.0, 0.5)}
+        self.assertEqual(values["gcp_credit_gross_krw"], 300.5)
+        self.assertAlmostEqual(values["gcp_credit_used_krw"], 150.25)
+        self.assertAlmostEqual(values["gcp_credit_remaining_krw"], 1000 - 150.25)
+        with self.assertRaises(ValueError):
+            exporter.credit_samples(self.NOTE, 1.0, 0)
+
     def test_remaining_never_negative(self):
         values = {name: value for name, _, value in exporter.credit_samples({**self.NOTE, "costAmount": 5000}, 1.0)}
         self.assertEqual(values["gcp_credit_remaining_krw"], 0)

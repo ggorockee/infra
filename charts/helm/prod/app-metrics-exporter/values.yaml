@@ -29,6 +29,8 @@ admob:
 # 설명: claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md
 gcpCredit:
   subscription: ""
+  # 예산 알림 총액 중 무료 체험 크레딧이 내는 비율 (prod override 설명 참고)
+  netRatio: 1.0
 
 # 수집 대상 앱. 예시는 prod override 참고
 apps: []
