@@ -17,10 +17,9 @@ admob:
 # 새 결제 계정으로 옮기면 예산만 다시 만들면 됨. 문서 claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md
 gcpCredit:
   subscription: projects/yanggo-514212/subscriptions/gcp-credit-budget-exporter
-  # 예산 알림 금액은 절감액(GKE 무료 등급 등)을 빼기 전 총액이라 이 비율을 곱해 크레딧 사용액을 추정한다.
-  # 값 = 결제 콘솔 > 예산 및 한도의 gcp-free-credit 지출 ÷ 같은 때 gcp_credit_gross_krw.
-  # 2026-12-15 19:45 KST 맞춤. 점검 때 콘솔 크레딧 잔액과 대시보드가 어긋나면 다시 맞춘다
-  netRatio: 0.678
+  # 예산 알림 금액 × netRatio = 무료 체험 크레딧 사용액. 예산이 PROMOTION 외 크레딧을 반영하므로(문서 3.7)
+  # 알림 금액이 곧 사용액이라 1.0. 점검 때 대시보드 "남은 크레딧"이 콘솔 > 크레딧 잔액과 크게 어긋날 때만 보정
+  netRatio: 1.0
 
 # 앱을 추가하거나 스토어에 공개되면 이 목록을 고친다
 # - released: 스토어에 공개되어 있어야 하는 플랫폼 (빠지면 AppStoreListingMissing 알림)
