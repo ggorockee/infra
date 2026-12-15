@@ -110,7 +110,7 @@ HELP = {
     "app_admob_earnings_usd": "AdMob 예상 수입 (USD). window: 1d·7d·prev7d·28d(어제까지), today(오늘, 집계 중), all(AdMob 기록 전체 누적)",
     "app_admob_period_info": "AdMob 기간 window의 실제 날짜 (start·end 라벨, 값은 항상 1). 대시보드 이름에 날짜를 붙일 때 쓴다",
     "gcp_credit_total_krw": "GCP 무료 크레딧 총액 (원, 결제 예산 금액)",
-    "gcp_credit_spent_krw": "크레딧 기간 시작부터 쓴 GCP 비용 (원, 크레딧 차감 전, 결제 예산 알림)",
+    "gcp_credit_spent_krw": "크레딧 기간 시작부터 무료 체험 크레딧으로 낼 GCP 비용 (원, 무료 등급 등 다른 크레딧은 뺀 금액, 결제 예산 알림)",
     "gcp_credit_remaining_krw": "남은 GCP 무료 크레딧 (원, 총액 − 쓴 비용, 대략값)",
     "gcp_credit_start_timestamp_seconds": "크레딧 기간 시작 시각",
     "gcp_credit_notification_timestamp_seconds": "마지막 결제 예산 알림 발행 시각",
@@ -1093,7 +1093,7 @@ CREDIT_LAST = {}
 def credit_samples(note, published):
     """GCP 결제 예산 알림(JSON) → 크레딧 지표.
 
-    예산 금액 = 무료 크레딧 총액, 비용은 크레딧을 빼기 전 금액(EXCLUDE_ALL_CREDITS)이므로
+    예산 금액 = 무료 크레딧 총액, 비용은 무료 체험(PROMOTION)만 빼지 않은 금액(INCLUDE_SPECIFIED_CREDITS)이므로
     예산 − 비용 = 남은 크레딧(대략)이다. 설명: claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md
     """
     budget = float(note["budgetAmount"])
