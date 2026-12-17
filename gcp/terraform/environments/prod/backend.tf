@@ -2,7 +2,7 @@ terraform {
   required_version = ">= 1.5.0"
 
   backend "gcs" {
-    bucket = "yanggo-514212-tfstate"
+    bucket = "sunlit-context-518011-d5-tfstate"
     prefix = "env/prod/woohalabs-prod"
   }
 
