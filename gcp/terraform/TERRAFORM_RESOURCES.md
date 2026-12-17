@@ -1,6 +1,6 @@
 # GCP Terraform 리소스 현황
 
-**최종 업데이트**: 2026-12-17 (새 프로젝트로 이관 1차)
+**최종 업데이트**: 2026-12-17 (새 프로젝트로 이관 1·2차)
 **프로젝트**: sunlit-context-518011-d5
 **리전**: asia-northeast3 (서울)
 
@@ -88,7 +88,8 @@
 
 - 상태 버킷과 `project_id`를 새 프로젝트로 변경. 이 apply부터 Terraform은 새 프로젝트만 관리함 (옛 `yanggo-514212` 자원은 그대로 남고, 상태는 `yanggo-514212-tfstate`에 보존)
 - 새로 생성: GKE와 노드풀 2개, Cloud SQL(DB 3개·사용자 3개), VPC Peering, 모니터링 서비스 계정, 크레딧 감시 Pub/Sub
-- `external_secrets` 모듈은 GKE 생성 뒤 2차 PR에서 다시 켬
+- 1차 apply 완료: 25개 생성, Cloud SQL 사설 IP `172.20.0.3`
+- 2차: ESO CRD 11개를 Helm 소유권 표시와 함께 먼저 설치한 뒤 `external_secrets` 모듈을 다시 켬
 - `hotsao` DB·사용자는 Terraform 밖이라 gcloud로 만듦
 - 비용: 구성이 같아 월 예상 비용은 옛 프로젝트와 같음. 전환 기간에는 양쪽에서 각각의 크레딧이 쓰임
 
