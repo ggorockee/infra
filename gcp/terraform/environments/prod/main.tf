@@ -110,19 +110,17 @@ module "cloud_sql" {
 
 # Phase 2: External Secrets Operator deployment
 # 2차 부트스트랩: GKE 생성 완료 후 재활성화 (ESO CRD는 Helm 소유권 라벨과 함께 사전 설치됨)
-# 2026-12-17 sunlit-context-518011-d5 이관 1차: kubernetes_manifest는 GKE가 있어야 plan이 되므로 잠시 끔.
-# GKE 생성 뒤 2차 PR에서 다시 켠다.
-# module "external_secrets" {
-#   source = "../../modules/external-secrets"
-#
-#   project_id       = var.project_id
-#   region           = var.region
-#   environment      = var.environment
-#   cluster_name     = module.gke.cluster_name
-#   cluster_location = module.gke.cluster_location
-#
-#   depends_on = [module.gke]
-# }
+module "external_secrets" {
+  source = "../../modules/external-secrets"
+
+  project_id       = var.project_id
+  region           = var.region
+  environment      = var.environment
+  cluster_name     = module.gke.cluster_name
+  cluster_location = module.gke.cluster_location
+
+  depends_on = [module.gke]
+}
 
 # Cloud Monitoring 읽기 전용 계정 (Cloud SQL CPU·메모리·디스크 → Prometheus)
 # 사용처: monitoring/prometheus-stackdriver-exporter (Workload Identity)
