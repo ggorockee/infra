@@ -1,7 +1,7 @@
 # GCP Terraform 리소스 현황
 
-**최종 업데이트**: 2026-12-14 (GCP 크레딧 소진 감시용 Pub/Sub 토픽·구독 추가)
-**프로젝트**: infra-480802
+**최종 업데이트**: 2026-12-17 (새 프로젝트로 이관 1차)
+**프로젝트**: sunlit-context-518011-d5
 **리전**: asia-northeast3 (서울)
 
 ---
@@ -41,11 +41,11 @@
 
 | 리소스 유형 | 이름 | 상태 | 설명 |
 |------------|------|------|------|
-| Service Account | `monitoring-reader-prod@yanggo-514212.iam.gserviceaccount.com` | 🟢 Active | Cloud Monitoring 지표 읽기 전용 계정 |
+| Service Account | `monitoring-reader-prod@sunlit-context-518011-d5.iam.gserviceaccount.com` | 🟢 Active | Cloud Monitoring 지표 읽기 전용 계정 |
 | Project IAM Member | `roles/monitoring.viewer` → monitoring-reader-prod | 🟢 Active | 지표 조회만 가능 (쓰기·설정 변경 불가) |
-| Service Account IAM Member | `roles/iam.workloadIdentityUser` → `yanggo-514212.svc.id.goog[monitoring/prometheus-stackdriver-exporter]` | 🟢 Active | Workload Identity (키 파일 없음) |
-| Service Account | `app-metrics-reader-prod@yanggo-514212.iam.gserviceaccount.com` | 🟢 Active | 앱 지표(GA4, Firebase Remote Config) 읽기 전용 계정. 이 프로젝트 권한 없음, GA4 뷰어와 `roles/firebaseremoteconfig.viewer`는 대상 쪽에서 부여 |
-| Service Account IAM Member | `roles/iam.workloadIdentityUser` → `yanggo-514212.svc.id.goog[monitoring/app-metrics-exporter]` | 🟢 Active | Workload Identity (키 파일 없음) |
+| Service Account IAM Member | `roles/iam.workloadIdentityUser` → `sunlit-context-518011-d5.svc.id.goog[monitoring/prometheus-stackdriver-exporter]` | 🟢 Active | Workload Identity (키 파일 없음) |
+| Service Account | `app-metrics-reader-prod@sunlit-context-518011-d5.iam.gserviceaccount.com` | 🟢 Active | 앱 지표(GA4, Firebase Remote Config) 읽기 전용 계정. 이 프로젝트 권한 없음, GA4 뷰어와 `roles/firebaseremoteconfig.viewer`는 대상 쪽에서 부여 |
+| Service Account IAM Member | `roles/iam.workloadIdentityUser` → `sunlit-context-518011-d5.svc.id.goog[monitoring/app-metrics-exporter]` | 🟢 Active | Workload Identity (키 파일 없음) |
 | Project Service (2) | `pubsub.googleapis.com`, `billingbudgets.googleapis.com` | 🟢 Active | 크레딧 감시용 API (끌 때 비활성화하지 않음) |
 | Pub/Sub Topic | `gcp-credit-budget` | 🟢 Active | 결제 예산 `gcp-free-credit`(gcloud로 만듦)이 사용 금액을 보냄 |
 | Pub/Sub Topic IAM Member | `roles/pubsub.publisher` → `billing-budget-alert@system.gserviceaccount.com` | 🟢 Active | 예산 알림 발신 권한 |
@@ -83,6 +83,14 @@
 ---
 
 ## 📈 리소스 히스토리
+
+### 2026-12-17: 새 프로젝트 `sunlit-context-518011-d5`로 이관 1차
+
+- 상태 버킷과 `project_id`를 새 프로젝트로 변경. 이 apply부터 Terraform은 새 프로젝트만 관리함 (옛 `yanggo-514212` 자원은 그대로 남고, 상태는 `yanggo-514212-tfstate`에 보존)
+- 새로 생성: GKE와 노드풀 2개, Cloud SQL(DB 3개·사용자 3개), VPC Peering, 모니터링 서비스 계정, 크레딧 감시 Pub/Sub
+- `external_secrets` 모듈은 GKE 생성 뒤 2차 PR에서 다시 켬
+- `hotsao` DB·사용자는 Terraform 밖이라 gcloud로 만듦
+- 비용: 구성이 같아 월 예상 비용은 옛 프로젝트와 같음. 전환 기간에는 양쪽에서 각각의 크레딧이 쓰임
 
 ### 2026-12-07: 쓰이지 않던 Cloud Armor 정책 제거
 

@@ -1,7 +1,7 @@
 variable "project_id" {
   description = "GCP 프로젝트 ID"
   type        = string
-  default     = "yanggo-514212"
+  default     = "sunlit-context-518011-d5"
 }
 
 variable "region" {
