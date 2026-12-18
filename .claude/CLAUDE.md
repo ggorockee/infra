@@ -491,7 +491,7 @@ kube-prometheus-stack 차트에 직접 추가한 파일 (upstream 업그레이�
 | ReviewMaps HTTP Metrics | `reviewmaps-http-metrics` | Go API 서버 요청 수, P95, 5xx, 관리자 로그인·변경·세션·최근 변경 표(ReviewMaps-DB), 카테고리 매핑(미매핑 원본, 출처별 카테고리 없는 캠페인 비율) |
 | 💰 광고비 관리 | `ads-cost` | 광고비 판정(캠페인별 조치), 📅 하루치·Σ 누적, 추이·등락·월말 예상, 캠페인별, 단가(CPC·CPM·CTR), 알림. 문서 `claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md` |
 | 앱·광고·스토어 현황 | `app-ads-overview` | 세 앱의 사용자·신규, 비정상 종료, 💵 광고 수입 📅 오늘·Σ 누적(AdMob API, 앱별+전체, 2026-12-08, **금액은 원화**: 달러 × 돌려받엔 서버의 수출입은행 USD 환율 `yenback_exchange_rate_krw`, 💱 적용 환율 칸, 2026-12-09), 📈 수입 인사이트(날짜별 앱별 쌓은 막대+7일 이동평균선, Σ 누적 추이, 날짜별 eCPM, 앱별 비중, 이번 주 vs 지난 주, 2026-12-09), AdMob 광고 단위별 수입·eCPM, 앱 오프닝 표시율, Google Ads 비용·유입, 신규 사용자 1일·7일 잔존율(광고/그 외), 스토어 공개·버전·Remote Config 값, app-ads.txt |
-| 라익찍스 (like-zzix) | `like-zzix` | API 서버 상태, 촬영 퍼널(프리셋 선택 → Perfect Match → 저장), 앱 버전 분포·업데이트 반응, 저장 실패·카메라 사용 불가 비율, 관리자 콘솔·DB 연결·프리셋 갱신, 👤 회원(일반·스태프 수, 가입·로그인 결과, 인증 메일, 탈퇴, 2026-12-13) |
+| 라익찍스 (like-zzix) | `like-zzix` | API 서버 상태, 촬영 퍼널(프리셋 선택 → Perfect Match → 저장), 앱 버전 분포·업데이트 반응, 저장 실패·카메라 사용 불가 비율, 관리자 콘솔·DB 연결·프리셋 갱신, 👤 회원(일반·스태프 수, 가입·로그인 결과, 인증 메일, 탈퇴, 2026-12-13), 🎨 색감 필터(바꿈·필터 입혀 저장·저장 중 사용 비율·처리 실패, 2026-12-18) |
 
 차트 색상 기준값 = 알림 규칙 기준값이므로 한쪽을 바꾸면 다른 쪽도 같이 바꿉니다. 대시보드를 새로 만들거나 고칠 때 아래 작성 규칙을 따릅니다 (사용자가 가독성을 직접 지적해 정한 규칙).
 
@@ -557,6 +557,7 @@ kube-prometheus-stack 차트에 직접 추가한 파일 (upstream 업그레이�
 | LikeZzixEmailCodeSendFailing / LikeZzixAccountErrors | 인증 코드 메일 30분 2회 실패 / 로그인 서버 오류 30분 3회 (회원 계정, like-zzix 문서 2.6. 메일은 GSM `prod-monitoring-smtp-credentials` Gmail 계정을 ExternalSecret `extraKeys`로 가져옴) | ERROR |
 | LikeZzixSocialLoginBroken | 한 로그인 방법의 토큰 검증 실패 1시간 5회 이상이고 성공 0 (클라이언트 ID 불일치) | WARN |
 | LikeZzixCameraUnavailableHigh | 1시간 카메라 실패(카메라 없음·열기 실패, 권한 거부 제외) 비율 20% 초과 (실행 5회 이상) | WARN |
+| LikeZzixFilterFailing | 1시간 색감 필터 처리 실패(미리보기 GL·사진 필터) 3회 이상. 사진은 필터 없이 저장됨, 급하면 Remote Config `camera_filter_enabled=false` (like-zzix 문서 2.7, 2026-12-18) | WARN |
 | AppForceUpdateLockout / AppStoreListingMissing | 강제 업데이트 최소 버전 > 스토어 버전 10분 / 공개 앱이 스토어에서 30분 안 보임 | CRITICAL |
 | AppMetricsExporterDown / AppAdsTxtInvalid / AdImpressionsZero / AppCrashFreeCritical | 수집기 중단 / app-ads.txt 이상 / 어제 광고 노출 0(사용자 5명 이상) / 7일 비정상 종료 없는 사용자 85% 미만 | ERROR |
 | AppCrashFreeLow / AdRevenueDropped / AppOpenAdShowRateLow / AdsSpendWithoutInstalls / AppMetricsCollectStale | 95% 미만 / 수입 이전 7일의 50% 미만 / 표시율 40% 미만 / 7일 $3 초과인데 유입 0 / 지표 갱신 지연 | WARN |
