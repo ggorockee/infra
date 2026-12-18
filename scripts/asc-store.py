@@ -34,6 +34,8 @@ import jwt
 ROOT = Path(__file__).resolve().parent.parent
 APP_ID = os.environ.get("ASC_APP_ID", "6751343880")  # 기본: 리뷰맵
 EDITABLE = "PREPARE_FOR_SUBMISSION"
+# 심사에서 빼거나(개발자 철회) 거절된 버전도 문구·빌드를 고쳐 다시 낼 수 있다
+EDITABLE_STATES = {EDITABLE, "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"}
 SCREENSHOT_SETS = [("APP_IPHONE_67", "iphone_69"), ("APP_IPAD_PRO_3GEN_129", "ipad_13")]
 
 
@@ -77,7 +79,7 @@ def find_version(name: str) -> dict | None:
 
 def draft_version(name: str) -> dict:
     v = find_version(name)
-    if v is None or v["attributes"]["appStoreState"] != EDITABLE:
+    if v is None or v["attributes"]["appStoreState"] not in EDITABLE_STATES:
         raise SystemExit(f"{name}: 편집 가능한 초안이 없음 (상태 {v and v['attributes']['appStoreState']})")
     return v
 
@@ -184,6 +186,13 @@ def screenshots(name: str, root: Path, slides: list[str]) -> None:
 
 def update(name: str, notes: Path) -> None:
     """설명·키워드·이미지는 App Store Connect가 이전 버전에서 복사한다. 새로운 기능만 넣는다."""
+    # 아직 공개되지 않은 편집 가능 버전(예: 철회한 1.2.0)이 있으면 새 버전을 만들 수 없으니 번호만 바꿔 다시 쓴다
+    other = next((x for x in versions() if x["attributes"]["appStoreState"] in EDITABLE_STATES
+                  and x["attributes"]["versionString"] != name), None)
+    if other and not find_version(name):
+        call("PATCH", f"/v1/appStoreVersions/{other['id']}", {"data": {
+            "type": "appStoreVersions", "id": other["id"], "attributes": {"versionString": name}}})
+        print(f"{other['attributes']['versionString']}({other['attributes']['appStoreState']}) → {name} 로 번호 변경")
     v = draft_version(name) if find_version(name) else call("POST", "/v1/appStoreVersions", {"data": {
         "type": "appStoreVersions",
         "attributes": {"platform": "IOS", "versionString": name, "releaseType": "AFTER_APPROVAL"},
@@ -218,7 +227,7 @@ def prepare(name: str) -> str:
     """연결된 빌드를 확인하고 심사 목록에 추가한다. 제출 묶음 ID를 돌려준다."""
     v = find_version(name)
     state = v and v["attributes"]["appStoreState"]
-    if state not in (EDITABLE, "READY_FOR_REVIEW"):
+    if state not in EDITABLE_STATES | {"READY_FOR_REVIEW"}:
         raise SystemExit(f"{name}: 심사에 추가할 수 없는 상태 {state}")
     build = call("GET", f"/v1/appStoreVersions/{v['id']}/build").get("data")
     if not build:
