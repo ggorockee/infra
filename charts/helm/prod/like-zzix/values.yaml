@@ -12,7 +12,7 @@ image:
   repository: ggorockee/like-zzix-server
   pullPolicy: IfNotPresent
   # CI(like-zzix ci-server.yml)가 main 머지 시 날짜-커밋 태그로 갱신합니다.
-  tag: "20261213-e4bc434"
+  tag: "20261218-174d3e5"
 nameOverride: ""
 fullnameOverride: ""
 podLabels:
