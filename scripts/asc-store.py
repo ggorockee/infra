@@ -6,12 +6,14 @@
 
   show                       현재 버전·문구·이미지·빌드 상태 (읽기 전용)
   draft <버전> <listing.md>   새 버전을 만들고 문구·이름·부제 입력
+  update <버전> <새기능.txt>   업데이트용 새 버전: 설명·키워드·이미지는 이전 버전 것을 그대로 두고 "새로운 기능"만 입력
   screenshots <버전> <store/ios 폴더> <01_map,02_feed,...>
                              초안의 이미지를 iPhone 6.9인치·iPad 13인치 두 세트로 교체
   attach-build <버전>         처리가 끝난 최신 빌드를 초안에 연결
   prepare <버전>              심사 목록에 추가까지만 (제출 안 함). 개발자는 "심사에 제출"만 누르면 됨
   submit <버전>               심사 제출 (공개로 이어지므로 개발자 확인 후에만)
 
+다른 앱은 환경 변수 ASC_APP_ID (라익찍스 6836852971, 돌려받엔은 app-status.py 참고). 없으면 리뷰맵.
 submit을 빼면 어느 명령도 사용자에게 보이는 스토어를 바꾸지 않는다.
 prepare 뒤에는 버전이 잠기므로 문구·이미지를 고치려면 App Store Connect에서 심사 항목을 먼저 제거한다.
 listing.md는 앱 저장소의 `mobile/store/listing.md` 표·절 이름을 읽는다.
@@ -19,6 +21,7 @@ listing.md는 앱 저장소의 `mobile/store/listing.md` 표·절 이름을 읽�
 
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -29,7 +32,7 @@ from pathlib import Path
 import jwt
 
 ROOT = Path(__file__).resolve().parent.parent
-APP_ID = "6751343880"  # 리뷰맵
+APP_ID = os.environ.get("ASC_APP_ID", "6751343880")  # 기본: 리뷰맵
 EDITABLE = "PREPARE_FOR_SUBMISSION"
 SCREENSHOT_SETS = [("APP_IPHONE_67", "iphone_69"), ("APP_IPAD_PRO_3GEN_129", "ipad_13")]
 
@@ -179,6 +182,21 @@ def screenshots(name: str, root: Path, slides: list[str]) -> None:
         print(display, [(x["attributes"]["fileName"], x["attributes"]["assetDeliveryState"]["state"]) for x in got])
 
 
+def update(name: str, notes: Path) -> None:
+    """설명·키워드·이미지는 App Store Connect가 이전 버전에서 복사한다. 새로운 기능만 넣는다."""
+    v = draft_version(name) if find_version(name) else call("POST", "/v1/appStoreVersions", {"data": {
+        "type": "appStoreVersions",
+        "attributes": {"platform": "IOS", "versionString": name, "releaseType": "AFTER_APPROVAL"},
+        "relationships": {"app": rel("apps", APP_ID)},
+    }})["data"]
+    loc = korean_localization(v["id"])
+    call("PATCH", f"/v1/appStoreVersionLocalizations/{loc['id']}", {"data": {
+        "type": "appStoreVersionLocalizations", "id": loc["id"],
+        "attributes": {"whatsNew": notes.read_text().strip()},
+    }})
+    print(f"{name} 새 버전 초안, 새로운 기능 입력 (제출 안 함)")
+
+
 def attach_build(name: str) -> None:
     v = draft_version(name)
     builds = call("GET", f"/v1/builds?filter[app]={APP_ID}&filter[preReleaseVersion.version]={name}"
@@ -236,6 +254,7 @@ def main() -> None:
     commands = {
         "show": (0, lambda a: show()),
         "draft": (2, lambda a: draft(a[0], Path(a[1]))),
+        "update": (2, lambda a: update(a[0], Path(a[1]))),
         "screenshots": (3, lambda a: screenshots(a[0], Path(a[1]), a[2].split(","))),
         "attach-build": (1, lambda a: attach_build(a[0])),
         "prepare": (1, lambda a: prepare(a[0])),
