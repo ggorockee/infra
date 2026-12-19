@@ -75,7 +75,7 @@
           },
           "options": {
             "mode": "markdown",
-            "content": "### 라익찍스 API 서버 (like-zzix)\n\n앱이 호출하는 Go API 서버의 상태와 **앱 사용 현황(촬영 퍼널)** 입니다. 서버 Pod의 /metrics(9090 포트, 외부 비공개)를 30초마다 수집합니다. 앱 이벤트는 개인 식별 정보 없이 이벤트 이름·횟수·프리셋 이름만 집계합니다.\n\n| 차트 | 🟢 정상 | 🟡 경고 | 🔴 알람 |\n|---|---|---|---|\n| 서버 상태 | UP | - | DOWN 5분 (LikeZzixServerDown, CRITICAL) |\n| 5xx 오류율 | 1% 미만 | 1~5% | 5% 초과 10분 (LikeZzixHighErrorRate, ERROR) |\n| P95 응답 시간 | 0.1초 미만 | 1초 초과 15분 (LikeZzixSlow, WARN) | - |\n| 사진 저장 실패율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 시도 5회 이상 (LikeZzixPhotoSaveFailing, WARN) |\n| 카메라 사용 불가 비율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 실행 5회 이상 (LikeZzixCameraUnavailableHigh, WARN) |\n| 거부된 이벤트 | 0 | 지속 발생 30분 (LikeZzixEventsRejected, WARN) | - |\n| Perfect Match 전환율 | 참고 지표 (알림 없음) | - | - |\n| DB 연결 | 연결됨 | - | 끊김 5분 (LikeZzixDatabaseDown, ERROR) |\n| 프리셋 마지막 갱신 | 1분 이내 | 10분 초과 5분 (LikeZzixCatalogStale, WARN) | - |\n| 관리자 로그인 거부 (30분) | 0~2회 | 10회 이상 (LikeZzixAdminLoginDenied, WARN) | - |\n| 인증 메일 실패 | 0 | - | 30분에 2회 이상 (LikeZzixEmailCodeSendFailing, ERROR) |\n| 로그인 결과 invalid_token | 가끔 | 1시간 5회 이상이고 그 방법 성공 0 (LikeZzixSocialLoginBroken, WARN) | - |\n| 로그인 결과 error | 0 | - | 30분에 3회 이상 (LikeZzixAccountErrors, ERROR) |\n| 효과 처리 실패 (1시간, 뷰티·1.2.0 색감 필터) | 0~2회 | 한 플랫폼 3회 이상 (LikeZzixFilterFailing, WARN) | - |\n| 1.2.1 이상 사용 비율 | 참고 지표 (알림 없음) | - | - |\n\n- **촬영 퍼널**: 프리셋 선택 → Perfect Match(\"지금 찍으세요!\") → 저장. 전환율이 유난히 낮은 프리셋은 판정 기준이 너무 엄격하거나 레퍼런스 구도가 어려운 것입니다.\n- **앱 버전 분포**: Remote Config `android_min_version`/`ios_min_version`을 올려 강제 업데이트한 뒤 구버전 요청이 줄어드는지 확인합니다.\n- **관리자 콘솔**(https://like-zzix-admin.woohalabs.com): 프리셋은 Cloud SQL에 있고 서버가 30초마다 다시 읽습니다. DB가 끊겨도 앱은 마지막 정상 목록으로 계속 동작하며, 편집·로그인만 멈춥니다.\n- **회원**: 로그인은 선택. 스태프(관리자 콘솔 회원 화면에서 지정)와 관리자 이메일로 로그인한 회원은 광고가 보이지 않습니다. 같은 확인된 이메일은 한 계정으로 연결됩니다 (like-zzix 문서 2.6).\n- **뷰티 (1.2.1+)**: MediaPipe 얼굴·피부 영역 + 직접 셰이더로 미리보기와 저장 사진의 피부만 보정합니다(슬라이더 0~1, 기본 0.5). 실패해도 사진은 효과 없이 저장됩니다. 급하면 Remote Config `camera_beauty_enabled`(뷰티만) 또는 `camera_filter_enabled`(효과 전체)를 false로 (like-zzix 문서 2.7). 1.2.0의 색감 필터(원본·맑음·따뜻함·흑백)는 1.2.1에서 빠졌고, 1.2.0 사용자가 남은 동안만 필터 이벤트가 보입니다.\n- 이벤트는 앱이 30초마다 모아서 보내므로 최대 30초 늦게 보입니다. 앱 출시 전에는 개발 기기 이벤트만 있습니다.\n"
+            "content": "### 라익찍스 API 서버 (like-zzix)\n\n앱이 호출하는 Go API 서버의 상태와 **앱 사용 현황(촬영 퍼널)** 입니다. 서버 Pod의 /metrics(9090 포트, 외부 비공개)를 30초마다 수집합니다. 앱 이벤트는 개인 식별 정보 없이 이벤트 이름·횟수·프리셋 이름만 집계합니다.\n\n| 차트 | 🟢 정상 | 🟡 경고 | 🔴 알람 |\n|---|---|---|---|\n| 서버 상태 | UP | - | DOWN 5분 (LikeZzixServerDown, CRITICAL) |\n| 5xx 오류율 | 1% 미만 | 1~5% | 5% 초과 10분 (LikeZzixHighErrorRate, ERROR) |\n| P95 응답 시간 | 0.1초 미만 | 1초 초과 15분 (LikeZzixSlow, WARN) | - |\n| 사진 저장 실패율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 시도 5회 이상 (LikeZzixPhotoSaveFailing, WARN) |\n| 카메라 사용 불가 비율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 실행 5회 이상 (LikeZzixCameraUnavailableHigh, WARN) |\n| 거부된 이벤트 | 0 | 지속 발생 30분 (LikeZzixEventsRejected, WARN) | - |\n| Perfect Match 전환율 | 참고 지표 (알림 없음) | - | - |\n| DB 연결 | 연결됨 | - | 끊김 5분 (LikeZzixDatabaseDown, ERROR) |\n| 프리셋 마지막 갱신 | 1분 이내 | 10분 초과 5분 (LikeZzixCatalogStale, WARN) | - |\n| 관리자 로그인 거부 (30분) | 0~2회 | 10회 이상 (LikeZzixAdminLoginDenied, WARN) | - |\n| 인증 메일 실패 | 0 | - | 30분에 2회 이상 (LikeZzixEmailCodeSendFailing, ERROR) |\n| 로그인 결과 invalid_token | 가끔 | 1시간 5회 이상이고 그 방법 성공 0 (LikeZzixSocialLoginBroken, WARN) | - |\n| 로그인 결과 error | 0 | - | 30분에 3회 이상 (LikeZzixAccountErrors, ERROR) |\n| 휴대폰에서 실패한 로그인 (1.2.2+) | 0~2회 | 한 방법에서 6시간 3회 이상 (LikeZzixLoginFailingOnDevice, WARN) | - |\n| 효과 처리 실패 (1시간, 뷰티·1.2.0 색감 필터) | 0~2회 | 한 플랫폼 3회 이상 (LikeZzixFilterFailing, WARN) | - |\n| 1.2.1 이상 사용 비율 | 참고 지표 (알림 없음) | - | - |\n\n- **촬영 퍼널**: 프리셋 선택 → Perfect Match(\"지금 찍으세요!\") → 저장. 전환율이 유난히 낮은 프리셋은 판정 기준이 너무 엄격하거나 레퍼런스 구도가 어려운 것입니다.\n- **앱 버전 분포**: Remote Config `android_min_version`/`ios_min_version`을 올려 강제 업데이트한 뒤 구버전 요청이 줄어드는지 확인합니다.\n- **관리자 콘솔**(https://like-zzix-admin.woohalabs.com): 프리셋은 Cloud SQL에 있고 서버가 30초마다 다시 읽습니다. DB가 끊겨도 앱은 마지막 정상 목록으로 계속 동작하며, 편집·로그인만 멈춥니다.\n- **회원**: 로그인은 선택. 스태프(관리자 콘솔 회원 화면에서 지정)와 관리자 이메일로 로그인한 회원은 광고가 보이지 않습니다. 같은 확인된 이메일은 한 계정으로 연결됩니다 (like-zzix 문서 2.6).\n- **뷰티 (1.2.1+)**: MediaPipe 얼굴·피부 영역 + 직접 셰이더로 미리보기와 저장 사진의 피부만 보정합니다(슬라이더 0~1, 기본 0.5). 실패해도 사진은 효과 없이 저장됩니다. 급하면 Remote Config `camera_beauty_enabled`(뷰티만) 또는 `camera_filter_enabled`(효과 전체)를 false로 (like-zzix 문서 2.7). 1.2.0의 색감 필터(원본·맑음·따뜻함·흑백)는 1.2.1에서 빠졌고, 1.2.0 사용자가 남은 동안만 필터 이벤트가 보입니다.\n- 이벤트는 앱이 30초마다 모아서 보내므로 최대 30초 늦게 보입니다. 앱 출시 전에는 개발 기기 이벤트만 있습니다.\n"
           }
         }
       ]
@@ -2708,6 +2708,135 @@
       ]
     },
     {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 서버에 오기 전에 휴대폰에서 실패한 소셜 로그인 횟수 (앱 1.2.2 이상)\n[보는 법] 위 '로그인 결과'에는 서버까지 온 시도만 나오므로 이 실패는 여기서만 보임. 앱 서명 지문(SHA-1·카카오 키 해시)이 등록되지 않으면 스토어에서 받은 앱만 계속 실패함\n[범위] 🟢 0~2회 / 🟠 3회 이상. 한 로그인 방법에서 6시간 3회 이상이면 WARN (LikeZzixLoginFailingOnDevice)",
+      "type": "stat",
+      "title": "휴대폰에서 실패한 로그인 (24시간)",
+      "id": 61,
+      "gridPos": {
+        "x": 0,
+        "y": 87,
+        "w": 6,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 3
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(likezzix_app_events_total{event=~\"login_failed_.*\"}[24h])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 앱이 보낸 로그인 실패(google·apple·kakao)와 취소 횟수를 플랫폼별로 (앱 1.2.2 이상)\n[보는 법] 실패가 한 플랫폼·한 방법에만 몰리면 그 로그인 설정(서명 지문·키 해시·번들 ID)을 확인. 취소가 갑자기 늘면 원인 모를 실패가 취소로 오는 것일 수 있음\n[범위] 실패 0이 정상. 취소는 참고 값",
+      "type": "timeseries",
+      "title": "휴대폰에서 실패·취소한 로그인 (시간당)",
+      "id": 62,
+      "gridPos": {
+        "x": 6,
+        "y": 87,
+        "w": 18,
+        "h": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "short",
+          "noValue": "이 기간 실패·취소 없음",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "lineWidth": 1,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "right"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (platform, event) (increase(likezzix_app_events_total{event=~\"login_failed_.*|login_cancelled\"}[1h])) > 0",
+          "legendFormat": "{{platform}} · {{event}}",
+          "refId": "A",
+          "interval": "1h"
+        }
+      ]
+    },
+    {
       "type": "row",
       "title": "✨ 뷰티 (피부 보정, 1.2.1+) · 1.2.1 전환",
       "id": 51,
@@ -2716,7 +2845,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 87
+        "y": 94
       },
       "panels": []
     },
@@ -2731,7 +2860,7 @@
       "id": 52,
       "gridPos": {
         "x": 0,
-        "y": 88,
+        "y": 95,
         "w": 4,
         "h": 4
       },
@@ -2801,7 +2930,7 @@
       "id": 53,
       "gridPos": {
         "x": 4,
-        "y": 88,
+        "y": 95,
         "w": 4,
         "h": 4
       },
@@ -2866,7 +2995,7 @@
       "id": 54,
       "gridPos": {
         "x": 8,
-        "y": 88,
+        "y": 95,
         "w": 4,
         "h": 4
       },
@@ -2931,7 +3060,7 @@
       "id": 55,
       "gridPos": {
         "x": 12,
-        "y": 88,
+        "y": 95,
         "w": 4,
         "h": 4
       },
@@ -2996,7 +3125,7 @@
       "id": 56,
       "gridPos": {
         "x": 16,
-        "y": 88,
+        "y": 95,
         "w": 4,
         "h": 4
       },
@@ -3065,7 +3194,7 @@
       "id": 57,
       "gridPos": {
         "x": 20,
-        "y": 88,
+        "y": 95,
         "w": 4,
         "h": 4
       },
@@ -3129,7 +3258,7 @@
       "id": 58,
       "gridPos": {
         "x": 0,
-        "y": 92,
+        "y": 99,
         "w": 8,
         "h": 8
       },
@@ -3182,7 +3311,7 @@
       "id": 59,
       "gridPos": {
         "x": 8,
-        "y": 92,
+        "y": 99,
         "w": 8,
         "h": 8
       },
@@ -3235,7 +3364,7 @@
       "id": 60,
       "gridPos": {
         "x": 16,
-        "y": 92,
+        "y": 99,
         "w": 8,
         "h": 8
       },
@@ -3290,7 +3419,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 100
+        "y": 107
       },
       "panels": [
         {
@@ -3304,7 +3433,7 @@
           "id": 38,
           "gridPos": {
             "x": 0,
-            "y": 101,
+            "y": 108,
             "w": 8,
             "h": 7
           },
@@ -3361,7 +3490,7 @@
           "id": 39,
           "gridPos": {
             "x": 8,
-            "y": 101,
+            "y": 108,
             "w": 8,
             "h": 7
           },
@@ -3418,7 +3547,7 @@
           "id": 40,
           "gridPos": {
             "x": 16,
-            "y": 101,
+            "y": 108,
             "w": 8,
             "h": 7
           },

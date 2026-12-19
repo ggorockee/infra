@@ -752,6 +752,14 @@ additionalPrometheusRulesMap:
             annotations:
               summary: "⚠️ 라익찍스 {{ $labels.provider }} 로그인이 모두 실패"
               description: "최근 1시간 {{ $labels.provider }} 로그인 토큰 검증이 계속 실패하고 성공은 0입니다. 앱의 클라이언트 ID(Google 웹 클라이언트·Apple 번들 ID·카카오 앱 키)와 서버 설정(ACCOUNT_GOOGLE_CLIENT_IDS·APPLE_BUNDLE_ID·KAKAO_APP_ID)이 맞는지 확인하세요. 정상: 가끔 1~2회."
+          - alert: LikeZzixLoginFailingOnDevice
+            expr: |
+              sum by (platform, event) (increase(likezzix_app_events_total{event=~"login_failed_.*"}[6h])) >= 3
+            labels:
+              severity: warning
+            annotations:
+              summary: "⚠️ 라익찍스 {{ $labels.platform }} 앱 로그인이 휴대폰에서 실패 ({{ $labels.event }}, {{ $value | humanize }}회/6시간)"
+              description: "서버에 오기 전에 휴대폰에서 로그인이 실패하고 있습니다. 로그인 설정을 확인하세요: Google은 like-zzix 프로젝트의 Android 클라이언트 SHA-1(Play 서명 키 3개), 카카오는 키 해시, Apple은 번들 ID. 확인은 반드시 스토어에서 받은 앱으로 하세요(직접 설치한 앱은 서명 키가 달라 문제가 안 보임). 올바른 값은 like-zzix 문서 2.6의 7. 정상: 0~2회."
       - name: like-zzix.admin
         rules:
           - alert: LikeZzixDatabaseDown
