@@ -75,7 +75,7 @@
           },
           "options": {
             "mode": "markdown",
-            "content": "### 라익찍스 API 서버 (like-zzix)\n\n앱이 호출하는 Go API 서버의 상태와 **앱 사용 현황(촬영 퍼널)** 입니다. 서버 Pod의 /metrics(9090 포트, 외부 비공개)를 30초마다 수집합니다. 앱 이벤트는 개인 식별 정보 없이 이벤트 이름·횟수·프리셋 이름만 집계합니다.\n\n| 차트 | 🟢 정상 | 🟡 경고 | 🔴 알람 |\n|---|---|---|---|\n| 서버 상태 | UP | - | DOWN 5분 (LikeZzixServerDown, CRITICAL) |\n| 5xx 오류율 | 1% 미만 | 1~5% | 5% 초과 10분 (LikeZzixHighErrorRate, ERROR) |\n| P95 응답 시간 | 0.1초 미만 | 1초 초과 15분 (LikeZzixSlow, WARN) | - |\n| 사진 저장 실패율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 시도 5회 이상 (LikeZzixPhotoSaveFailing, WARN) |\n| 카메라 사용 불가 비율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 실행 5회 이상 (LikeZzixCameraUnavailableHigh, WARN) |\n| 거부된 이벤트 | 0 | 지속 발생 30분 (LikeZzixEventsRejected, WARN) | - |\n| Perfect Match 전환율 | 참고 지표 (알림 없음) | - | - |\n| DB 연결 | 연결됨 | - | 끊김 5분 (LikeZzixDatabaseDown, ERROR) |\n| 프리셋 마지막 갱신 | 1분 이내 | 10분 초과 5분 (LikeZzixCatalogStale, WARN) | - |\n| 관리자 로그인 거부 (30분) | 0~2회 | 10회 이상 (LikeZzixAdminLoginDenied, WARN) | - |\n| 인증 메일 실패 | 0 | - | 30분에 2회 이상 (LikeZzixEmailCodeSendFailing, ERROR) |\n| 로그인 결과 invalid_token | 가끔 | 1시간 5회 이상이고 그 방법 성공 0 (LikeZzixSocialLoginBroken, WARN) | - |\n| 로그인 결과 error | 0 | - | 30분에 3회 이상 (LikeZzixAccountErrors, ERROR) |\n| 색감 필터 처리 실패 (1시간) | 0~2회 | 3회 이상 (LikeZzixFilterFailing, WARN) | - |\n\n- **촬영 퍼널**: 프리셋 선택 → Perfect Match(\"지금 찍으세요!\") → 저장. 전환율이 유난히 낮은 프리셋은 판정 기준이 너무 엄격하거나 레퍼런스 구도가 어려운 것입니다.\n- **앱 버전 분포**: Remote Config `android_min_version`/`ios_min_version`을 올려 강제 업데이트한 뒤 구버전 요청이 줄어드는지 확인합니다.\n- **관리자 콘솔**(https://like-zzix-admin.woohalabs.com): 프리셋은 Cloud SQL에 있고 서버가 30초마다 다시 읽습니다. DB가 끊겨도 앱은 마지막 정상 목록으로 계속 동작하며, 편집·로그인만 멈춥니다.\n- **회원**: 로그인은 선택. 스태프(관리자 콘솔 회원 화면에서 지정)와 관리자 이메일로 로그인한 회원은 광고가 보이지 않습니다. 같은 확인된 이메일은 한 계정으로 연결됩니다 (like-zzix 문서 2.6).\n- **색감 필터**: 카메라 미리보기와 저장 사진에 같은 LUT를 입힙니다. 실패해도 사진은 필터 없이 저장됩니다. 급하면 Remote Config `camera_filter_enabled`를 false로 (like-zzix 문서 2.7).\n- 이벤트는 앱이 30초마다 모아서 보내므로 최대 30초 늦게 보입니다. 앱 출시 전에는 개발 기기 이벤트만 있습니다.\n"
+            "content": "### 라익찍스 API 서버 (like-zzix)\n\n앱이 호출하는 Go API 서버의 상태와 **앱 사용 현황(촬영 퍼널)** 입니다. 서버 Pod의 /metrics(9090 포트, 외부 비공개)를 30초마다 수집합니다. 앱 이벤트는 개인 식별 정보 없이 이벤트 이름·횟수·프리셋 이름만 집계합니다.\n\n| 차트 | 🟢 정상 | 🟡 경고 | 🔴 알람 |\n|---|---|---|---|\n| 서버 상태 | UP | - | DOWN 5분 (LikeZzixServerDown, CRITICAL) |\n| 5xx 오류율 | 1% 미만 | 1~5% | 5% 초과 10분 (LikeZzixHighErrorRate, ERROR) |\n| P95 응답 시간 | 0.1초 미만 | 1초 초과 15분 (LikeZzixSlow, WARN) | - |\n| 사진 저장 실패율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 시도 5회 이상 (LikeZzixPhotoSaveFailing, WARN) |\n| 카메라 사용 불가 비율 (1시간) | 5% 미만 | 5~20% | 20% 초과 15분, 실행 5회 이상 (LikeZzixCameraUnavailableHigh, WARN) |\n| 거부된 이벤트 | 0 | 지속 발생 30분 (LikeZzixEventsRejected, WARN) | - |\n| Perfect Match 전환율 | 참고 지표 (알림 없음) | - | - |\n| DB 연결 | 연결됨 | - | 끊김 5분 (LikeZzixDatabaseDown, ERROR) |\n| 프리셋 마지막 갱신 | 1분 이내 | 10분 초과 5분 (LikeZzixCatalogStale, WARN) | - |\n| 관리자 로그인 거부 (30분) | 0~2회 | 10회 이상 (LikeZzixAdminLoginDenied, WARN) | - |\n| 인증 메일 실패 | 0 | - | 30분에 2회 이상 (LikeZzixEmailCodeSendFailing, ERROR) |\n| 로그인 결과 invalid_token | 가끔 | 1시간 5회 이상이고 그 방법 성공 0 (LikeZzixSocialLoginBroken, WARN) | - |\n| 로그인 결과 error | 0 | - | 30분에 3회 이상 (LikeZzixAccountErrors, ERROR) |\n| 효과 처리 실패 (1시간, 뷰티·1.2.0 색감 필터) | 0~2회 | 한 플랫폼 3회 이상 (LikeZzixFilterFailing, WARN) | - |\n| 1.2.1 이상 사용 비율 | 참고 지표 (알림 없음) | - | - |\n\n- **촬영 퍼널**: 프리셋 선택 → Perfect Match(\"지금 찍으세요!\") → 저장. 전환율이 유난히 낮은 프리셋은 판정 기준이 너무 엄격하거나 레퍼런스 구도가 어려운 것입니다.\n- **앱 버전 분포**: Remote Config `android_min_version`/`ios_min_version`을 올려 강제 업데이트한 뒤 구버전 요청이 줄어드는지 확인합니다.\n- **관리자 콘솔**(https://like-zzix-admin.woohalabs.com): 프리셋은 Cloud SQL에 있고 서버가 30초마다 다시 읽습니다. DB가 끊겨도 앱은 마지막 정상 목록으로 계속 동작하며, 편집·로그인만 멈춥니다.\n- **회원**: 로그인은 선택. 스태프(관리자 콘솔 회원 화면에서 지정)와 관리자 이메일로 로그인한 회원은 광고가 보이지 않습니다. 같은 확인된 이메일은 한 계정으로 연결됩니다 (like-zzix 문서 2.6).\n- **뷰티 (1.2.1+)**: MediaPipe 얼굴·피부 영역 + 직접 셰이더로 미리보기와 저장 사진의 피부만 보정합니다(슬라이더 0~1, 기본 0.5). 실패해도 사진은 효과 없이 저장됩니다. 급하면 Remote Config `camera_beauty_enabled`(뷰티만) 또는 `camera_filter_enabled`(효과 전체)를 false로 (like-zzix 문서 2.7). 1.2.0의 색감 필터(원본·맑음·따뜻함·흑백)는 1.2.1에서 빠졌고, 1.2.0 사용자가 남은 동안만 필터 이벤트가 보입니다.\n- 이벤트는 앱이 30초마다 모아서 보내므로 최대 30초 늦게 보입니다. 앱 출시 전에는 개발 기기 이벤트만 있습니다.\n"
           }
         }
       ]
@@ -2709,7 +2709,7 @@
     },
     {
       "type": "row",
-      "title": "🎨 색감 필터 (원본·맑음·따뜻함·흑백)",
+      "title": "✨ 뷰티 (피부 보정, 1.2.1+) · 1.2.1 전환",
       "id": 51,
       "collapsed": false,
       "gridPos": {
@@ -2725,144 +2725,14 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "[무엇] 카메라 화면에서 색감 필터를 바꾼 횟수\n[보는 법] 필터 기능을 써 보는 사람이 있는지. 고른 필터는 기기에 저장되므로 매번 바꾸지는 않음\n[범위] 참고 지표 (알림 없음)",
+      "description": "[무엇] 앱 요청 중 1.2.1 이상(뷰티 들어간 버전)에서 온 비율. 버전은 X-App-Version 헤더 기준\n[보는 법] 출시 뒤 며칠에 걸쳐 오르는 것이 정상. 오르지 않으면 스토어 공개·Remote Config latest 버전·업데이트 안내 카드를 확인\n[범위] 참고 지표 (알림 없음). 🔵 50% 미만 / 🟢 50% 이상",
       "type": "stat",
-      "title": "필터 바꿈 (24시간)",
+      "title": "1.2.1 이상 사용 비율 (24시간)",
       "id": 52,
       "gridPos": {
         "x": 0,
         "y": 88,
-        "w": 6,
-        "h": 4
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "unit": "none",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "blue",
-                "value": null
-              }
-            ]
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "background_solid",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "textMode": "value",
-        "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(increase(likezzix_app_events_total{event=\"filter_selected\"}[24h])) or vector(0)",
-          "legendFormat": "",
-          "refId": "A",
-          "instant": true,
-          "range": false
-        }
-      ]
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "[무엇] 원본이 아닌 필터(맑음·따뜻함·흑백)를 입혀 갤러리에 저장한 사진 수\n[보는 법] 위 '저장된 사진'과 비교하면 필터를 켠 채 찍는 비율을 알 수 있음\n[범위] 참고 지표 (알림 없음)",
-      "type": "stat",
-      "title": "필터 입혀 저장 (24시간)",
-      "id": 53,
-      "gridPos": {
-        "x": 6,
-        "y": 88,
-        "w": 6,
-        "h": 4
-      },
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "thresholds"
-          },
-          "unit": "none",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "blue",
-                "value": null
-              }
-            ]
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "background_solid",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "textMode": "value",
-        "text": {
-          "titleSize": 22,
-          "valueSize": 40
-        },
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "sum(increase(likezzix_app_events_total{event=\"filter_photo_saved\"}[24h])) or vector(0)",
-          "legendFormat": "",
-          "refId": "A",
-          "instant": true,
-          "range": false
-        }
-      ]
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "description": "[무엇] 저장된 사진 중 필터를 입힌 사진 비율\n[보는 법] 높을수록 필터를 켜 두고 찍는 사람이 많음. 2단계(피부 보정) 투자 판단 근거\n[범위] 참고 지표 (알림 없음)",
-      "type": "stat",
-      "title": "저장 중 필터 사용 비율 (24시간)",
-      "id": 54,
-      "gridPos": {
-        "x": 12,
-        "y": 88,
-        "w": 6,
+        "w": 4,
         "h": 4
       },
       "fieldConfig": {
@@ -2871,16 +2741,21 @@
             "mode": "thresholds"
           },
           "unit": "percentunit",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "blue",
                 "value": null
+              },
+              {
+                "color": "green",
+                "value": 0.5
               }
             ]
           },
-          "decimals": 0
+          "noValue": "앱 요청 없음"
         },
         "overrides": []
       },
@@ -2907,7 +2782,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_max(sum(increase(likezzix_app_events_total{event=\"filter_photo_saved\"}[24h])) / clamp_min(sum(increase(likezzix_app_events_total{event=\"photo_saved\"}[24h])), 1), 1) or vector(0)",
+          "expr": "sum(increase(likezzix_app_requests_total{platform=~\"ios|android\",app_version=~\"1\\\\.2\\\\.([1-9]|[0-9]{2,})|1\\\\.([3-9]|[0-9]{2,})\\\\.[0-9]+|[2-9]\\\\.[0-9]+\\\\.[0-9]+\"}[24h])) / clamp_min(sum(increase(likezzix_app_requests_total{platform=~\"ios|android\"}[24h])), 1)",
           "legendFormat": "",
           "refId": "A",
           "instant": true,
@@ -2920,14 +2795,14 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "[무엇] 색감 필터 처리 실패: 미리보기 준비·그리기 실패, 사진 필터 실패(이때 사진은 필터 없이 저장됨)\n[보는 법] 새 앱 버전 직후 늘면 특정 기기 GPU·OS 회귀. 급하면 Remote Config camera_filter_enabled=false 로 끔 (like-zzix 문서 2.7)\n[범위] 🟢 0~2 / 🟡 1시간 3회 이상 = WARN (LikeZzixFilterFailing)",
+      "description": "[무엇] 카메라 화면 뷰티 슬라이더를 움직여 세기를 바꾼 횟수 (1.2.1 부터)\n[보는 법] 뷰티를 직접 만져 보는 사람이 있는지. 기본 0.5로 켜져 있고 고른 값은 기기에 저장되므로 매번 바꾸지는 않음\n[범위] 참고 지표 (알림 없음)",
       "type": "stat",
-      "title": "필터 처리 실패 (1시간)",
-      "id": 55,
+      "title": "뷰티 세기 바꿈 (24시간)",
+      "id": 53,
       "gridPos": {
-        "x": 18,
+        "x": 4,
         "y": 88,
-        "w": 6,
+        "w": 4,
         "h": 4
       },
       "fieldConfig": {
@@ -2936,6 +2811,202 @@
             "mode": "thresholds"
           },
           "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(likezzix_app_events_total{event=\"beauty_selected\"}[24h])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 뷰티 세기가 0보다 큰 상태로 사진 저장에 성공한 횟수 (1.2.1 부터)\n[보는 법] 뷰티가 실제 결과물에 쓰이는지. 기본값이 켜짐이므로 1.2.1 저장 대부분이 여기 들어가는 것이 정상\n[범위] 참고 지표 (알림 없음)",
+      "type": "stat",
+      "title": "뷰티 켜고 저장 (24시간)",
+      "id": 54,
+      "gridPos": {
+        "x": 8,
+        "y": 88,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(likezzix_app_events_total{event=\"beauty_photo_saved\"}[24h])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 전체 사진 저장 중 뷰티를 켜고 저장한 비율\n[보는 법] 1.2.0 이하 사용자의 저장도 분모에 들어가므로 1.2.1 사용 비율이 오르면서 같이 오름. 1.2.1 비율이 높은데 이 값이 낮으면 사람들이 뷰티를 0으로 끄는 것\n[범위] 참고 지표 (알림 없음)",
+      "type": "stat",
+      "title": "저장 중 뷰티 사용 비율 (24시간)",
+      "id": 55,
+      "gridPos": {
+        "x": 12,
+        "y": 88,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "percentunit",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "clamp_max(sum(increase(likezzix_app_events_total{event=\"beauty_photo_saved\"}[24h])) / clamp_min(sum(increase(likezzix_app_events_total{event=\"photo_saved\"}[24h])), 1), 1) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "[무엇] 카메라 효과 처리 실패 합계: 뷰티(미리보기 그리기·얼굴 인식·피부 영역·사진 보정)와 1.2.0 색감 필터. 실패해도 사진은 효과 없이 저장됨\n[보는 법] 새 버전 직후 늘면 특정 기기 GPU·OS 회귀. 플랫폼은 아래 '플랫폼별 효과 처리 실패'에서. 급하면 Remote Config camera_beauty_enabled=false (뷰티만) 또는 camera_filter_enabled=false (효과 전체)\n[범위] 🟢 0~2 / 🟡 한 플랫폼에서 1시간 3회 이상 = WARN (LikeZzixFilterFailing)",
+      "type": "stat",
+      "title": "효과 처리 실패 (1시간)",
+      "id": 56,
+      "gridPos": {
+        "x": 16,
+        "y": 88,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "none",
+          "decimals": 0,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -2944,12 +3015,11 @@
                 "value": null
               },
               {
-                "color": "yellow",
+                "color": "orange",
                 "value": 3
               }
             ]
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
@@ -2989,16 +3059,81 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
+      "description": "[무엇] 1.2.0에만 있던 색감 필터(원본·맑음·따뜻함·흑백)를 바꾸거나 입혀 저장한 횟수. 1.2.1에서 필터는 빠짐\n[보는 법] 1.2.0 사용자가 업데이트하면 0으로 내려감. 오래 남으면 Remote Config min 버전으로 강제 업데이트 검토\n[범위] 참고 지표 (알림 없음)",
+      "type": "stat",
+      "title": "색감 필터 사용 — 1.2.0 (24시간)",
+      "id": 57,
+      "gridPos": {
+        "x": 20,
+        "y": 88,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "textMode": "value",
+        "text": {
+          "titleSize": 22,
+          "valueSize": 40
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(increase(likezzix_app_events_total{event=~\"filter_selected|filter_photo_saved\"}[24h])) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "type": "timeseries",
-      "title": "색감 필터 이벤트 (시간당)",
-      "id": 56,
+      "title": "뷰티 이벤트 (시간당)",
+      "id": 58,
       "gridPos": {
         "x": 0,
         "y": 92,
-        "w": 24,
-        "h": 7
+        "w": 8,
+        "h": 8
       },
-      "description": "[무엇] 필터 바꿈·필터 입혀 저장·필터 처리 실패의 시간당 횟수\n[보는 법] 실패선이 저장선과 함께 오르면 특정 기기에서 사진 필터가 계속 실패하는 것 (사진은 필터 없이 저장됨)\n[범위] 실패 1시간 3회 이상 = WARN (LikeZzixFilterFailing)",
+      "description": "[무엇] 뷰티 세기 바꿈·뷰티 켜고 저장의 시간당 횟수\n[보는 법] 출시 뒤 저장선이 꾸준히 있으면 정상. 세기 바꿈만 있고 저장이 없으면 보정 결과가 마음에 들지 않는 것일 수 있음\n[범위] 참고 지표 (알림 없음)",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3011,7 +3146,8 @@
             "fillOpacity": 60,
             "lineWidth": 1,
             "showPoints": "never"
-          }
+          },
+          "noValue": "이 기간 이벤트 없음"
         },
         "overrides": []
       },
@@ -3030,9 +3166,118 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (event) (increase(likezzix_app_events_total{event=~\"filter_selected|filter_photo_saved|filter_failed\"}[1h])) > 0",
-          "legendFormat": "{{event}}",
-          "refId": "A"
+          "refId": "A",
+          "expr": "sum by (event) (increase(likezzix_app_events_total{event=~\"beauty_selected|beauty_photo_saved\"}[1h])) > 0",
+          "legendFormat": "{{event}}"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "title": "플랫폼별 효과 처리 실패 (시간당)",
+      "id": 59,
+      "gridPos": {
+        "x": 8,
+        "y": 92,
+        "w": 8,
+        "h": 8
+      },
+      "description": "[무엇] 효과 처리 실패(filter_failed)를 Android·iOS로 나눈 시간당 횟수\n[보는 법] iOS 1.2.1 뷰티는 실제 iPhone 확인 없이 출시됨(Metal 셰이더·MediaPipe). iOS 선이 오르면 iOS 회귀 → camera_beauty_enabled=false 검토. 2026-12-18 14시 Android 4회는 출시 전 개발 기기 시험\n[범위] 🟡 한 플랫폼 1시간 3회 이상 = WARN (LikeZzixFilterFailing)",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "none",
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "lineWidth": 1,
+            "showPoints": "never"
+          },
+          "noValue": "이 기간 이벤트 없음"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (platform) (increase(likezzix_app_events_total{event=\"filter_failed\"}[1h])) > 0",
+          "legendFormat": "{{platform}}"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "type": "timeseries",
+      "title": "1.2.1 이상 사용 비율 추이 (플랫폼별)",
+      "id": 60,
+      "gridPos": {
+        "x": 16,
+        "y": 92,
+        "w": 8,
+        "h": 8
+      },
+      "description": "[무엇] 플랫폼별로 1.2.1 이상에서 온 앱 요청 비율 (24시간 창)\n[보는 법] 두 플랫폼 모두 꾸준히 오르는지. 한쪽만 멈추면 그 스토어 공개·Remote Config latest 버전 확인\n[범위] 참고 지표 (알림 없음)",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "unit": "percentunit",
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "noValue": "이 기간 이벤트 없음",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (platform) (increase(likezzix_app_requests_total{platform=~\"ios|android\",app_version=~\"1\\\\.2\\\\.([1-9]|[0-9]{2,})|1\\\\.([3-9]|[0-9]{2,})\\\\.[0-9]+|[2-9]\\\\.[0-9]+\\\\.[0-9]+\"}[24h])) / clamp_min(sum by (platform) (increase(likezzix_app_requests_total{platform=~\"ios|android\"}[24h])), 1)",
+          "legendFormat": "{{platform}}"
         }
       ]
     },

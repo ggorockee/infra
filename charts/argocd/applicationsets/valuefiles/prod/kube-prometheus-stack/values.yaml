@@ -807,13 +807,13 @@ additionalPrometheusRulesMap:
               description: "최근 1시간 앱 실행 대비 카메라 사용 불가 이벤트가 20% 이상입니다(실행 5회 이상). 한 번 실행에 여러 번 기록될 수 있어 비율은 100%로 상한을 둡니다. 새 앱 버전 배포 직후라면 카메라 초기화 회귀를 의심하세요. 정상: 5% 미만."
           - alert: LikeZzixFilterFailing
             expr: |
-              sum(increase(likezzix_app_events_total{event="filter_failed"}[1h])) >= 3
+              sum by (platform) (increase(likezzix_app_events_total{event="filter_failed"}[1h])) >= 3
             for: 5m
             labels:
               severity: warning
             annotations:
-              summary: "⚠️ 라익찍스 색감 필터 처리 실패 1시간 {{ $value | humanize }}회"
-              description: "카메라 색감 필터(미리보기 GL 준비·그리기 또는 사진 필터)가 최근 1시간에 3회 이상 실패했습니다. 사진은 필터 없이 저장되지만 미리보기가 검게 보일 수 있습니다. 새 앱 버전 직후라면 특정 기기 GPU·OS 회귀입니다. 급하면 Remote Config camera_filter_enabled 를 false 로 바꿔 끄세요 (like-zzix 문서 2.7). 정상: 0."
+              summary: "⚠️ 라익찍스 카메라 효과 처리 실패 ({{ $labels.platform }}) 1시간 {{ $value | humanize }}회"
+              description: "{{ $labels.platform }}에서 카메라 효과(1.2.1+ 뷰티: 미리보기 그리기·얼굴 인식·피부 영역·사진 보정, 1.2.0 색감 필터)가 최근 1시간에 3회 이상 실패했습니다. 사진은 효과 없이 저장되지만 미리보기가 검게 보이거나 보정이 빠질 수 있습니다. 새 앱 버전 직후라면 특정 기기 GPU·OS 회귀입니다(iOS 뷰티는 실제 iPhone 확인 없이 출시됨). 급하면 Remote Config camera_beauty_enabled 를 false 로(뷰티만), 효과 전체는 camera_filter_enabled 를 false 로 (like-zzix 문서 2.7). 대시보드 like-zzix ✨ 뷰티 행. 정상: 0."
 
   # 앱·광고·스토어 (app-metrics-exporter) — 대시보드 "앱·광고·스토어 현황"(uid app-ads-overview)과 동일 기준
   # GA4는 하루 단위 집계라 어제까지의 값으로 판정한다. 사용자가 적어 비율이 크게 흔들리므로 최소 건수를 함께 본다.
