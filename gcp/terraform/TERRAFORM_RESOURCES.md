@@ -86,7 +86,7 @@
 
 ### 2026-12-17: 새 프로젝트 `sunlit-context-518011-d5`로 이관 1차
 
-- 상태 버킷과 `project_id`를 새 프로젝트로 변경. 이 apply부터 Terraform은 새 프로젝트만 관리함 (옛 `yanggo-514212` 자원은 그대로 남고, 상태는 `yanggo-514212-tfstate`에 보존)
+- 상태 버킷과 `project_id`를 새 프로젝트로 변경. 이 apply부터 Terraform은 새 프로젝트만 관리함 (옛 `yanggo-514212` 자원과 상태 버킷 `yanggo-514212-tfstate`는 2026-12-21 프로젝트 삭제 요청으로 함께 사라짐)
 - 새로 생성: GKE와 노드풀 2개, Cloud SQL(DB 3개·사용자 3개), VPC Peering, 모니터링 서비스 계정, 크레딧 감시 Pub/Sub
 - 1차 apply 완료: 25개 생성, Cloud SQL 사설 IP `172.20.0.3`
 - 2차: ESO CRD 11개를 Helm 소유권 표시와 함께 먼저 설치한 뒤 `external_secrets` 모듈을 다시 켬
