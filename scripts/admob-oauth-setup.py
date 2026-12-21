@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 SCOPE = "https://www.googleapis.com/auth/admob.readonly"
 PUBLISHER = "pub-8516861197467665"
-CONTEXT = "gke_yanggo-514212_asia-northeast3-a_woohalabs-prod-gke"
+CONTEXT = "gke_sunlit-context-518011-d5_asia-northeast3-a_woohalabs-prod-gke"
 NAMESPACE, SECRET = "monitoring", "app-metrics-admob-oauth"
 
 

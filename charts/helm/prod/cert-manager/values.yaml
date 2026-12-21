@@ -1518,7 +1518,7 @@ ssl:
     email: "woohaen88@gmail.com"
 
     # GCP Project ID for Cloud DNS
-    gcpProjectId: "yanggo-514212"
+    gcpProjectId: "sunlit-context-518011-d5"
 
     # Secret name for Cloud DNS credentials
     dnsSecretName: "clouddns-dns01-solver-sa"

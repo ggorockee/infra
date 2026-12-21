@@ -2408,7 +2408,7 @@ server:
     name: argocd-server
     # -- Annotations applied to created service account
     annotations:
-      iam.gke.io/gcp-service-account: argocd-prod@yanggo-514212.iam.gserviceaccount.com
+      iam.gke.io/gcp-service-account: argocd-prod@sunlit-context-518011-d5.iam.gserviceaccount.com
     # -- Labels applied to created service account
     labels: {}
     # -- Automount API credentials for the Service Account

@@ -7,7 +7,7 @@
 # - 문서: claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md
 
 serviceAccount:
-  gcpServiceAccount: app-metrics-reader-prod@yanggo-514212.iam.gserviceaccount.com
+  gcpServiceAccount: app-metrics-reader-prod@sunlit-context-518011-d5.iam.gserviceaccount.com
 
 admob:
   publisher: pub-8516861197467665
@@ -16,7 +16,7 @@ admob:
 # 토픽·구독·권한은 Terraform modules/monitoring, 예산은 결제 계정에 gcloud로 만듦 (Terraform 계정에 결제 권한 없음)
 # 새 결제 계정으로 옮기면 예산만 다시 만들면 됨. 문서 claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md
 gcpCredit:
-  subscription: projects/yanggo-514212/subscriptions/gcp-credit-budget-exporter
+  subscription: projects/sunlit-context-518011-d5/subscriptions/gcp-credit-budget-exporter
   # 예산 알림 금액 × netRatio = 무료 체험 크레딧 사용액. 예산이 PROMOTION 외 크레딧을 반영하므로(문서 3.7)
   # 알림 금액이 곧 사용액이라 1.0. 점검 때 대시보드 "남은 크레딧"이 콘솔 > 크레딧 잔액과 크게 어긋날 때만 보정
   netRatio: 1.0
