@@ -322,8 +322,8 @@ server:
       ADMIN_ORIGIN: "https://admin.review-maps.com"
       # 관리자 "여행 상세" 화면이 상세 수집 상태를 읽는 곳 (읽기 전용 조회)
       PROMETHEUS_URL: "http://kube-prometheus-stack-prometheus.monitoring:9090"
-      # yanggo-514212 웹 OAuth 클라이언트 (Grafana·ArgoCD·라익찍스 관리자 공용, 공개 값)
-      ADMIN_GOOGLE_CLIENT_ID: "488227135751-7511k2qh18lstjprn6btgi4bftfdbai3.apps.googleusercontent.com"
+      # sunlit-context-518011-d5 웹 OAuth 클라이언트 woohalabs-admin-web (Grafana·ArgoCD·관리자 3곳 공용, 공개 값, 2026-12-21)
+      ADMIN_GOOGLE_CLIENT_ID: "514066576835-kgbfjlp6h13i1ujko3msftavtna4gis6.apps.googleusercontent.com"
       # BASE_URL: "https://inflexer.net"
       # HEADLESS: "true"
       # # 배치 스케줄 동작 (코드의 Settings와 매핑)
