@@ -1552,7 +1552,7 @@ additionalPrometheusRulesMap:
               severity: critical
             annotations:
               summary: "Cloud SQL 접속 불가"
-              description: "postgres-exporter가 2분간 Cloud SQL(172.29.0.3)에 접속하지 못했습니다. 리뷰맵 API가 실패합니다. GCP 콘솔에서 인스턴스 상태(유지보수, 재시작)를 확인하세요. 정상: 항상 접속."
+              description: "postgres-exporter가 2분간 Cloud SQL(172.20.0.3)에 접속하지 못했습니다. 리뷰맵 API가 실패합니다. GCP 콘솔에서 인스턴스 상태(유지보수, 재시작)를 확인하세요. 정상: 항상 접속."
           - alert: PostgresExporterMissing
             expr: absent(pg_up)
             for: 10m

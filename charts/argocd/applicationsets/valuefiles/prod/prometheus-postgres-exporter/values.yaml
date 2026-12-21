@@ -9,7 +9,7 @@
 config:
   datasource:
     # Cloud SQL 사설 IP (Secret의 POSTGRES_HOST와 같은 값, 인스턴스를 바꾸면 함께 수정)
-    host: "172.29.0.3"
+    host: "172.20.0.3"
     port: "5432"
     database: reviewmaps
     sslmode: disable

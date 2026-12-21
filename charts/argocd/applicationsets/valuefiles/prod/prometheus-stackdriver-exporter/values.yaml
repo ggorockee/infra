@@ -11,7 +11,7 @@
 
 stackdriver:
   projectIds:
-    - yanggo-514212
+    - sunlit-context-518011-d5
   metrics:
     # 수집할 Cloud Monitoring 지표 (prefix 일치). 늘리면 API 비용(반환 시계열 수)도 늘어남
     prefixes:
@@ -35,7 +35,7 @@ serviceAccount:
   create: true
   name: prometheus-stackdriver-exporter
   annotations:
-    iam.gke.io/gcp-service-account: monitoring-reader-prod@yanggo-514212.iam.gserviceaccount.com
+    iam.gke.io/gcp-service-account: monitoring-reader-prod@sunlit-context-518011-d5.iam.gserviceaccount.com
 
 serviceMonitor:
   enabled: true
