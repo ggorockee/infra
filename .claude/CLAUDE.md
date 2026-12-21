@@ -427,9 +427,9 @@ feat: Cloud SQL 모듈 추가
 | 항목 | 값 |
 |------|-----|
 | GKE 클러스터 | `woohalabs-prod-gke` (zone `asia-northeast3-a`, 노드 e2-highmem-2 × 2) |
-| GCP 프로젝트 | `yanggo-514212` (번호 488227135751) |
-| kubectl context | `gke_yanggo-514212_asia-northeast3-a_woohalabs-prod-gke` |
-| 공개 IP (Istio ingress) | `34.22.107.0`, DNS `*.ggorockee.com` 와일드카드 |
+| GCP 프로젝트 | `sunlit-context-518011-d5` (번호 514066576835, 계정 woohalabs12@gmail.com, 2026-12-21 이관). 옛 `yanggo-514212`(woohalabs11)은 워크로드를 멈춰 두고 보존 — 관리자 로그인용 웹 OAuth 클라이언트와 Places 키는 아직 옛 프로젝트 소유(삭제 전 옮겨야 함, 4.8 가이드) |
+| kubectl context | `gke_sunlit-context-518011-d5_asia-northeast3-a_woohalabs-prod-gke` (kubeconfig `~/.kube/config-sunlit`, `CLOUDSDK_CORE_ACCOUNT=woohalabs12@gmail.com`). 기본 kubeconfig의 옛 클러스터와 섞이지 않게 |
+| 공개 IP (Istio ingress) | `34.64.61.36` (2026-12-21, 옛 34.22.107.0), Cloudflare A 레코드 3개 도메인 루트+와일드카드. `_acme-challenge` NS는 새 Cloud DNS 존(ggorockee·woohalabs ns-cloud-d, review-maps ns-cloud-b) |
 
 | 대상 | 배포 방법 | 주의 |
 |------|-----------|------|
@@ -458,7 +458,7 @@ feat: Cloud SQL 모듈 추가
 | kube-prometheus-stack 93.2.2 | 차트 `charts/helm/prod/kube-prometheus-stack`, override `valuefiles/prod/kube-prometheus-stack/values.yaml` | Prometheus 15일 보관, Alertmanager, Grafana, kube-state-metrics |
 | Prometheus Pushgateway 3.11.2 | 차트 `charts/helm/prod/prometheus-pushgateway`, override `valuefiles/prod/prometheus-pushgateway/values.yaml` | go-scraper 실행 결과 수신, PVC로 재시작 시 보존 |
 | blackbox exporter 11.21.3 | 차트 `charts/helm/prod/prometheus-blackbox-exporter`, override `valuefiles/prod/prometheus-blackbox-exporter/values.yaml` | 외부 URL 13개(2xx, 2026-12-08 돌려받엔 관리자 추가) + 내부 Redis 2개(PING) (오점너 4개는 2026-11-15 제거) 접속 검사, 인증서 만료일. 대상 추가는 override `serviceMonitor.targets` |
-| postgres-exporter 8.2.5 | 차트 `charts/helm/prod/prometheus-postgres-exporter`, override `valuefiles/prod/prometheus-postgres-exporter/values.yaml` | Cloud SQL `prod-woohalabs-cloudsql`(172.29.0.3, max_connections 100, 디스크 20GB 자동 확장). 계정은 Secret `grafana-reviewmaps-db` 재사용 |
+| postgres-exporter 8.2.5 | 차트 `charts/helm/prod/prometheus-postgres-exporter`, override `valuefiles/prod/prometheus-postgres-exporter/values.yaml` | Cloud SQL `prod-woohalabs-cloudsql`(172.20.0.3, max_connections 100, 디스크 20GB 자동 확장). 계정은 Secret `grafana-reviewmaps-db` 재사용 |
 | stackdriver-exporter 5.2.2 | 차트 `charts/helm/prod/prometheus-stackdriver-exporter`, override `valuefiles/prod/prometheus-stackdriver-exporter/values.yaml` | Cloud SQL CPU·메모리·디스크 (Cloud Monitoring → Prometheus, 2분 간격·2~5분 지연). Workload Identity: KSA `monitoring/prometheus-stackdriver-exporter` → GSA `monitoring-reader-prod` (`roles/monitoring.viewer`, Terraform `modules/monitoring`). 문서 `claudedocs/3-모니터링/3.2-Cloud-SQL-자원-모니터링.md` |
 | app-metrics-exporter (자체 차트) | 차트 `charts/helm/prod/app-metrics-exporter`(코드 `files/exporter.py`, ConfigMap 마운트), override `valuefiles/prod/app-metrics-exporter/values.yaml`의 `apps` 목록 | GA4(사용자·비정상 종료·AdMob 수입·Google Ads 비용), Firebase Remote Config 값, 스토어 공개·버전, app-ads.txt. GA4 1시간, 그 밖 10분 주기. GA4 사용자 지표는 앱별 `countries`(실제 사용자 나라)만 셈 — 자동 테스트 기기 제외(2026-12-01), 앱을 추가하면 설정. Workload Identity: KSA `monitoring/app-metrics-exporter` → GSA `app-metrics-reader-prod`(GA4 속성 뷰어 + 앱 Firebase 프로젝트 `roles/cloudconfig.viewer`). 앱 출시 시 `released` 갱신. 문서 `claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md` |
 | GCP 크레딧 (2026-12-14) | 결제 예산 `gcp-free-credit`(gcloud로 만듦) → Pub/Sub `gcp-credit-budget` → 구독 `gcp-credit-budget-exporter`(Terraform `modules/monitoring`) → app-metrics-exporter `gcpCredit` | 남은 크레딧·소진 예상일, 대시보드 `cluster-overview` 💳 행. 새 결제 계정으로 옮기면 예산을 다시 만들어야 함. 문서 `claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md` |

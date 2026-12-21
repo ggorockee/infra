@@ -1,6 +1,6 @@
 ---
 name: ops-check
-description: 개발자가 "점검해줘"(또는 "점검", "전체 점검", "점검해줘 1,4" 처럼 번호 지정)라고 하면 사용. Chrome에서 [1] Google Cloud 콘솔(woohalabs11) 비용 절감 점검, [2] Google Ads 점검, [3] AdMob 점검, [4] monitoring.ggorockee.com 점검과 kubectl 대조, [5] 관리자 화면(리뷰맵·라익찍스·돌려받엔) 점검을 읽기 전용으로 하고 결과를 보고·기록한다.
+description: 개발자가 "점검해줘"(또는 "점검", "전체 점검", "점검해줘 1,4" 처럼 번호 지정)라고 하면 사용. Chrome에서 [1] Google Cloud 콘솔(woohalabs12) 비용 절감 점검, [2] Google Ads 점검, [3] AdMob 점검, [4] monitoring.ggorockee.com 점검과 kubectl 대조, [5] 관리자 화면(리뷰맵·라익찍스·돌려받엔) 점검을 읽기 전용으로 하고 결과를 보고·기록한다.
 ---
 
 # 운영 점검 ("점검해줘")
@@ -20,24 +20,24 @@ description: 개발자가 "점검해줘"(또는 "점검", "전체 점검", "점�
 ## 0. 준비
 
 1. 오늘 날짜·시각(KST)을 확인하고 보고서 제목에 쓴다.
-2. `kubectl config current-context`가 `gke_yanggo-514212_asia-northeast3-a_woohalabs-prod-gke`인지 확인.
+2. `kubectl config current-context`가 `gke_sunlit-context-518011-d5_asia-northeast3-a_woohalabs-prod-gke`인지 확인 (kubeconfig `~/.kube/config-sunlit`, 계정 woohalabs12).
 3. `python3 scripts/app-status.py`를 돌려 스토어·AdMob 승인·발생 중 알림·수입·잔존율·ArgoCD 요약을 기준값으로 잡는다 (실패하면 실패 사유만 적고 계속).
 4. 지난 점검 결과 `claudedocs/planning/점검/` 의 가장 최근 파일이 있으면 읽어 "지난번 권고 조치"가 처리됐는지 이번에 함께 본다.
 5. Chrome 도구는 ToolSearch 한 번으로 한꺼번에 불러온다 (tabs_context_mcp, tabs_create_mcp, navigate, computer, read_page, get_page_text, find, javascript_tool, read_console_messages, read_network_requests, tabs_close_mcp). `tabs_context_mcp`로 시작하고 새 탭에서 작업한다.
 6. Chrome이 여러 대 연결돼 있을 수 있다(맥·Windows). 계정이 모두 로그인된 것은 맥 Chrome이므로 `list_connected_browsers`로 macOS 브라우저를 확인하고, 다르면 개발자에게 물어 `select_browser`로 고른다 (2026-12-07 Windows Chrome에 잘못 붙어 시간 낭비).
-7. Google 계정이 여러 개 로그인돼 있다. 화면 오른쪽 위 계정을 반드시 확인한다: GCP = `woohalabs11`, Google Ads·AdMob = `woohalabs@gmail.com`. URL의 `authuser=` 또는 `/u/<번호>/`로 계정을 고르고, 어느 번호인지 이번에 확인한 값을 보고서에 적어 다음 점검에 쓴다.
+7. Google 계정이 여러 개 로그인돼 있다. 화면 오른쪽 위 계정을 반드시 확인한다: GCP = `woohalabs12`, Google Ads·AdMob = `woohalabs@gmail.com`. URL의 `authuser=` 또는 `/u/<번호>/`로 계정을 고르고, 어느 번호인지 이번에 확인한 값을 보고서에 적어 다음 점검에 쓴다.
 
-## [1] Google Cloud 콘솔 비용 절감 (계정 woohalabs11, 프로젝트 yanggo-514212)
+## [1] Google Cloud 콘솔 비용 절감 (계정 woohalabs12, 프로젝트 sunlit-context-518011-d5)
 
 Chrome:
 - 결제 > 개요: 무료 체험 크레딧 잔액·종료일, 이번 달 비용, 하루 평균으로 본 **크레딧 소진 예상일**(맨 위에 보고).
 - 결제 > 보고서: 이번 달 서비스별·SKU별 상위 10개, 지난달 같은 기간 대비 늘어난 항목.
 - 추천(Recommender) 페이지: 유휴 리소스·크기 조정 추천 (Recommender API가 꺼져 있어 gcloud 추천 조회는 안 됨, 콘솔에서 본다).
-- 결제 계정에 연결된 프로젝트 목록: yanggo-514212 말고 비용이 나는 프로젝트가 있는지.
+- 결제 계정에 연결된 프로젝트 목록: sunlit-context-518011-d5 말고 (옛 yanggo-514212는 2026-12-21 이관 뒤 보존 중, 삭제 전까지 비용 확인) 비용이 나는 프로젝트가 있는지.
 
 kubectl·gcloud 조회로 낭비 후보 찾기 (모두 읽기):
 - 붙어 있지 않은 디스크: `gcloud compute disks list --filter="-users:*"`
-- 쓰지 않는 고정 IP: `gcloud compute addresses list --filter="status=RESERVED"` (Istio ingress `34.22.107.0`만 정상)
+- 쓰지 않는 고정 IP: `gcloud compute addresses list --filter="status=RESERVED"` (Istio ingress `34.64.61.36`만 정상)
 - 로드밸런서·포워딩 규칙: `gcloud compute forwarding-rules list` (Istio ingress 하나 외에 남은 것)
 - 스냅샷·이미지: `gcloud compute snapshots list`, `gcloud compute images list --no-standard-images`
 - Released 상태 PV와 쓰지 않는 PVC: `kubectl get pv`, `kubectl get pvc -A`
@@ -47,7 +47,7 @@ kubectl·gcloud 조회로 낭비 후보 찾기 (모두 읽기):
 - Artifact Registry·Cloud Storage 용량: `gcloud artifacts repositories list`, `gcloud storage ls`
 - Secret Manager 활성 버전 수: 비밀마다 오래된 활성 버전이 많으면 비활성화 후보 (`gcloud secrets versions list <이름> --filter="state=ENABLED"`)
 - 켜진 유료 API: `gcloud services list --enabled` 중 쓰지 않는 것
-- 추천 목록: `gcloud recommender recommendations list --project=yanggo-514212 --location=<위치> --recommender=<이름>` (google.compute.instance.IdleResourceRecommender, google.compute.disk.IdleResourceRecommender, google.compute.address.IdleResourceRecommender, google.cloudsql.instance.IdleRecommender, google.cloudsql.instance.OverprovisionedRecommender)
+- 추천 목록: `gcloud recommender recommendations list --project=sunlit-context-518011-d5 --location=<위치> --recommender=<이름>` (google.compute.instance.IdleResourceRecommender, google.compute.disk.IdleResourceRecommender, google.compute.address.IdleResourceRecommender, google.cloudsql.instance.IdleRecommender, google.cloudsql.instance.OverprovisionedRecommender)
 
 보고: 후보마다 "무엇 / 왜 낭비로 보는지 / 예상 절감(월) / 지우면 생기는 위험 / 승인 필요". 지우지 않는다.
 
