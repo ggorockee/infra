@@ -462,6 +462,7 @@ feat: Cloud SQL 모듈 추가
 | stackdriver-exporter 5.2.2 | 차트 `charts/helm/prod/prometheus-stackdriver-exporter`, override `valuefiles/prod/prometheus-stackdriver-exporter/values.yaml` | Cloud SQL CPU·메모리·디스크 (Cloud Monitoring → Prometheus, 2분 간격·2~5분 지연). Workload Identity: KSA `monitoring/prometheus-stackdriver-exporter` → GSA `monitoring-reader-prod` (`roles/monitoring.viewer`, Terraform `modules/monitoring`). 문서 `claudedocs/3-모니터링/3.2-Cloud-SQL-자원-모니터링.md` |
 | app-metrics-exporter (자체 차트) | 차트 `charts/helm/prod/app-metrics-exporter`(코드 `files/exporter.py`, ConfigMap 마운트), override `valuefiles/prod/app-metrics-exporter/values.yaml`의 `apps` 목록 | GA4(사용자·비정상 종료·AdMob 수입·Google Ads 비용), Firebase Remote Config 값, 스토어 공개·버전, app-ads.txt. GA4 1시간, 그 밖 10분 주기. GA4 사용자 지표는 앱별 `countries`(실제 사용자 나라)만 셈 — 자동 테스트 기기 제외(2026-12-01), 앱을 추가하면 설정. Workload Identity: KSA `monitoring/app-metrics-exporter` → GSA `app-metrics-reader-prod`(GA4 속성 뷰어 + 앱 Firebase 프로젝트 `roles/cloudconfig.viewer`). 앱 출시 시 `released` 갱신. 문서 `claudedocs/3-모니터링/3.3-앱-광고-스토어-광고비-모니터링.md` |
 | GCP 크레딧 (2026-12-14) | 결제 예산 `gcp-free-credit`(gcloud로 만듦) → Pub/Sub `gcp-credit-budget` → 구독 `gcp-credit-budget-exporter`(Terraform `modules/monitoring`) → app-metrics-exporter `gcpCredit` | 남은 크레딧·소진 예상일, 대시보드 `cluster-overview` 💳 행. 새 결제 계정으로 옮기면 예산을 다시 만들어야 함. 문서 `claudedocs/3-모니터링/3.7-GCP-크레딧-소진-모니터링.md` |
+| 매일 점검 메일 (2026-12-26) | CronJob `monitoring/app-daily-report`(app-metrics-exporter 차트 `dailyReport`, 코드 `files/daily_report.py`) | 매일 0시(한국 시간) 알림·클러스터·세 앱·광고 수입·리뷰맵 수집·크레딧을 점검해 woohaen88@gmail.com으로 메일. Alertmanager SMTP Secret 재사용. 개발자 여행 기간이라 `until: 2027-02-01`. 문서 `claudedocs/3-모니터링/3.8-매일-점검-메일.md` |
 | 추가 수집 대상 | kube-prometheus-stack override `prometheus.additionalServiceMonitors` / `additionalPodMonitors`, cert-manager 차트 values | istiod, Istio ingress gateway(서비스별 요청·응답 코드·지연), ArgoCD, External Secrets, cert-manager (오점너 수집은 2026-11-15 중지로 제거) |
 | Grafana | `https://monitoring.ggorockee.com` (Istio VS `grafana-vs`) | Google OAuth + 관리자 `woohaen88` (비밀번호는 GSM `prod-monitoring-smtp-credentials.password`) |
 | Prometheus / Alertmanager | 외부 노출 없음 | 필요 시 `kubectl -n monitoring port-forward` |
@@ -563,6 +564,7 @@ kube-prometheus-stack 차트에 직접 추가한 파일 (upstream 업그레이�
 | AppMetricsExporterDown / AppAdsTxtInvalid / AdImpressionsZero / AppCrashFreeCritical | 수집기 중단 / app-ads.txt 이상 / 어제 광고 노출 0(사용자 5명 이상) / 7일 비정상 종료 없는 사용자 85% 미만 | ERROR |
 | AppCrashFreeLow / AdRevenueDropped / AppOpenAdShowRateLow / AdsSpendWithoutInstalls / AppMetricsCollectStale | 95% 미만 / 수입 이전 7일의 50% 미만 / 표시율 40% 미만 / 7일 $3 초과인데 유입 0 / 지표 갱신 지연 | WARN |
 | GcpCreditRunout / GcpCreditNotificationStale | 크레딧 남은 일수 14일 미만 WARN·7일 미만 ERROR·3일 미만 CRITICAL / 잔액 12시간 미갱신 | WARN~CRITICAL / ERROR |
+| AppDailyReportNotSent | 매일 점검 메일 CronJob 25시간 넘게 성공 없음 | ERROR |
 | AdsCostOverDailyLimit | 오늘 광고비가 예산의 2.2배를 넘고 최근 3시간에 늘고 있음 → **직접 일시중지**. 해제까지 **10분마다** 메일, 3시간 동안 늘지 않으면 해제 | CRITICAL |
 | AdsCostUnbudgetedCampaign / AdsCostOverMonthlyLimit | 예산 목록에 없는 캠페인에서 비용 / 이번 달이 (예산 합 × 30.4) 초과 | CRITICAL |
 | AdsCostOverDailyLimitYesterday | 어제 광고비가 예산의 2.2배 초과 (뒤늦게 집계) | ERROR |

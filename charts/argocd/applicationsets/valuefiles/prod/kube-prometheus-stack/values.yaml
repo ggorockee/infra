@@ -850,6 +850,19 @@ additionalPrometheusRulesMap:
             annotations:
               summary: "⚠️ {{ $labels.app }} {{ $labels.source }} 지표가 갱신되지 않음"
               description: "대시보드에 오래된 값이 보이고 있습니다. GA4 뷰어 권한, Remote Config 권한(roles/cloudconfig.viewer), API 활성화를 확인하세요. source가 admob이면 로그인 토큰이 만료·취소된 것이므로 scripts/admob-oauth-setup.py를 다시 실행하세요. 정상: ga4·admob 1시간, 그 밖 10분 주기."
+          - alert: AppDailyReportNotSent
+            expr: |
+              time() - kube_cronjob_status_last_successful_time{namespace="monitoring", cronjob="app-daily-report"} > 25 * 3600
+              or (
+                time() - kube_cronjob_created{namespace="monitoring", cronjob="app-daily-report"} > 25 * 3600
+                unless on (namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="monitoring", cronjob="app-daily-report"}
+              )
+            for: 10m
+            labels:
+              severity: error
+            annotations:
+              summary: "❌ 매일 점검 메일(app-daily-report)이 25시간 넘게 보내지지 않음"
+              description: "매일 0시 점검 메일 CronJob이 성공하지 못했습니다. kubectl -n monitoring get jobs -l app.kubernetes.io/name=app-daily-report 와 해당 Job 로그를 확인하세요. 흔한 원인: Prometheus 접속 실패, Secret alertmanager-custom-config의 SMTP 계정 문제. 문서 claudedocs/3-모니터링/3.8-매일-점검-메일.md. 정상: 매일 0시 한 번 성공."
       - name: app.release
         rules:
           - alert: AppForceUpdateLockout

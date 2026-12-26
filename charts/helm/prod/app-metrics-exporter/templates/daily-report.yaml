@@ -1,0 +1,83 @@
+{{- if .Values.dailyReport.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-daily-report
+  labels:
+    app.kubernetes.io/name: app-daily-report
+data:
+  daily_report.py: {{ .Files.Get "files/daily_report.py" | toJson }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: app-daily-report
+  labels:
+    app.kubernetes.io/name: app-daily-report
+spec:
+  schedule: {{ .Values.dailyReport.schedule | quote }}
+  timeZone: {{ .Values.dailyReport.timeZone }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      ttlSecondsAfterFinished: 172800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: app-daily-report
+          annotations:
+            checksum/code: {{ .Files.Get "files/daily_report.py" | sha256sum }}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: report
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["python3", "-B", "-I", "-u", "/app/daily_report.py"]
+              env:
+                - name: PROM_URL
+                  value: http://kube-prometheus-stack-prometheus.monitoring.svc:9090
+                - name: MAIL_TO
+                  value: {{ required "dailyReport.mailTo" .Values.dailyReport.mailTo | quote }}
+                - name: UNTIL
+                  value: {{ .Values.dailyReport.until | quote }}
+                - name: SMTP_CONFIG
+                  value: /secrets/alertmanager/{{ .Values.dailyReport.smtpKey }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 128Mi
+              volumeMounts:
+                - name: app
+                  mountPath: /app
+                - name: smtp
+                  mountPath: /secrets/alertmanager
+                  readOnly: true
+          volumes:
+            - name: app
+              configMap:
+                name: app-daily-report
+            - name: smtp
+              secret:
+                secretName: {{ .Values.dailyReport.smtpSecret }}
+                items:
+                  - key: {{ .Values.dailyReport.smtpKey }}
+                    path: {{ .Values.dailyReport.smtpKey }}
+{{- end }}
