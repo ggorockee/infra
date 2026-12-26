@@ -46,3 +46,16 @@ resources:
   limits:
     cpu: 200m
     memory: 128Mi
+
+# 매일 점검 메일 (templates/daily-report.yaml, 코드 files/daily_report.py, 문서 claudedocs/3-모니터링/3.8-매일-점검-메일.md)
+# Prometheus 지표·App Store 검색으로 세 앱·클러스터·광고 수입·크레딧을 점검해 한 통으로 보냄 (읽기 전용)
+# 메일 계정은 Alertmanager 설정 Secret의 smtp_* 값을 그대로 씀
+dailyReport:
+  enabled: false
+  schedule: "0 0 * * *"
+  timeZone: Asia/Seoul
+  mailTo: ""
+  # 이 날짜(한국 시간)가 지나면 실행은 되지만 보내지 않음. 비우면 계속 보냄
+  until: ""
+  smtpSecret: alertmanager-custom-config
+  smtpKey: alertmanager.yaml

@@ -87,3 +87,10 @@ apps:
     publisher: pub-8516861197467665
     appAdsTxt:
       - https://like-zzix.woohalabs.com/app-ads.txt
+
+# 매일 0시(한국 시간) 점검 메일 (2026-12-26 개발자 요청: 해외여행 중 2027-01-31까지 매일 점검 결과를 메일로)
+# until 다음 날부터는 보내지 않음. 계속 받으려면 until을 늦추거나 비우고, 그만 받으려면 enabled: false
+dailyReport:
+  enabled: true
+  mailTo: woohaen88@gmail.com
+  until: "2027-02-01"
